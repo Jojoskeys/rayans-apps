@@ -25,8 +25,8 @@ jobs:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       ELECTRON_BUILDER_PUBLISH: never
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm ci
@@ -49,12 +49,13 @@ jobs:
           npx electron-builder --win --x64 --publish never -c.extraMetadata.version="$VERSION"
       - name: Lancement du paquet comme un double-clic (avec captures d'écran)
         run: CAPTURES_DIR=captures node scripts/test-lancement.js "dist/win-unpacked/Rayans Hifz.exe"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: Rayans-Hifz-captures
           path: coran-memorisation/captures/
           if-no-files-found: ignore
+          retention-days: 7
       - name: Paquet pour Rayan's Launcher
         shell: pwsh
         run: |
@@ -73,11 +74,12 @@ jobs:
           Compress-Archive -Path rayans-launcher.json -DestinationPath $zip.FullName -Update
           New-Item -ItemType Directory -Force launcher | Out-Null
           Copy-Item $zip.FullName "launcher/Rayans-Hifz-$env:VERSION.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: Rayans-Hifz-pour-le-launcher
           path: coran-memorisation/launcher/*.zip
           compression-level: 0
+          retention-days: 7
 
   # Sur main seulement : release GitHub + catalogue signé de Rayan's Launcher (voir launcher/README.md).
   publier:

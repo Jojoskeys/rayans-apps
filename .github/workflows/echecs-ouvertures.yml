@@ -25,8 +25,8 @@ jobs:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       ELECTRON_BUILDER_PUBLISH: never
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: npm ci
@@ -61,11 +61,12 @@ jobs:
           Compress-Archive -Path rayans-launcher.json -DestinationPath $zip.FullName -Update
           New-Item -ItemType Directory -Force launcher | Out-Null
           Copy-Item $zip.FullName "launcher/Rayans-Ouvertures-$v.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: Rayans-Ouvertures-pour-le-launcher
           path: echecs-ouvertures/launcher/*.zip
           compression-level: 0
+          retention-days: 7
 
   # Sur main seulement : release GitHub + catalogue signé de Rayan's Launcher (voir launcher/README.md).
   publier:

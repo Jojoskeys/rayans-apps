@@ -57,6 +57,7 @@ jobs:
           name: rayans-bosse-captures
           path: bosse/resultats/
           if-no-files-found: ignore
+          retention-days: 7
       # Rayan's Launcher : fiche rayans-launcher.json ajoutée à la racine du ZIP. Le launcher la lit quand le ZIP
       # est déposé dans « Documents\Rayan's Launcher\À ajouter » ou choisi avec « Ajouter un ZIP ».
       - name: Paquet pour Rayan's Launcher
@@ -82,6 +83,7 @@ jobs:
           name: Rayans-Bosse-pour-le-launcher
           path: bosse/launcher/*.zip
           compression-level: 0
+          retention-days: 7
 
   # Sur main seulement : release GitHub + catalogue signé de Rayan's Launcher (voir launcher/README.md).
   publier:

@@ -80,12 +80,14 @@ jobs:
           name: Rayans-Macros-pour-le-launcher
           path: macros/out/launcher/*.zip
           compression-level: 0
+          retention-days: 7
       - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: rayans-macros-test-lancement
           path: macros/smoke-output/
           if-no-files-found: ignore
+          retention-days: 7
 
   # Sur main seulement : release GitHub + catalogue signé de Rayan's Launcher (voir launcher/README.md).
   publier:

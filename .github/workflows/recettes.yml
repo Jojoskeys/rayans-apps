@@ -57,6 +57,7 @@ jobs:
           name: rayans-recettes-captures
           path: recettes/resultats/
           if-no-files-found: ignore
+          retention-days: 7
       # Rayan's Launcher : fiche rayans-launcher.json ajoutée à la racine du ZIP.
       - name: Paquet pour Rayan's Launcher
         shell: pwsh
@@ -81,6 +82,7 @@ jobs:
           name: Rayans-Recettes-pour-le-launcher
           path: recettes/launcher/*.zip
           compression-level: 0
+          retention-days: 7
 
   # Sur main seulement : release GitHub + catalogue signé de Rayan's Launcher (voir launcher/README.md).
   publier:

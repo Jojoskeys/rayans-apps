@@ -42,6 +42,7 @@ jobs:
         with:
           name: rayans-launcher-captures-linux
           path: launcher/e2e-output/
+          retention-days: 7
 
   windows:
     name: Windows (tests, parcours, installateurs)
@@ -150,25 +151,30 @@ jobs:
           name: Rayans-Launcher-pour-le-catalogue
           path: out-catalogue/*.zip
           compression-level: 0
+          retention-days: 7
       - uses: actions/upload-artifact@v5
         with:
           name: rayans-launcher-installateurs-windows
           path: out/
+          retention-days: 7
       # À déposer tel quel dans « À ajouter » : le launcher installé propose alors la mise à jour.
       - uses: actions/upload-artifact@v5
         with:
           name: Rayans-Launcher-mise-a-jour
           path: out-maj/
           compression-level: 0
+          retention-days: 7
       - uses: actions/upload-artifact@v5
         with:
           name: rayans-launcher-catalogue-demo-windows
           path: launcher/dev-catalog/
+          retention-days: 7
       - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: rayans-launcher-captures-windows
           path: launcher/e2e-output/
+          retention-days: 7
 
   # Sur main seulement, après les tests Linux et Windows : nouvelle version du launcher dans le catalogue publié.
   publier:
