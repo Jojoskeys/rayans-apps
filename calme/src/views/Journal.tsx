@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { famille, QUESTIONS_REEVAL } from "../core/emotions";
 import type { Db } from "../core/model";
 import { Carte, fmtDate, useApp } from "../ui";
+import { AvecIc } from "../Ic";
 
 type Ligne =
   | { genre: "entree"; at: number; id: string }
@@ -72,7 +73,7 @@ export default function PageJournal() {
           return (
             <li key={cle} className="carte">
               <button className="fiche-tete" onClick={() => setOuvert(ouv ? null : cle)} aria-expanded={ouv}>
-                <span className="muted petit">{fmtDate(l.at)}</span> <span className="titre-ligne">{titre}</span> <em>{ouv ? "▾" : "▸"}</em>
+                <span className="muted petit">{fmtDate(l.at)}</span> <span className="titre-ligne"><AvecIc t={titre} /></span> <em>{ouv ? "▾" : "▸"}</em>
               </button>
               {ouv && <div className="corps">{corps}<div className="choix"><button className="btn petit" onClick={() => supprimer(l)}>Effacer</button></div></div>}
             </li>

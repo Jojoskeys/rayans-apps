@@ -11,6 +11,7 @@ import PageJournal from "./views/Journal";
 import PageProgres from "./views/Progres";
 import PageReglages from "./views/Reglages";
 import PageSeance from "./views/Seance";
+import { Ic } from "./Ic";
 
 const MENU: { id: Page; titre: string; icone: string }[] = [
   { id: "seance", titre: "Séance", icone: "pousse" },
@@ -72,7 +73,7 @@ export default function App() {
         </nav>
         <main className="contenu">
           <div className="barre-haut">
-            <button className={`sos ${page.p === "aide" ? "actif" : ""}`} onClick={() => aller("aide")}>🤝 Si ça ne va vraiment pas</button>
+            <button className={`sos ${page.p === "aide" ? "actif" : ""}`} onClick={() => aller("aide")}><Ic e="🤝" /> Si ça ne va vraiment pas</button>
           </div>
           {notice && <div className="notice" onClick={() => setNotice(null)}>{notice} <small>(cliquer pour fermer)</small></div>}
           <div key={`${page.p}-${page.n}`}>

@@ -8,6 +8,7 @@ import { marquerEtape, seanceDuJour, serie, testPropose } from "../core/seance";
 import { minutesPalier } from "../core/travail";
 import { ExoFlanker, ExoRecherche, Partie, type FinManche } from "../exercices";
 import { Barre, Carte, fmtMs, useApp } from "../ui";
+import { Ic, AvecIc } from "../Ic";
 
 /** Premier lancement : ce que fait l'app, honnêtement, et le test de départ proposé. */
 export function Presentation({ onFin }: { onFin: (faireLeTest: boolean) => void }) {
@@ -40,7 +41,7 @@ export function TestFixe({ sorte, onFin }: { sorte: "depart" | "suivi"; onFin: (
   const precedent = db.tests[0];
   if (phase === "intro")
     return (
-      <Carte titre={`🎯 ${nom}`}>
+      <Carte titre={<AvecIc t={`🎯 ${nom}`} />}>
         <p>Deux épreuves d'une minute, toujours au même niveau (pas le tien : un niveau fixe), pour pouvoir comparer d'une semaine à l'autre :</p>
         <ol className="guide">
           <li><b>{exoInfo("recherche").nom}</b> : trouve le plus de cibles possible en 1 minute.</li>
@@ -105,7 +106,7 @@ export default function PageSeance() {
     return (
       <div className="pile">
         <div className="etapes">
-          {s.etapes.map((e) => <span key={e.id} className={`etape ${s.faites.includes(e.id) ? "faite" : e.id === prochaine.id ? "en-cours" : ""}`}>{exoInfo(e.exo).icone} {exoInfo(e.exo).nom}</span>)}
+          {s.etapes.map((e) => <span key={e.id} className={`etape ${s.faites.includes(e.id) ? "faite" : e.id === prochaine.id ? "en-cours" : ""}`}><Ic e={exoInfo(e.exo).icone} /> {exoInfo(e.exo).nom}</span>)}
         </div>
         <Partie key={prochaine.id} exo={prochaine.exo} budgetMinutes={prochaine.minutes} onQuitter={() => finirEtape(prochaine.id)} onEtapeFinie={() => finirEtape(prochaine.id)} />
       </div>
@@ -119,16 +120,16 @@ export default function PageSeance() {
             <h1>{s.finie ? "Séance du jour faite ✓" : "Ta séance du jour"}</h1>
             <p className="muted">{db.reglages.minutes} min d'exercices au niveau actuel, puis un bloc de travail profond si tu veux.</p>
           </div>
-          <div className="serie" title="Jours d'affilée avec une séance terminée"><b>{serie(db, now)}</b><span>🔥 jours</span></div>
+          <div className="serie" title="Jours d'affilée avec une séance terminée"><b>{serie(db, now)}</b><span><Ic e="🔥" /> jours</span></div>
         </div>
         <ol className="etapes-apercu">
           {s.etapes.map((e) => (
             <li key={e.id} className={s.faites.includes(e.id) ? "faite" : ""}>
-              {s.faites.includes(e.id) ? "✓" : "○"} {exoInfo(e.exo).icone} {exoInfo(e.exo).nom} <span className="muted">— niveau {db.niveaux[e.exo].level}</span>
+              {s.faites.includes(e.id) ? "✓" : "○"} <Ic e={exoInfo(e.exo).icone} /> {exoInfo(e.exo).nom} <span className="muted">— niveau {db.niveaux[e.exo].level}</span>
               <em>{Math.round(e.minutes * 10) / 10} min</em>
             </li>
           ))}
-          <li className="facultatif">⏱ Bloc de travail profond ({minutesPalier(db.travail)} min) <em>facultatif</em></li>
+          <li className="facultatif"><Ic e="⏱" /> Bloc de travail profond ({minutesPalier(db.travail)} min) <em>facultatif</em></li>
         </ol>
         <Barre part={faites / s.etapes.length} />
         <div className="choix">
@@ -141,7 +142,7 @@ export default function PageSeance() {
         {s.finie && <p className="muted petit centre">Bravo. Le bloc de travail profond est en plus, quand tu as une vraie tâche à faire. Ou bien refais un exercice dans « Exercices ».</p>}
       </Carte>
       {test && !testRepousse && (
-        <Carte titre={test === "depart" ? "🎯 Test de départ (2 min, facultatif)" : "🎯 Test de suivi de la semaine (2 min)"}>
+        <Carte titre={<AvecIc t={test === "depart" ? "🎯 Test de départ (2 min, facultatif)" : "🎯 Test de suivi de la semaine (2 min)"} />}>
           <p className="muted petit">Les mêmes conditions à chaque fois (niveau fixe, 1 min de recherche de cible + 1 min de flèches), pour comparer honnêtement tes progrès.</p>
           <div className="choix">
             <button className="btn primary" onClick={() => setEnTest(true)}>Faire le test</button>
@@ -150,10 +151,10 @@ export default function PageSeance() {
         </Carte>
       )}
       <div className="tuiles">
-        <button className="tuile" onClick={() => aller("travail")}><span>⏱</span><b>Travail profond</b><em>Palier : {minutesPalier(db.travail)} min</em></button>
-        <button className="tuile" onClick={() => aller("exercices")}><span>🧩</span><b>Exercices</b><em>Les 5, en accès libre</em></button>
-        <button className="tuile" onClick={() => aller("journal")}><span>📓</span><b>Journal</b><em>{db.distractions.length} distraction(s) notée(s)</em></button>
-        <button className="tuile" onClick={() => aller("fiches")}><span>📚</span><b>Fiches</b><em>Ce qui est prouvé, ou pas</em></button>
+        <button className="tuile" onClick={() => aller("travail")}><span><Ic e="⏱" /></span><b>Travail profond</b><em>Palier : {minutesPalier(db.travail)} min</em></button>
+        <button className="tuile" onClick={() => aller("exercices")}><span><Ic e="🧩" /></span><b>Exercices</b><em>Les 5, en accès libre</em></button>
+        <button className="tuile" onClick={() => aller("journal")}><span><Ic e="📓" /></span><b>Journal</b><em>{db.distractions.length} distraction(s) notée(s)</em></button>
+        <button className="tuile" onClick={() => aller("fiches")}><span><Ic e="📚" /></span><b>Fiches</b><em>Ce qui est prouvé, ou pas</em></button>
       </div>
     </div>
   );

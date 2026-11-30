@@ -5,6 +5,7 @@ import { motsVus } from "../core/seance";
 import type { Mot } from "../core/langues";
 import { mancheReussie } from "../core/niveaux";
 import { BoutonEcoute, Carte, Lecture, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 export function Bilan({ titre, score, max, niveau, continuer, texteContinuer = "Continuer" }: { titre: string; score: number; max: number; niveau?: number; continuer: () => void; texteContinuer?: string }) {
   const ok = mancheReussie(score, max);
@@ -35,7 +36,7 @@ export function Aides({ m }: { m: Mot }) {
           {famille.length > 0 && <> — même famille : {famille.slice(0, 4).map((x) => <span key={x.id}><span className="ar">{x.ecrit}</span> ({x.fr}) </span>)}</>}
         </p>
       )}
-      {m.cle && <p className="astuce petit">💡 Mot-clé : {m.cle}</p>}
+      {m.cle && <p className="astuce petit"><Ic e="💡" /> Mot-clé : {m.cle}</p>}
     </>
   );
 }

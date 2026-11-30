@@ -8,6 +8,7 @@ import Questionnaire from "../exercices/Questionnaire";
 import Relaxation from "../exercices/Relaxation";
 import Respirer from "../exercices/Respirer";
 import { Carte, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 type Ex = "respiration" | "nommer" | "gratitude" | "examen" | "relaxation" | "test";
 
@@ -44,7 +45,7 @@ export default function PageExercices() {
       <div className="grille-ex">
         {LISTE.map((l) => (
           <button key={l.id} className="carte ex" onClick={() => { setEx(l.id); setN(n + 1); }}>
-            <span className="ex-icone">{l.icone}</span>
+            <span className="ex-icone"><Ic e={l.icone} /></span>
             <b>{l.nom}</b>
             <span className="muted petit">{l.texte(dureeProposee(db.niveaux.respiration))}</span>
           </button>

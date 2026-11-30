@@ -10,6 +10,7 @@ import { bilanTravail, choisirPalier, minutesPalier, PALIERS } from "../core/tra
 import { Partie } from "../exercices";
 import { saveExportFile } from "../storage";
 import { Carte, Courbe, fmtDate, fmtMs, plural, Statut, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 // ----- Exercices ----------------------------------------------------------------------------------------------
 export function Exercices() {
@@ -26,7 +27,7 @@ export function Exercices() {
             const l = db.niveaux[g.id];
             return (
               <button key={g.id} className="jeu" onClick={() => setExo(g.id)}>
-                <span className="icone">{g.icone}</span>
+                <span className="icone"><Ic e={g.icone} /></span>
                 <b>{g.nom}</b>
                 <em>Niveau {l.level} / {g.max}{l.best ? ` · record ${l.best}` : ""}</em>
                 <small>{g.entraine}</small>
@@ -35,7 +36,7 @@ export function Exercices() {
           })}
         </div>
       </Carte>
-      <Carte titre="🎯 Test de suivi">
+      <Carte titre={<><Ic e="🎯" /> Test de suivi</>}>
         <p className="muted petit">2 minutes aux mêmes conditions à chaque fois (niveau {TEST.niveauRecherche} pour la cible, niveau {TEST.niveauFlanker} pour les flèches). {test ? "Un test est conseillé aujourd'hui." : "Conseillé une fois par semaine ; tu peux le refaire quand tu veux."}</p>
         <button className={`btn ${test ? "primary" : ""}`} onClick={() => aller("seance", "test")}>{test === "depart" ? "Faire le test de départ" : "Faire un test de suivi"}</button>
       </Carte>
@@ -91,7 +92,7 @@ export function Fiches() {
       {FICHES.map((f) => (
         <Carte key={f.id} className="fiche">
           <button className="fiche-tete" onClick={() => setOuverte(ouverte === f.id ? null : f.id)} aria-expanded={ouverte === f.id}>
-            <span>{f.icone}</span> <b>{f.titre}</b> <em>{ouverte === f.id ? "▾" : "▸"}</em>
+            <span><Ic e={f.icone} /></span> <b>{f.titre}</b> <em>{ouverte === f.id ? "▾" : "▸"}</em>
           </button>
           {ouverte === f.id && (
             <div>
@@ -135,14 +136,14 @@ function Tests() {
   const t = db.tests;
   if (t.length === 0)
     return (
-      <Carte titre="🎯 Tests (mêmes conditions à chaque fois)">
+      <Carte titre={<><Ic e="🎯" /> Tests (mêmes conditions à chaque fois)</>}>
         <p className="muted">Pas encore de test de départ.</p>
         <button className="btn primary" onClick={() => aller("seance", "test")}>Faire le test de départ (2 min)</button>
       </Carte>
     );
   const depart = t[0];
   return (
-    <Carte titre="🎯 Tests (mêmes conditions à chaque fois)">
+    <Carte titre={<><Ic e="🎯" /> Tests (mêmes conditions à chaque fois)</>}>
       <p className="muted petit">1 min de « Trouver la cible » au niveau {TEST.niveauRecherche} + 1 min de « Flèche du milieu » au niveau {TEST.niveauFlanker}. Comme les conditions ne changent pas, la comparaison est honnête.</p>
       <div className="table-wrap">
         <table className="table-tests">
@@ -185,7 +186,7 @@ export function Progres() {
         </div>
       </Carte>
       <Tests />
-      <Carte titre="⏱ Travail profond">
+      <Carte titre={<><Ic e="⏱" /> Travail profond</>}>
         <p>{plural(b.total, "séance", "séances")}, dont {b.reussies} réussie(s). Durée des dernières séances :</p>
         <Courbe valeurs={minutes} max={PALIERS[PALIERS.length - 1]} />
       </Carte>
@@ -197,7 +198,7 @@ export function Progres() {
             const couts = h.filter((r) => r.cout !== undefined).map((r) => r.cout!);
             return (
               <div key={g.id} className="progres-jeu">
-                <b>{g.icone} {g.nom}</b>
+                <b><Ic e={g.icone} /> {g.nom}</b>
                 <span className="muted petit">Niveau {db.niveaux[g.id].level} · record {db.niveaux[g.id].best || "—"} · {plural(h.length, "manche", "manches")}</span>
                 <span className="petit">Niveau :</span>
                 <Courbe valeurs={h.map((r) => r.niveau)} max={g.max} />

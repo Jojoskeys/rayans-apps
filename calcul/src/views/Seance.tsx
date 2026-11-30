@@ -7,6 +7,7 @@ import { testPropose } from "../core/defis";
 import { faitsDus } from "../core/espacement";
 import { marquerEtape, seanceDuJour, serie, type EtapeId } from "../core/seance";
 import { Barre, Carte, plural, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 function Bienvenue({ onTest }: { onTest: () => void }) {
   const { maj } = useApp();
@@ -60,14 +61,14 @@ export default function PageSeance() {
             <h1>{s.finie ? "Séance du jour faite ✓" : "Ta séance du jour"}</h1>
             <p className="muted">{db.reglages.minutes} minutes · {s.finie ? "le défi reste là si tu en as envie." : "une étape après l'autre, à ton rythme."}</p>
           </div>
-          <div className="serie" title="Jours d'affilée avec une séance terminée"><b>{serie(db, now)}</b><span>🔥 jours</span></div>
+          <div className="serie" title="Jours d'affilée avec une séance terminée"><b>{serie(db, now)}</b><span><Ic e="🔥" /> jours</span></div>
         </div>
         <ol className="etapes-apercu">
           {s.etapes.map((e) => (
             <li key={e.id} className={s.faites.includes(e.id) ? "faite" : ""}>
               <button className="lien-etape" onClick={() => setVue(e.id)}>
                 {s.faites.includes(e.id) ? "✓" : "○"} {e.titre}
-                {e.id === "astuce" && <span className="muted"> — {a.icone} {a.titre}{s.nouvelle ? " (nouvelle)" : " (à revoir)"}</span>}
+                {e.id === "astuce" && <span className="muted"> — <Ic e={a.icone} /> {a.titre}{s.nouvelle ? " (nouvelle)" : " (à revoir)"}</span>}
                 {e.id === "entrainement" && dus > 0 && <span className="muted"> — dont {plural(dus, "calcul", "calculs")} à revoir</span>}
               </button>
               <em>{e.minutes} min</em>
@@ -95,9 +96,9 @@ export default function PageSeance() {
         </Carte>
       )}
       <div className="tuiles">
-        <button className="tuile" onClick={() => aller("exercices")}><span>🧮</span><b>Exercices</b><em>Astuces, estimation, défis</em></button>
-        <button className="tuile" onClick={() => aller("fiches")}><span>📚</span><b>Fiches</b><em>Ce que dit la recherche</em></button>
-        <button className="tuile" onClick={() => aller("progres")}><span>📈</span><b>Progrès</b><em>Courbes et tests</em></button>
+        <button className="tuile" onClick={() => aller("exercices")}><span><Ic e="🧮" /></span><b>Exercices</b><em>Astuces, estimation, défis</em></button>
+        <button className="tuile" onClick={() => aller("fiches")}><span><Ic e="📚" /></span><b>Fiches</b><em>Ce que dit la recherche</em></button>
+        <button className="tuile" onClick={() => aller("progres")}><span><Ic e="📈" /></span><b>Progrès</b><em>Courbes et tests</em></button>
       </div>
     </div>
   );

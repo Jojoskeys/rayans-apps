@@ -12,6 +12,7 @@ import { Partie } from "../jeux";
 import { RevisionListe } from "../rangement";
 import { Technique } from "../techniques";
 import { avecResultat, Carte, fmtSec, useApp, useCompteARebours } from "../ui";
+import { Ic, AvecIc } from "../Ic";
 
 export function marquerEtape(db: Db, etape: string, now = Date.now()): Db {
   const k = dayKey(now, db.reglages.heureJour);
@@ -32,7 +33,7 @@ export function TestMesure({ nom, onFin }: { nom: string; onFin: () => void }) {
   const depart = nom === "Test de départ";
   if (phase === "intro")
     return (
-      <Carte titre={`🎯 ${nom}`}>
+      <Carte titre={<AvecIc t={`🎯 ${nom}`} />}>
         <p>{depart ? "Avant de commencer le programme, on mesure ton point de départ : 20 mots à retenir en 2 minutes, puis tu écris tous ceux dont tu te souviens. Fais comme d'habitude, sans technique particulière." : "On refait la même épreuve qu'au premier jour : 20 mots en 2 minutes. Cette fois, utilise ton palais !"}</p>
         <p className="muted petit">Repère : environ 8 à 10 mots sans technique ; 15 à 20 avec un palais après quelques semaines.</p>
         <button className="btn primary gros" onClick={() => setPhase("lis")}>C'est parti</button>
@@ -112,7 +113,7 @@ function Bilan({ onFin }: { onFin: () => void }) {
       <div className="verdict ok">Séance terminée 🎉</div>
       <p>Série : <b>{serie(db, Date.now()) + (db.seances[k]?.fin ? 0 : 1)} jour(s)</b> d'affilée. {aujourdhui.length} exercice(s) aujourd'hui.</p>
       <ul>{aujourdhui.slice(-8).map((r) => <li key={r.id}>{r.jeu in db.niveaux ? gameInfo(r.jeu as never).nom : r.detail ?? r.jeu} : {r.score} / {r.max}</li>)}</ul>
-      <p className="conseil">💡 {conseil}</p>
+      <p className="conseil"><Ic e="💡" /> {conseil}</p>
       <button className="btn primary" onClick={onFin} autoFocus>Retour à l'accueil</button>
     </Carte>
   );

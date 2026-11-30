@@ -8,6 +8,7 @@ import { makeRng, randomSeed } from "../core/rng";
 import { itemsDictee, motsVus, type ItemDictee } from "../core/seance";
 import { Avancement, AvisVoix, Carte, Ecrit, finirManche, Lecture, parler, useApp, useVoix } from "../ui";
 import { Bilan } from "./commun";
+import { Ic } from "../Ic";
 
 type Verdict = "juste" | "tons" | "faux";
 
@@ -55,7 +56,7 @@ export default function ExoDictee({ n, fin }: { n: number; fin: () => void }) {
       <Avancement i={i} n={items.length} />
       <AvisVoix langue={langue} />
       {avecSon ? (
-        <div className="choix"><button className="btn gros" onClick={jouer}>🔊 {i === 0 && !rep ? "Écouter" : "Réécouter"}</button></div>
+        <div className="choix"><button className="btn gros" onClick={jouer}><Ic e="🔊" /> {i === 0 && !rep ? "Écouter" : "Réécouter"}</button></div>
       ) : langue === "zh" ? (
         <><Ecrit langue="zh" texte={it.texte} /><p className="muted petit" style={{ textAlign: "center" }}>Écris le pinyin (avec les tons : ni3 hao3 ou nǐ hǎo).</p></>
       ) : (

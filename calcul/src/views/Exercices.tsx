@@ -8,6 +8,7 @@ import { TYPES } from "../core/niveaux";
 import type { AstuceId } from "../core/question";
 import { meilleursAstuces } from "../core/stats";
 import { Carte, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 type Vue = { k: "entrainement" } | { k: "estimation" } | { k: "astuce"; id: AstuceId } | { k: "defi"; id: DefiId } | { k: "test" } | null;
 
@@ -31,14 +32,14 @@ export default function PageExercices() {
         <div className="niveaux">
           {TYPES.map((t) => (
             <div key={t.id} className={`niveau-type ${actifs.includes(t.id) ? "" : "verrou"}`}>
-              <span className="icone-type">{t.icone}</span>
+              <span className="icone-type"><Ic e={t.icone} /></span>
               <span><b>{t.nom}</b> <span className="muted petit">niveau {db.niveaux[t.id].niveau}/{t.max}</span><br /><small className="muted">{actifs.includes(t.id) ? t.paliers[db.niveaux[t.id].niveau - t.min] : t.id === "mult2" ? "s'ouvre au niveau 3 de « × 1 chiffre »" : "s'ouvre après ta première astuce"}</small></span>
             </div>
           ))}
         </div>
         <div className="choix"><button className="btn primary gros" onClick={() => setVue({ k: "entrainement" })}>S'entraîner</button></div>
       </Carte>
-      <Carte titre="🎯 Estimer d'abord">
+      <Carte titre={<><Ic e="🎯" /> Estimer d'abord</>}>
         <p className="muted petit">10 calculs : une estimation rapide (acceptée à 10 % près), puis le calcul exact.</p>
         <div className="choix"><button className="btn" onClick={() => setVue({ k: "estimation" })}>Commencer</button></div>
       </Carte>
@@ -47,7 +48,7 @@ export default function PageExercices() {
         <div className="grille-jeux">
           {ASTUCES.map((a) => (
             <button key={a.id} className="jeu" onClick={() => setVue({ k: "astuce", id: a.id })}>
-              <span className="icone">{a.icone}</span>
+              <span className="icone"><Ic e={a.icone} /></span>
               <b>{a.titre}</b>
               <em>{best[a.id] === null ? "pas encore faite" : `meilleur : ${best[a.id]} / 10`}</em>
               <small>{a.resume}</small>
@@ -62,7 +63,7 @@ export default function PageExercices() {
             const m = meilleurScore(db, d.id);
             return (
               <button key={d.id} className="jeu" onClick={() => setVue({ k: "defi", id: d.id })}>
-                <span className="icone">{d.icone}</span>
+                <span className="icone"><Ic e={d.icone} /></span>
                 <b>{d.nom}</b>
                 <em>{m === null ? "pas encore de record" : `record : ${m} ${d.unite}`}</em>
                 <small>{d.regle}</small>

@@ -8,6 +8,7 @@ import Plan from "../exercices/Plan";
 import Rsvp from "../exercices/Rsvp";
 import Survol from "../exercices/Survol";
 import { Carte, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 type Choisi = ExoId | "rsvp";
 
@@ -32,7 +33,7 @@ export default function PageExercices() {
     <div className="grille-ex">
       {EXOS.map((e) => (
         <button key={e.id} className="carte ex" onClick={() => ouvrir(e.id)}>
-          <span className="ex-icone">{e.icone}</span><b>{e.nom}</b>
+          <span className="ex-icone"><Ic e={e.icone} /></span><b>{e.nom}</b>
           <span className="muted petit">{e.entraine}</span>
           <span className="muted petit">Textes : niveau {NOM_NIVEAU[db.niveaux[e.id].level]}</span>
         </button>

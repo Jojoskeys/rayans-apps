@@ -10,6 +10,7 @@ import { nbSeancesFinies, serie } from "../core/seance";
 import { comparerTests, historique, justesse, meilleursAstuces } from "../core/stats";
 import { openImportFile, saveExportFile } from "../storage";
 import { avecResultat, Barre, Carte, Courbe, fmtDate, plural, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 const LienSource = ({ s }: { s: Source }) => (s.lien ? <a href={s.lien} target="_blank" rel="noreferrer">{s.texte}</a> : <span>{s.texte}</span>);
 
@@ -69,7 +70,7 @@ export function Fiches() {
       {FICHES.map((f) => (
         <Carte key={f.id} className="fiche">
           <button className="fiche-tete" onClick={() => setOuverte(ouverte === f.id ? null : f.id)} aria-expanded={ouverte === f.id}>
-            <span>{f.icone}</span> <b>{f.titre}</b> <em>{ouverte === f.id ? "▾" : "▸"}</em>
+            <span><Ic e={f.icone} /></span> <b>{f.titre}</b> <em>{ouverte === f.id ? "▾" : "▸"}</em>
           </button>
           {ouverte === f.id && (
             <div>
@@ -98,7 +99,7 @@ export function Progres() {
     <div className="pile">
       <Carte titre="En bref">
         <div className="chiffres-bilan">
-          <div><b>{serie(db, now)}</b><span>🔥 jours d'affilée</span></div>
+          <div><b>{serie(db, now)}</b><span><Ic e="🔥" /> jours d'affilée</span></div>
           <div><b>{nbSeancesFinies(db)}</b><span>séances finies</span></div>
           <div><b>{aRevoir.length}</b><span>calculs à revoir ({faitsDus(db, now).length} aujourd'hui)</span></div>
         </div>
@@ -136,7 +137,7 @@ export function Progres() {
             const l = db.niveaux[t.id];
             return (
               <div key={t.id} className="progres-jeu">
-                <b>{t.icone} {t.nom}</b>
+                <b><Ic e={t.icone} /> {t.nom}</b>
                 <span className="muted petit">Niveau {l.niveau} / {t.max} — {t.paliers[l.niveau - t.min]}</span>
                 <Barre part={l.niveau / t.max} />
               </div>
@@ -146,10 +147,10 @@ export function Progres() {
       </Carte>
       <Carte titre="Défis et astuces">
         <ul className="liste-simple">
-          {DEFIS.map((d) => { const m = meilleurScore(db, d.id); return <li key={d.id}>{d.icone} {d.nom} : {m === null ? <span className="muted">pas encore joué</span> : <b>{m} {d.unite}</b>}</li>; })}
+          {DEFIS.map((d) => { const m = meilleurScore(db, d.id); return <li key={d.id}><Ic e={d.icone} /> {d.nom} : {m === null ? <span className="muted">pas encore joué</span> : <b>{m} {d.unite}</b>}</li>; })}
         </ul>
         <div className="astuces-progres">
-          {ASTUCES.map((a) => <span key={a.id} className={`puce-astuce ${best[a.id] === null ? "" : best[a.id]! >= 8 ? "ok" : "moyen"}`} title={a.titre}>{a.icone} {a.titre} {best[a.id] === null ? "" : `· ${best[a.id]}/10`}</span>)}
+          {ASTUCES.map((a) => <span key={a.id} className={`puce-astuce ${best[a.id] === null ? "" : best[a.id]! >= 8 ? "ok" : "moyen"}`} title={a.titre}><Ic e={a.icone} /> {a.titre} {best[a.id] === null ? "" : `· ${best[a.id]}/10`}</span>)}
         </div>
         <p className="muted petit">{plural(historique(db, "estimation", 999).length, "série", "séries")} « Estimer d'abord » faites.</p>
       </Carte>

@@ -9,6 +9,7 @@ import { ajouterJours, fmtDuree, heureDuSoir } from "../core/temps";
 import { Barre, Carte, conseilDuJour, fmtDate, fmtH, plural, useApp } from "../ui";
 import FaireBilan from "./Bilan";
 import { FormNuit } from "./Journal";
+import { Ic } from "../Ic";
 
 function Presentation({ bilan }: { bilan: () => void }) {
   const { maj, priere } = useApp();
@@ -150,7 +151,7 @@ export default function PageJour() {
           <button className="btn primary" onClick={() => setBilan(true)}>Faire le bilan</button>
         </Carte>
       )}
-      <button className="bandeau-medecin" onClick={() => aller("fiches", "medecin")}>🩺 Quand voir un médecin — cette app n'est pas un avis médical</button>
+      <button className="bandeau-medecin" onClick={() => aller("fiches", "medecin")}><Ic e="🩺" /> Quand voir un médecin — cette app n'est pas un avis médical</button>
     </div>
   );
 }

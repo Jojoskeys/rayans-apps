@@ -10,6 +10,7 @@ import { makeRng, randomSeed } from "./core/rng";
 import { comparerTests, justesse } from "./core/stats";
 import { Serie, type SerieStats } from "./serie";
 import { avecResultat, Carte, plural, useApp } from "./ui";
+import { Ic, AvecIc } from "./Ic";
 
 const MSG_SANS_CHRONO = "Pas de chrono ici : prends ton temps, la vitesse vient toute seule avec la pratique. (Réglable dans Réglages.)";
 
@@ -129,7 +130,7 @@ export function AstuceLecon({ id, surFin }: { id: AstuceId; surFin: (s: SerieSta
   if (phase === "exercices")
     return (
       <Serie
-        titre={`${a.icone} ${a.titre} — 10 exercices`}
+        titre={<AvecIc t={`${a.icone} ${a.titre} — 10 exercices`} />}
         sousTitre={a.resume}
         fin={{ questions: 10 }}
         chronoVisible={db.reglages.chrono}
@@ -142,7 +143,7 @@ export function AstuceLecon({ id, surFin }: { id: AstuceId; surFin: (s: SerieSta
       />
     );
   return (
-    <Carte titre={<>{a.icone} {a.titre}</>}>
+    <Carte titre={<><Ic e={a.icone} /> {a.titre}</>}>
       <p className="regle">{a.resume}</p>
       <div className="lecon">
         <div>
@@ -182,7 +183,7 @@ export function Defi({ id, surFin }: { id: DefiId; surFin: (fait: boolean) => vo
   if (phase === "jeu")
     return (
       <Serie
-        titre={`${d.icone} ${d.nom}`}
+        titre={<AvecIc t={`${d.icone} ${d.nom}`} />}
         fin={d.secondes ? { secondes: d.secondes } : { questions: d.questions! }}
         chronoVisible
         defi
@@ -197,7 +198,7 @@ export function Defi({ id, surFin }: { id: DefiId; surFin: (fait: boolean) => vo
       />
     );
   return (
-    <Carte titre={<>{d.icone} Défi : {d.nom}</>}>
+    <Carte titre={<><Ic e={d.icone} /> Défi : {d.nom}</>}>
       <p>{d.regle} Toujours la même difficulté (additions, soustractions, tables, × 1 chiffre, pourcentages simples), pour comparer tes scores.</p>
       <p className="muted">Record : {avant === null ? "pas encore" : `${avant} ${d.unite}`}</p>
       <p className="conseil">Le chrono met la pression : c'est un jeu, pas un examen. Si ça te stresse, saute-le — l'entraînement sans chrono suffit pour progresser.</p>

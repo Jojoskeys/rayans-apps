@@ -7,6 +7,7 @@ import { BANQUE, nomTheme, THEMES } from "../core/questions";
 import { bilan, FRAICHEUR_ACTU_JOURS, NOMS_NIVEAUX, serie } from "../core/seance";
 import { choisirFichierActu, isTauri, saveExportFile } from "../storage";
 import { Barre, Barres, Carte, pct, plural, Statut, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 // ----- Actualité ----------------------------------------------------------------------------------------------
 export function PageActu() {
@@ -32,11 +33,11 @@ export function PageActu() {
   };
   return (
     <div className="pile">
-      <Carte titre="📰 L'actualité de « Ton monde »">
+      <Carte titre={<><Ic e="📰" /> L'actualité de « Ton monde »</>}>
         <p className="muted petit">Chaque matin, le veilleur prépare l'édition « Ton monde » (les sujets du jour, avec leurs médias). L'app la lit <b>sans jamais la modifier</b> et en tire quelques questions simples, sans IA : quelle rubrique, quel média, de quel sujet parle ce résumé, un seul média ou plusieurs… Ces questions entrent ensuite dans tes révisions.</p>
         <ul className="points">
-          <li><span>📂</span> <span>Fichier lu : <code>{actu.ou || "—"}</code></span></li>
-          <li><span>🗓️</span> <span>{actu.jours.length ? `Éditions trouvées : ${actu.jours.map(jourFr).join(", ")}.` : "Aucune édition trouvée pour l'instant."}{actu.lu && actu.ajoutees > 0 ? ` ${plural(actu.ajoutees, "nouvelle question ajoutée", "nouvelles questions ajoutées")}.` : ""}</span></li>
+          <li><span><Ic e="📂" /></span> <span>Fichier lu : <code>{actu.ou || "—"}</code></span></li>
+          <li><span><Ic e="🗓️" /></span> <span>{actu.jours.length ? `Éditions trouvées : ${actu.jours.map(jourFr).join(", ")}.` : "Aucune édition trouvée pour l'instant."}{actu.lu && actu.ajoutees > 0 ? ` ${plural(actu.ajoutees, "nouvelle question ajoutée", "nouvelles questions ajoutées")}.` : ""}</span></li>
         </ul>
         {actu.erreur && <p className="ko-texte petit">Lecture impossible : {actu.erreur}</p>}
         <div className="choix" style={{ justifyContent: "flex-start" }}>
@@ -111,7 +112,7 @@ export function Fiches() {
       {FICHES.map((f) => (
         <Carte key={f.id} className="fiche">
           <button className="fiche-tete" onClick={() => setOuverte(ouverte === f.id ? null : f.id)} aria-expanded={ouverte === f.id}>
-            <span>{f.icone}</span> <b>{f.titre}</b> <em>{ouverte === f.id ? "▾" : "▸"}</em>
+            <span><Ic e={f.icone} /></span> <b>{f.titre}</b> <em>{ouverte === f.id ? "▾" : "▸"}</em>
           </button>
           {ouverte === f.id && (
             <div>
@@ -155,7 +156,7 @@ export function Progres() {
   const jours = ["auj.", "dem.", "J+2", "J+3", "J+4", "J+5", "J+6"];
   return (
     <div className="pile">
-      <Carte titre="📈 Tes progrès">
+      <Carte titre={<><Ic e="📈" /> Tes progrès</>}>
         <div className="chiffres-cles">
           <div><b>{serie(db, now)}</b><span>jours de suite</span></div>
           <div><b>{b.reponses}</b><span>réponses en tout</span></div>
@@ -179,7 +180,7 @@ export function Progres() {
           <div className="stats-types">
             {b.parTheme.map((t) => (
               <div key={t.theme} className="stat-type">
-                <span>{THEMES.find((x) => x.id === t.theme)?.icone} {nomTheme(t.theme)}</span>
+                <span><Ic e={THEMES.find((x) => x.id === t.theme)?.icone} /> {nomTheme(t.theme)}</span>
                 <Barre part={t.justes / t.n} />
                 <b>{pct(t.justes / t.n)}</b>
               </div>

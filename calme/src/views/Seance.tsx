@@ -10,6 +10,7 @@ import Questionnaire from "../exercices/Questionnaire";
 import Relaxation from "../exercices/Relaxation";
 import Respirer from "../exercices/Respirer";
 import { aujourdhui, Carte, Choix, plural, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 function Presentation({ fermer }: { fermer: () => void }) {
   const [test, setTest] = useState(false);
@@ -86,13 +87,13 @@ export default function PageSeance() {
   return (
     <div className="pile">
       <button className="gros-bouton" onClick={() => aller("exercices", "examen")}>
-        <span>⏳</span>
+        <span><Ic e="⏳" /></span>
         <span><b>Avant l'examen ou un moment stressant</b><small>5 à 8 min pour te poser</small></span>
       </button>
 
       {rappel && (
         <Carte className="rappel">
-          <p>🌱 Petit rappel du soir : trois choses bien aujourd'hui ?</p>
+          <p><Ic e="🌱" /> Petit rappel du soir : trois choses bien aujourd'hui ?</p>
           <div className="choix"><button className="btn primary" onClick={() => aller("exercices", "gratitude")}>Les noter</button></div>
         </Carte>
       )}

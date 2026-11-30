@@ -4,6 +4,7 @@ import { EXOS } from "../core/niveaux";
 import { resultatsTests, serie, vitesseMediane } from "../core/seance";
 import { NOM_NIVEAU, texteParId } from "../core/textes";
 import { Carte, Courbe, fmtDate, pc, plural, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 export default function PageProgres() {
   const { db } = useApp();
@@ -34,7 +35,7 @@ export default function PageProgres() {
       </Carte>
       <Carte titre="Niveaux des exercices">
         <ul className="tests">
-          {EXOS.map((e) => <li key={e.id}>{e.icone} {e.nom} : <b>{NOM_NIVEAU[db.niveaux[e.id].level]}</b> <span className="muted petit">({db.resultats.filter((r) => r.exo === e.id).length} fait(s))</span></li>)}
+          {EXOS.map((e) => <li key={e.id}><Ic e={e.icone} /> {e.nom} : <b>{NOM_NIVEAU[db.niveaux[e.id].level]}</b> <span className="muted petit">({db.resultats.filter((r) => r.exo === e.id).length} fait(s))</span></li>)}
         </ul>
       </Carte>
       <Carte titre="Tests de départ et de suivi">

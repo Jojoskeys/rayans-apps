@@ -11,6 +11,7 @@ import { makeRng, randomSeed, shuffle } from "./core/rng";
 import { motMajor } from "./core/stats";
 import { svgVisage, traitMarquant, traits } from "./core/visage";
 import { avecResultat, bip, Carte, fmtSec, SaisieAuto, sonFaux, sonJuste, useApp, useCompteARebours } from "./ui";
+import { Ic } from "./Ic";
 
 export interface FinManche {
   reussi: boolean;
@@ -421,7 +422,7 @@ export function Partie({ jeu, minutes, onTermine, onQuitter }: { jeu: GameId; mi
   return (
     <Carte className="partie">
       <div className="partie-tete">
-        <h2>{g.icone} {g.nom}</h2>
+        <h2><Ic e={g.icone} /> {g.nom}</h2>
         <span className="pastille">Niveau : {niveau} {g.unite}</span>
         {onQuitter && <button className="btn petit" onClick={onQuitter}>Quitter</button>}
       </div>

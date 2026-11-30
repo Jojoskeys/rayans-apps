@@ -9,6 +9,7 @@ import {
 import { exoInfo, type ExoId } from "./core/niveaux";
 import { makeRng, randomSeed, type Rng } from "./core/rng";
 import { avecResultat, Carte, fmtMs, sonFaux, sonJuste, useApp } from "./ui";
+import { Ic } from "./Ic";
 
 export interface FinManche {
   reussi: boolean;
@@ -336,7 +337,7 @@ export function Partie({ exo, onQuitter, budgetMinutes, onEtapeFinie }: { exo: E
   return (
     <Carte>
       <div className="partie-tete">
-        <span className="icone-exo">{info.icone}</span>
+        <span className="icone-exo"><Ic e={info.icone} /></span>
         <h2>{info.nom}</h2>
         <span className="pastille">Niveau {niveau}</span>
         <button className="btn petit" onClick={onQuitter}>{onEtapeFinie ? "Passer" : "Quitter"}</button>

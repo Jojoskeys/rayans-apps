@@ -2,7 +2,7 @@
 // enregistre chaque manche (le niveau monte ou descend) puis appelle `onFin`.
 import type { Config } from "chessground/config";
 import type { Key } from "chessground/types";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ecrirePlacement, type Couleur, type Piece, type Placement, type TypePiece } from "./core/echiquier";
 import { choisirPosition, departReconstruction, noterReconstruction, paramsMemoire, type PositionMemoire, type ScoreMemoire } from "./core/positions";
 import { makeRng, randomSeed } from "./core/rng";
@@ -10,6 +10,7 @@ import { coupSolution, destinations, jouerCoup, sanFr, THEMES, trait, type Tacti
 import { corriger, questionAuHasard, type QuestionVision } from "./core/vision";
 import { Plateau } from "./Plateau";
 import { avecResultat, Barre, sonFaux, sonJuste, useApp } from "./ui";
+import { Ic, AvecIc } from "./Ic";
 
 const GLYPHES: Record<Couleur, Record<TypePiece, string>> = {
   w: { k: "♔", q: "♕", r: "♖", b: "♗", n: "♘", p: "♙" },
@@ -17,7 +18,7 @@ const GLYPHES: Record<Couleur, Record<TypePiece, string>> = {
 };
 const TYPES: TypePiece[] = ["k", "q", "r", "b", "n", "p"];
 
-function EnTete({ titre, manche, nb, niveau }: { titre: string; manche: number; nb: number; niveau: number }) {
+function EnTete({ titre, manche, nb, niveau }: { titre: ReactNode; manche: number; nb: number; niveau: number }) {
   return (
     <div className="partie-tete">
       <h2>{titre}</h2>
@@ -108,7 +109,7 @@ export function ExoMemoire({ nb, onFin }: { nb: number; onFin: () => void }) {
 
   return (
     <div className="exo">
-      <EnTete titre="🧠 Mémoire de position" manche={manche} nb={nb} niveau={niveau} />
+      <EnTete titre={<><Ic e="🧠" /> Mémoire de position</>} manche={manche} nb={nb} niveau={niveau} />
       <div className="exo-corps">
         <div className="exo-plateau">
           <Plateau config={config} />
@@ -198,7 +199,7 @@ export function ExoVision({ nb, onFin }: { nb: number; onFin: () => void }) {
 
   return (
     <div className="exo">
-      <EnTete titre="👁 Vision sans échiquier" manche={manche} nb={nb} niveau={niveau} />
+      <EnTete titre={<><Ic e="👁" /> Vision sans échiquier</>} manche={manche} nb={nb} niveau={niveau} />
       <div className="exo-corps">
         <div className="exo-panneau large">
           <div className="position-texte">
@@ -281,7 +282,7 @@ export function ExoTactiques({ serie, onFin }: { serie: Tactique[]; onFin: () =>
   };
   return (
     <div className="exo">
-      <EnTete titre={`⚔ ${THEMES[t.theme].nom}`} manche={i} nb={serie.length} niveau={niveau} />
+      <EnTete titre={<AvecIc t={`⚔ ${THEMES[t.theme].nom}`} />} manche={i} nb={serie.length} niveau={niveau} />
       <div className="exo-corps">
         <div className="exo-plateau"><Plateau key={t.id} config={config} /></div>
         <div className="exo-panneau">

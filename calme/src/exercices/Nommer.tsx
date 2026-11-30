@@ -5,6 +5,7 @@ import type { Entree } from "../core/model";
 import { newId } from "../core/rng";
 import { aujourdhui, Carte, Echelle, useApp } from "../ui";
 import Aide from "./Aide";
+import { Ic } from "../Ic";
 
 const NB_ETAPES = 5;
 
@@ -64,7 +65,7 @@ export default function Nommer({ onFini }: { onFini?: (e: Entree | null) => void
         <p className="muted petit">Choisis le mot le plus proche, puis une nuance si elle colle mieux.</p>
         <div className="roue">
           {FAMILLES.map((x) => (
-            <button key={x.id} type="button" className={`mot ${fam === x.id ? "actif" : ""}`} onClick={() => { setFam(x.id); setNuance(""); }}>{x.icone} {x.nom}</button>
+            <button key={x.id} type="button" className={`mot ${fam === x.id ? "actif" : ""}`} onClick={() => { setFam(x.id); setNuance(""); }}><Ic e={x.icone} /> {x.nom}</button>
           ))}
         </div>
         {f && (

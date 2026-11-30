@@ -8,6 +8,7 @@ import {
 } from "../core/travail";
 import { isTauri, ouvrirChrono } from "../storage";
 import { Barre, Barres, Carte, fmtDate, fmtSec, plural, sonFin, useApp } from "../ui";
+import { Ic, AvecIc } from "../Ic";
 
 const nomType = (t: TypeDistraction) => TYPES_DISTRACTION.find((x) => x.id === t)!;
 
@@ -21,7 +22,7 @@ function BoutonChrono() {
         try {
           setMsg((await ouvrirChrono()) ? "Rayan's Chrono s'ouvre…" : "Rayan's Chrono n'a pas été trouvé : installe-le ou ouvre-le depuis Rayan's Launcher.");
         } catch (e) { setMsg(String(e)); }
-      }}>⏲ Ouvrir Rayan's Chrono</button>
+      }}><Ic e="⏲" /> Ouvrir Rayan's Chrono</button>
       {msg && <small className="muted"> {msg}</small>}
     </span>
   );
@@ -35,7 +36,7 @@ function FormDistraction({ onNoter, onAnnuler }: { onNoter: (type: TypeDistracti
       <p><b>Qu'est-ce qui t'a distrait ?</b> <span className="muted petit">Pas grave : tu le notes et tu reviens.</span></p>
       <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Une note (facultatif) : « penser à acheter du pain »…" maxLength={140} />
       <div className="choix">
-        {TYPES_DISTRACTION.map((t) => <button key={t.id} className="btn" onClick={() => onNoter(t.id, note.trim())}>{t.icone} {t.nom}</button>)}
+        {TYPES_DISTRACTION.map((t) => <button key={t.id} className="btn" onClick={() => onNoter(t.id, note.trim())}><Ic e={t.icone} /> {t.nom}</button>)}
         <button className="btn petit" onClick={onAnnuler}>Annuler</button>
       </div>
     </div>
@@ -131,7 +132,7 @@ export default function PageTravail() {
   if (pause) {
     const reste = Math.max(0, Math.round((pause.fin - now) / 1000));
     return (
-      <Carte titre={pause.dehors ? "🌳 Pause dehors" : "☕ Pause"} className="centre">
+      <Carte titre={<AvecIc t={pause.dehors ? "🌳 Pause dehors" : "☕ Pause"} />} className="centre">
         <div className="minuteur petit-minuteur">{fmtSec(reste)}</div>
         <p>{pause.dehors ? "Sors prendre l'air, regarde loin, marche un peu. Laisse le téléphone dans ta poche." : "Lève-toi, bois de l'eau, regarde par la fenêtre. Évite les écrans si tu peux."}</p>
         <p className="muted petit">Les pauses courtes aident un peu (effet modeste) ; la nature, peut-être un peu plus. Voir « Fiches ».</p>
@@ -192,8 +193,8 @@ export default function PageTravail() {
           <>
             <p>Je te propose une pause de {p} minutes avant de reprendre :</p>
             <div className="choix">
-              <button className="btn primary" onClick={() => { termine.current = false; setNow(Date.now()); setPause({ fin: Date.now() + p * 60_000, dehors: false }); setBilan(null); }}>☕ Pause de {p} min</button>
-              <button className="btn primary" onClick={() => { termine.current = false; setNow(Date.now()); setPause({ fin: Date.now() + p * 60_000, dehors: true }); setBilan(null); }}>🌳 Sortir dehors {p} min</button>
+              <button className="btn primary" onClick={() => { termine.current = false; setNow(Date.now()); setPause({ fin: Date.now() + p * 60_000, dehors: false }); setBilan(null); }}><Ic e="☕" /> Pause de {p} min</button>
+              <button className="btn primary" onClick={() => { termine.current = false; setNow(Date.now()); setPause({ fin: Date.now() + p * 60_000, dehors: true }); setBilan(null); }}><Ic e="🌳" /> Sortir dehors {p} min</button>
               <button className="btn" onClick={() => { termine.current = false; setBilan(null); }}>Pas de pause</button>
             </div>
           </>
@@ -208,7 +209,7 @@ export default function PageTravail() {
   const b = bilanTravail(db.travaux);
   return (
     <div className="pile">
-      <Carte titre="⏱ Travail profond">
+      <Carte titre={<><Ic e="⏱" /> Travail profond</>}>
         <p className="muted petit">Un bloc de temps sur UNE vraie tâche (réviser, écrire, coder…), sans rien d'autre. Ton palier actuel : <b>{palier} min</b>{db.travail.serie ? ` (1 séance réussie, encore 1 pour passer à ${PALIERS[Math.min(PALIERS.length - 1, db.travail.palier + 1)]} min)` : ""}.</p>
         <div className="paliers">
           {PALIERS.map((m, k) => (
@@ -266,7 +267,7 @@ export function PageJournal() {
   const heures = Array.from({ length: 24 }, (_, h) => `${h}h`);
   return (
     <div className="pile">
-      <Carte titre="📓 Journal des distractions">
+      <Carte titre={<><Ic e="📓" /> Journal des distractions</>}>
         <p className="muted petit">Tout ce que tu as noté avec « J'ai été distrait ». Le but n'est pas de te juger, mais de voir ce qui revient, pour l'enlever de ton chemin.</p>
         {form ? (
           <FormDistraction onAnnuler={() => setForm(false)} onNoter={(type, note) => { maj((d) => ajouterDistraction(d, type, note)); setForm(false); }} />
@@ -276,11 +277,11 @@ export function PageJournal() {
       </Carte>
       {st.total > 0 && (
         <Carte titre="En chiffres">
-          <p>{plural(st.total, "distraction notée", "distractions notées")}{st.principal ? <> · la plus fréquente : <b>{nomType(st.principal).icone} {nomType(st.principal).nom.toLowerCase()}</b></> : null}{st.heurePire !== null ? <> · l'heure la plus touchée : <b>{st.heurePire} h</b></> : null}.</p>
+          <p>{plural(st.total, "distraction notée", "distractions notées")}{st.principal ? <> · la plus fréquente : <b><Ic e={nomType(st.principal).icone} /> {nomType(st.principal).nom.toLowerCase()}</b></> : null}{st.heurePire !== null ? <> · l'heure la plus touchée : <b>{st.heurePire} h</b></> : null}.</p>
           <div className="stats-types">
             {TYPES_DISTRACTION.map((t) => (
               <div key={t.id} className="stat-type">
-                <span>{t.icone} {t.nom}</span>
+                <span><Ic e={t.icone} /> {t.nom}</span>
                 <Barre part={st.parType[t.id] / st.total} />
                 <b>{st.parType[t.id]}</b>
               </div>
@@ -299,7 +300,7 @@ export function PageJournal() {
           <ul className="journal">
             {db.distractions.slice(-40).reverse().map((d) => (
               <li key={d.id}>
-                <span>{nomType(d.type).icone}</span>
+                <span><Ic e={nomType(d.type).icone} /></span>
                 <b>{nomType(d.type).nom}</b>
                 {d.note && <span className="muted">« {d.note} »</span>}
                 <em>{new Date(d.at).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</em>

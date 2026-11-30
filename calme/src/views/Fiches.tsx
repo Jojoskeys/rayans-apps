@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { FICHES, QUIZ, source, SOURCES, STATUT } from "../core/contenu";
 import { makeRng, randomSeed, shuffle } from "../core/rng";
 import { Carte, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 function Lien({ id }: { id: string }) {
   const s = source(id);
@@ -59,7 +60,7 @@ export function PageFiches() {
       {FICHES.map((f) => (
         <Carte key={f.id} className={`fiche ${f.importante ? "importante" : ""}`}>
           <button className="fiche-tete" onClick={() => setOuverte(ouverte === f.id ? null : f.id)} aria-expanded={ouverte === f.id}>
-            <span>{f.icone}</span> <b>{f.titre}</b> <em>{ouverte === f.id ? "▾" : "▸"}</em>
+            <span><Ic e={f.icone} /></span> <b>{f.titre}</b> <em>{ouverte === f.id ? "▾" : "▸"}</em>
           </button>
           {ouverte === f.id && (
             <div>

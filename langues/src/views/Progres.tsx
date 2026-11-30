@@ -3,6 +3,7 @@ import { EXOS } from "../core/niveaux";
 import { NOM_LANGUE } from "../core/langues";
 import { comparerTests, courbe, part, progres } from "../core/stats";
 import { Carte, Courbe, fmtDate, plural, useApp } from "../ui";
+import { AvecIc } from "../Ic";
 
 const pc = (x: number | null) => (x === null ? "—" : `${Math.round(x * 100)} %`);
 
@@ -23,7 +24,7 @@ export default function PageProgres() {
         </div>
       </Carte>
       {EXOS.filter((e) => e.langues.includes(langue)).map((e) => (
-        <Carte key={e.id} titre={`${e.icone} ${e.nom}`}>
+        <Carte key={e.id} titre={<AvecIc t={`${e.icone} ${e.nom}`} />}>
           <p className="muted petit">Niveau {db.niveaux[langue][e.id].level} / {e.max} (meilleur : {db.niveaux[langue][e.id].best || "—"}). Justesse par jour (%), ligne pointillée = 80 %.</p>
           <Courbe valeurs={courbe(db, langue, e.id)} />
         </Carte>

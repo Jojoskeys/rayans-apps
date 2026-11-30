@@ -6,6 +6,7 @@ import { planifierReposer, tirerReposer, type AReposer } from "./core/espacement
 import { ecartPourcent, estimationOk, guideEstimation } from "./core/generateur";
 import { fmt, type Question } from "./core/question";
 import { Barre, fmtSec, sonFaux, sonJuste, useApp } from "./ui";
+import { Ic } from "./Ic";
 
 export interface Reponse { q: Question; juste: boolean; ms: number; estimOk?: boolean }
 
@@ -165,7 +166,7 @@ export function Serie(p: Props) {
       <div className="partie-tete">
         <h2>{p.titre}</h2>
         {"questions" in fin && <span className="pastille">{Math.min(reponses.length + 1, fin.questions)} / {fin.questions}</span>}
-        {p.chronoVisible && <span className="pastille chrono">⏱ {auTemps ? fmtSec(Math.max(0, dureeS - ecouleS)) : fmtSec(ecouleS)}</span>}
+        {p.chronoVisible && <span className="pastille chrono"><Ic e="⏱" /> {auTemps ? fmtSec(Math.max(0, dureeS - ecouleS)) : fmtSec(ecouleS)}</span>}
         {p.surAbandon ? (
           <button className="btn petit" onClick={() => { fini.current = true; p.surAbandon!(); }}>Abandonner</button>
         ) : (

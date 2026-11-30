@@ -2,6 +2,8 @@
 
 - `pictos/apps/<app>.png` : le dessin de chaque app (blanc sur transparent, 512 px).
 - `pictos/ui/<nom>.png` : les pictos des menus et des titres (128 px), copiés dans `<app>/public/pictos/`.
+- `pictos/fiches/<nom>.png` : les pictos des fiches, exercices et émotions. Dans chaque app, `src/Ic.tsx` dit quel
+  emoji devient quel picto (`<Ic e="🧠" />`) ; un symbole sans dessin (+, ×, ✓) reste en texte.
 - `fabriquer.py` : pose le dessin sur un carré arrondi de la couleur de l'app et réécrit toutes ses icônes
   (PNG, ICO, ICNS, logo.svg) à leur taille actuelle. `python icones/fabriquer.py [app…]` (Pillow requis).
 

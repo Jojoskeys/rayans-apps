@@ -7,6 +7,7 @@ import { makeRng, randomSeed } from "../core/rng";
 import { itemsTons } from "../core/seance";
 import { Avancement, AvisVoix, Carte, Ecrit, finirManche, parler, Pinyin, useApp, useVoix } from "../ui";
 import { Bilan } from "./commun";
+import { Ic } from "../Ic";
 
 const COURBES: Record<Ton, string> = { 1: "‾", 2: "/", 3: "∨", 4: "\\", 0: "·" };
 
@@ -48,7 +49,7 @@ export default function ExoTons({ n, fin }: { n: number; fin: () => void }) {
   return (
     <Carte titre="Quel ton entends-tu ?">
       <Avancement i={i} n={items.length} />
-      <div className="choix"><button className="btn gros" onClick={jouer}>🔊 Réécouter</button></div>
+      <div className="choix"><button className="btn gros" onClick={jouer}><Ic e="🔊" /> Réécouter</button></div>
       <div className="reponses">
         {it.choix.map((t) => (
           <button key={t} className={`reponse ${rep !== null ? (t === it.ton ? "bonne" : t === rep ? "fausse" : "") : ""}`} disabled={rep !== null} onClick={() => repondre(t)}>

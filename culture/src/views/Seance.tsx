@@ -6,6 +6,7 @@ import { nomTheme, THEMES } from "../core/questions";
 import { avecSeance, choixAffiches, composer, NOMS_NIVEAUX, questionDe, repondre, seanceDuJour, serie } from "../core/seance";
 import { cartesDues } from "../core/espacement";
 import { Barre, Carte, plural, sonFaux, sonJuste, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 /** Une question : choisir, voir tout de suite la bonne réponse et l'explication. */
 function QuestionVue({ id, onSuivant, rang, total }: { id: string; onSuivant: () => void; rang: number; total: number }) {
@@ -44,7 +45,7 @@ function QuestionVue({ id, onSuivant, rang, total }: { id: string; onSuivant: ()
   return (
     <Carte className="question">
       <div className="partie-tete">
-        <span className="pastille">{theme?.icone} {nomTheme(q.theme)}</span>
+        <span className="pastille"><Ic e={theme?.icone} /> {nomTheme(q.theme)}</span>
         <span className="pastille">{NOMS_NIVEAUX[q.difficulte]}</span>
         {revision && <span className="pastille revision">Révision</span>}
         <span className="progression">{rang} / {total}</span>
@@ -123,9 +124,9 @@ export default function PageSeance() {
         </div>
         <Barre part={seance.faites.length / Math.max(1, seance.ids.length)} />
         <ul className="etapes-apercu">
-          <li>🔁 {dues ? `${plural(dues, "révision", "révisions")} à faire aujourd'hui` : "Pas de révision en retard"}</li>
-          <li>📰 {actuDansSeance ? plural(actuDansSeance, "question d'actualité", "questions d'actualité") : "Pas de question d'actualité aujourd'hui"}</li>
-          <li>🧠 Le reste : culture générale, au bon niveau</li>
+          <li><Ic e="🔁" /> {dues ? `${plural(dues, "révision", "révisions")} à faire aujourd'hui` : "Pas de révision en retard"}</li>
+          <li><Ic e="📰" /> {actuDansSeance ? plural(actuDansSeance, "question d'actualité", "questions d'actualité") : "Pas de question d'actualité aujourd'hui"}</li>
+          <li><Ic e="🧠" /> Le reste : culture générale, au bon niveau</li>
         </ul>
         {finie ? (
           <>
@@ -140,7 +141,7 @@ export default function PageSeance() {
         )}
       </Carte>
       {!actuDansSeance && (
-        <Carte titre="📰 Actualité">
+        <Carte titre={<><Ic e="📰" /> Actualité</>}>
           {actu.erreur ? <p className="ko-texte petit">Fichier d'actualité illisible : {actu.erreur}</p>
             : actu.jours.length ? <p className="muted petit">Dernière édition lue : {jourFr(actu.jours[0])}. Ses questions sont déjà dans tes révisions ou arriveront dans les prochaines séances.</p>
             : <p className="muted petit">Aucune édition « Ton monde » trouvée pour l'instant. L'app marche très bien sans : la banque de culture générale suffit.</p>}

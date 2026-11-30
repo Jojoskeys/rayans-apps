@@ -12,6 +12,7 @@ import { paramsVision } from "../core/vision";
 import { saveExportFile } from "../storage";
 import { ExoMemoire, ExoTactiques, ExoVision } from "../exercices";
 import { Barre, Carte, Courbe, fmtDate, pct, plural, Statut, useApp } from "../ui";
+import { Ic, AvecIc } from "../Ic";
 
 function detailNiveau(id: ExoId, level: number): string {
   if (id === "memoire") {
@@ -41,7 +42,7 @@ export function Exercices() {
       <div className="grille-jeux">
         {EXOS.map((e) => (
           <button key={e.id} className="jeu" onClick={() => setJeu(e.id)}>
-            <span className="icone">{e.icone}</span>
+            <span className="icone"><Ic e={e.icone} /></span>
             <b>{e.nom}</b>
             <em>{e.entraine}</em>
             <small>{e.regle}</small>
@@ -150,7 +151,7 @@ export function Progres() {
           const h = historique(db, e.id, 30);
           const taux = tauxReussite(db, e.id);
           return (
-            <Carte key={e.id} className="progres-jeu" titre={`${e.icone} ${e.nom}`}>
+            <Carte key={e.id} className="progres-jeu" titre={<AvecIc t={`${e.icone} ${e.nom}`} />}>
               <p>Niveau <b>{db.niveaux[e.id].level}</b> / {e.max} (meilleur : {Math.max(db.niveaux[e.id].best, db.niveaux[e.id].level)})</p>
               <p className="muted petit">{detailNiveau(e.id, db.niveaux[e.id].level)}</p>
               <Courbe valeurs={h.map((r) => r.niveau)} max={exoInfo(e.id).max} />

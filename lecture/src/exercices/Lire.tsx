@@ -8,6 +8,7 @@ import { vitesseMediane } from "../core/seance";
 import { NOM_NIVEAU, type Texte } from "../core/textes";
 import { ajouterResultat, Carte, fmtDuree, pc, useApp, useChrono } from "../ui";
 import { Questions } from "./Questions";
+import { Ic } from "../Ic";
 
 export type ModeLecture = "lecture" | "notes" | "test";
 
@@ -30,7 +31,7 @@ export default function Lire({ texte, mode, test, seance, fin }: { texte: Texte;
     return (
       <Carte titre={titre}>
         <div className="titre-texte"><h2>{texte.titre}</h2><p className="muted petit">{texte.mots} mots · niveau {NOM_NIVEAU[texte.niveau]} · {texte.theme}</p></div>
-        <p className="astuce">🤔 À garder en tête : {texte.curiosite}</p>
+        <p className="astuce"><Ic e="🤔" /> À garder en tête : {texte.curiosite}</p>
         <label className="champ">Ce que je sais déjà sur le sujet (facultatif, 1 ou 2 lignes)
           <textarea value={dejaSu} onChange={(e) => setDejaSu(e.target.value)} rows={2} />
         </label>

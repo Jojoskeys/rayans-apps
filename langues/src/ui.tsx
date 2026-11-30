@@ -6,6 +6,7 @@ import { nextLevel, type ExoId } from "./core/niveaux";
 import { syllabes, tonDe } from "./core/pinyin";
 import { newId } from "./core/rng";
 import { estSu } from "./core/espacement";
+import { Ic } from "./Ic";
 
 export type Page = "seance" | "exercices" | "mots" | "fiches" | "progres" | "sources" | "reglages";
 
@@ -84,7 +85,7 @@ export function parler(texte: string, langue: Langue, vitesse = 0.9, voix = 0, h
 export function BoutonEcoute({ texte, langue, vitesse, voix, hauteur }: { texte: string; langue: Langue; vitesse?: number; voix?: number; hauteur?: number }) {
   const vs = useVoix(langue);
   if (!vs.length) return null;
-  return <button type="button" className="btn petit" onClick={() => parler(texte, langue, vitesse, voix, hauteur)} aria-label="Écouter">🔊 Écouter</button>;
+  return <button type="button" className="btn petit" onClick={() => parler(texte, langue, vitesse, voix, hauteur)} aria-label="Écouter"><Ic e="🔊" /> Écouter</button>;
 }
 
 export function AvisVoix({ langue }: { langue: Langue }) {

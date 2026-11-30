@@ -2,6 +2,7 @@
 import { comparer, phraseComparaison, QUESTIONS } from "../core/questionnaire";
 import { ecartMoyen, emotionsFrequentes, joursActifs, minutesRespirees, ressentis, serie } from "../core/stats";
 import { aujourdhui, Carte, Courbe, fmtDate, plural, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 export default function PageProgres() {
   const { db, aller } = useApp();
@@ -35,7 +36,7 @@ export default function PageProgres() {
         {emo.length === 0 ? <p className="muted petit">Rien pour l'instant. <button className="lien" onClick={() => aller("exercices", "nommer")}>Nommer une émotion</button></p> : (
           <ul className="barres">
             {emo.map((e) => (
-              <li key={e.id}><span>{e.icone} {e.nom}</span><div className="barre"><div style={{ width: `${(e.fois / maxEmo) * 100}%` }} /></div><b>{e.fois}</b></li>
+              <li key={e.id}><span><Ic e={e.icone} /> {e.nom}</span><div className="barre"><div style={{ width: `${(e.fois / maxEmo) * 100}%` }} /></div><b>{e.fois}</b></li>
             ))}
           </ul>
         )}

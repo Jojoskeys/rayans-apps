@@ -11,6 +11,7 @@ import { Partie } from "../jeux";
 import { saveExportFile } from "../storage";
 import { MajorApprendre, Technique } from "../techniques";
 import { avecResultat, Barre, Carte, Courbe, fmtDate, plural, useApp } from "../ui";
+import { Ic } from "../Ic";
 
 // ----- Accueil ------------------------------------------------------------------------------------------------
 export function Accueil() {
@@ -31,7 +32,7 @@ export function Accueil() {
               {s.jourProgramme === null ? "Programme de 6 semaines : on commence par un petit test." : s.semaine ? `Semaine ${s.semaine.numero} / 6 — ${s.semaine.titre} (jour ${s.jourProgramme + 1})` : "Programme terminé : séances d'entretien."}
             </p>
           </div>
-          <div className="serie" title="Jours d'affilée avec une séance terminée"><b>{serie(db, now)}</b><span>🔥 jours</span></div>
+          <div className="serie" title="Jours d'affilée avec une séance terminée"><b>{serie(db, now)}</b><span><Ic e="🔥" /> jours</span></div>
         </div>
         <ol className="etapes-apercu">
           {s.etapes.map((e) => (
@@ -50,11 +51,11 @@ export function Accueil() {
         {s.semaine && <p className="muted petit">Objectif de la semaine : {s.semaine.objectif}</p>}
       </Carte>
       <div className="tuiles">
-        <button className="tuile" onClick={() => aller("palais")}><span>🏛️</span><b>Palais</b><em>{palais.length ? plural(palais.length, "palais", "palais") : "à construire"}{dues ? ` · ${dues} à réviser` : ""}</em></button>
-        <button className="tuile" onClick={() => aller("jeux")}><span>🎮</span><b>Jeux</b><em>10 jeux qui s'adaptent</em></button>
-        <button className="tuile" onClick={() => aller("atelier")}><span>🧰</span><b>Atelier</b><em>Major, visages, vocabulaire…</em></button>
-        <button className="tuile" onClick={() => aller("apprendre")}><span>📚</span><b>Comprendre</b><em>La science, les mythes</em></button>
-        <button className="tuile" onClick={() => aller("progres")}><span>📈</span><b>Progrès</b><em>{nbSeancesFinies(db)} séance(s)</em></button>
+        <button className="tuile" onClick={() => aller("palais")}><span><Ic e="🏛️" /></span><b>Palais</b><em>{palais.length ? plural(palais.length, "palais", "palais") : "à construire"}{dues ? ` · ${dues} à réviser` : ""}</em></button>
+        <button className="tuile" onClick={() => aller("jeux")}><span><Ic e="🎮" /></span><b>Jeux</b><em>10 jeux qui s'adaptent</em></button>
+        <button className="tuile" onClick={() => aller("atelier")}><span><Ic e="🧰" /></span><b>Atelier</b><em>Major, visages, vocabulaire…</em></button>
+        <button className="tuile" onClick={() => aller("apprendre")}><span><Ic e="📚" /></span><b>Comprendre</b><em>La science, les mythes</em></button>
+        <button className="tuile" onClick={() => aller("progres")}><span><Ic e="📈" /></span><b>Progrès</b><em>{nbSeancesFinies(db)} séance(s)</em></button>
       </div>
     </div>
   );
@@ -79,7 +80,7 @@ export function Jeux() {
               const l = db.niveaux[g.id];
               return (
                 <button key={g.id} className="jeu" onClick={() => setJeu(g.id)}>
-                  <span className="icone">{g.icone}</span>
+                  <span className="icone"><Ic e={g.icone} /></span>
                   <b>{g.nom}</b>
                   <em>Niveau {l.level}{l.best ? ` · record ${l.best}` : ""}</em>
                   <small>{g.entraine}</small>
@@ -213,7 +214,7 @@ export function Apprendre() {
       {FICHES.map((f) => (
         <Carte key={f.id} className="fiche">
           <button className="fiche-tete" onClick={() => setOuverte(ouverte === f.id ? null : f.id)} aria-expanded={ouverte === f.id}>
-            <span>{f.icone}</span> <b>{f.titre}</b> <em>{ouverte === f.id ? "▾" : "▸"}</em>
+            <span><Ic e={f.icone} /></span> <b>{f.titre}</b> <em>{ouverte === f.id ? "▾" : "▸"}</em>
           </button>
           {ouverte === f.id && (
             <div>
@@ -255,7 +256,7 @@ export function Progres() {
             const h = historique(db, g.id, 40);
             return (
               <div key={g.id} className="progres-jeu">
-                <b>{g.icone} {g.nom}</b>
+                <b><Ic e={g.icone} /> {g.nom}</b>
                 <span className="muted petit">Niveau {db.niveaux[g.id].level} · record {db.niveaux[g.id].best || "—"} · {plural(h.length, "manche", "manches")}{g.repere ? ` · repère : ${g.repere}` : ""}</span>
                 <Courbe valeurs={h.map((r) => r.niveau)} />
               </div>
