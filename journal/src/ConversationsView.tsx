@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, texteErreur, type ConversationVue, type Filtre, type MessageVue, type RapportImport } from "./api";
 import { Confirm } from "./Confirm";
-import { APPLIS, complet, debutJour, local, pluriel } from "./format";
+import { APPLIS, complet, debutJour, local, pluriel, taille } from "./format";
 
 const STATUTS: Record<string, string> = {
   originale: "version archivée",
@@ -22,11 +22,13 @@ export function ConversationsView(p: { onChange: () => void }) {
   const [rapport, setRapport] = useState<RapportImport | null>(null);
   const [occupe, setOccupe] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [octets, setOctets] = useState<number | null>(null);
   const [aSupprimer, setASupprimer] = useState<ConversationVue | null>(null);
 
   const chargerConvs = useCallback(async () => {
     try {
       setConvs(await api.conversations(appli || null));
+      setOctets((await api.etat()).statistiques?.tailleOctets ?? null);
     } catch (e) {
       setErreur(texteErreur(e));
     }
@@ -35,6 +37,12 @@ export function ConversationsView(p: { onChange: () => void }) {
   useEffect(() => {
     chargerConvs();
   }, [chargerConvs]);
+
+  // Liste des conversations : on garde celles qui ont des messages dans la période choisie (Envoyé du … au …).
+  const debutPeriode = debutJour(du);
+  const finPeriode = debutJour(au) !== null ? debutJour(au)! + 86_400_000 : null;
+  const convsVisibles = convs.filter((c) =>
+    (debutPeriode === null || c.dernierMs === null || c.dernierMs >= debutPeriode) && (finPeriode === null || c.premierMs === null || c.premierMs < finPeriode));
 
   const filtre = useCallback((): Filtre => {
     const d = debutJour(du);
@@ -110,6 +118,7 @@ export function ConversationsView(p: { onChange: () => void }) {
           <button className="btn primary" onClick={() => importer(false)} disabled={!!occupe}>Importer un fichier…</button>
         </div>
       </header>
+      {octets !== null && <p className="muted small">Archive chiffrée : {taille(octets)} sur le disque.</p>}
       {occupe && <div className="alert">{occupe}</div>}
       {erreur && <div className="alert bad">{erreur}</div>}
       {rapport && <Rapport r={rapport} onFermer={() => setRapport(null)} />}
@@ -129,9 +138,9 @@ export function ConversationsView(p: { onChange: () => void }) {
           <div className="conv-list">
             <button className={"conv" + (choix === null ? " active" : "")} onClick={() => setChoix(null)}>
               <span className="conv-name">Rechercher partout</span>
-              <span className="small muted">{pluriel(convs.length, "conversation")}</span>
+              <span className="small muted">{pluriel(convsVisibles.length, "conversation")}{convsVisibles.length !== convs.length ? ` sur ${convs.length}` : ""}</span>
             </button>
-            {convs.map((c) => (
+            {convsVisibles.map((c) => (
               <button key={c.id} className={"conv" + (choix === c.id ? " active" : "")} onClick={() => setChoix(c.id)}>
                 <span className="conv-name">{c.nom}</span>
                 <span className="small muted">

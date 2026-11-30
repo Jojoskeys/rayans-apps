@@ -160,7 +160,13 @@ pub fn enregistrer_etat(ctx: &Ctx) {
         }
         e.modifie = false;
         e.quand_ms = maintenant_ms();
-        serde_json::to_vec(&*e).unwrap()
+        match serde_json::to_vec(&*e) {
+            Ok(j) => j,
+            Err(err) => {
+                eprintln!("état des fichiers non enregistré : {err}");
+                return;
+            }
+        }
     };
     ctx.avec_archive(|a| a.ecrire_prive(FICHIER_ETAT, &json));
 }

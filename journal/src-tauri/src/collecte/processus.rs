@@ -76,13 +76,19 @@ pub fn demarrer(ctx: Ctx, fin_suivi_precedent: Option<i64>) {
                 .map(|(pid, _)| *pid)
                 .collect();
             for pid in partis {
-                let (_, cle) = pids.remove(&pid).unwrap();
+                let Some((_, cle)) = pids.remove(&pid) else {
+                    eprintln!("processus {pid} absent de la liste suivie, ignoré");
+                    continue;
+                };
                 let vide = progs.get_mut(&cle).map(|p| {
                     p.pids.remove(&pid);
                     p.pids.is_empty()
                 });
                 if vide == Some(true) {
-                    let p = progs.remove(&cle).unwrap();
+                    let Some(p) = progs.remove(&cle) else {
+                        eprintln!("programme absent de la liste suivie, ignoré");
+                        continue;
+                    };
                     if !base {
                         let mut e = evenement(p.categorie, "fermeture", p.nom.clone(), Some(p.nom.clone()));
                         e.evenement = Some(Horodatage::en_local(maintenant, &format!("à ±{intervalle} s (entre deux relevés)")));
