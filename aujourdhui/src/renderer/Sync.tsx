@@ -40,7 +40,7 @@ export function SyncSettings({ v, notify }: { v: SyncView; notify: (t: string) =
       {v.configured && (
         <>
           <p className="aide" data-testid="synchro-etat">
-            {v.state === "en-cours" ? v.message : v.lastSync ? `Dernière synchro : ${new Date(v.lastSync).toLocaleString("fr-FR")}` : "Pas encore synchronisé"}
+            {v.state === "en-cours" ? v.message : v.lastSync ? `Dernière synchro : le ${new Date(v.lastSync).toLocaleDateString("fr-FR")} à ${new Date(v.lastSync).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "Pas encore synchronisé"}
             {v.state === "erreur" ? ` · ${v.message}` : ""}
           </p>
           {v.details.length > 0 && <ul className="aide synchro-details">{v.details.map((d) => <li key={d.name}><b>{d.name}</b> : {d.result}</li>)}</ul>}

@@ -131,6 +131,10 @@ function saveCfg(c: Cfg) {
 }
 const baseFile = (n: string) => path.join(stateDir(), `${n}.base.json`);
 
+// La date de la dernière synchro est gardée sur disque pour être encore affichée après un redémarrage.
+const lastSyncFile = () => path.join(ctx.dataDir, "derniere-synchro.json");
+function loadLastSync() { try { const t = Number(JSON.parse(fs.readFileSync(lastSyncFile(), "utf8")).lastSync); return Number.isFinite(t) ? t : 0; } catch { return 0; } }
+function saveLastSync(t: number) { try { fs.writeFileSync(lastSyncFile(), JSON.stringify({ lastSync: t })); } catch { /* sans gravité */ } }
 function set(p: Partial<SyncView>) { view = { ...view, ...p, configured: !!loadCfg(), repo: loadCfg()?.repo ?? "" }; ctx.changed(); }
 export const syncView = () => view;
 
@@ -228,6 +232,7 @@ export async function syncAll(reason = "") {
     }
     const errors = details.filter((d) => d.result.startsWith("erreur"));
     set({ state: errors.length ? "erreur" : "a-jour", message: errors.length ? errors[0].result : "À jour", lastSync: Date.now(), details });
+    saveLastSync(view.lastSync);
   } catch (e) {
     set({ state: "erreur", message: String((e as Error).message ?? e), details });
   } finally {
@@ -247,7 +252,7 @@ async function testRepo(repo: string, token: string) {
 
 export function setupSync(c: Ctx) {
   ctx = c;
-  set({});
+  set({ lastSync: loadLastSync() });
   ipcMain.handle("synchro-config", async (_e, repo: string, token: string, phrase: string) => {
     const r = String(repo ?? "").trim();
     const t = String(token ?? "").trim() || loadCfg()?.token || "";

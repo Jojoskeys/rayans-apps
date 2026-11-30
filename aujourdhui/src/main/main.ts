@@ -8,7 +8,6 @@ import { NAMES, reminderDue, reminderText, todayISO, totalLeft, type SourceCount
 import type { Settings, State } from "../renderer/api-types.ts";
 import { launchById } from "./launcher.ts";
 import { readCounts, sourcePaths } from "./sources.ts";
-import { runLaunchTest } from "./launch-test.ts";
 import { defaultFetch, facView, fetchAde, setupFac } from "./fac.ts";
 import { checkRoutine, routineView, setupRoutine } from "./routine.ts";
 import { checkObjectifs, objectifsView, setupObjectifs, titresDuJour } from "./objectifs.ts";
@@ -140,7 +139,8 @@ function start() {
   app.on("before-quit", () => { quitting = true; });
   app.on("window-all-closed", () => { /* l'application vit dans la zone de notification */ });
 
-  if (testReport) runLaunchTest(testReport, { getMain: () => win, getTray: () => tray, state, refresh, updateSettings, testHooks, dataFile });
+  // Le test de lancement n'est chargé que si le drapeau --test-lancement est présent.
+  if (testReport) void import("./launch-test.ts").then((m) => m.runLaunchTest(testReport, { getMain: () => win, getTray: () => tray, state, refresh, updateSettings, testHooks, dataFile }));
 }
 
 function applyLoginItem() {
