@@ -266,3 +266,6 @@ ul.kv .sw { margin-left: 0; margin-right: 8px; }
   table.cards { display: block; overflow-x: auto; }
   input, textarea, select { font-size: 16px; } /* évite le zoom automatique de Safari */
 }
+
+/* Boutons de notation faciles à toucher sur petit écran. */
+@media (max-width: 700px) { .grade { min-height: 44px; } }

@@ -203,7 +203,7 @@ button.jeu:hover { border-color: var(--accent); }
   .marque { display: none; }
   /* Dans Rayan's Mobile, le bouton « accueil » est en bas à gauche : le menu commence après lui. */
   body:has(#rm-accueil) .menu { padding-left: 66px; }
-  .menu button { flex-direction: column; gap: 1px; font-size: 0.68rem; padding: 6px 8px; min-width: 62px; align-items: center; }
+  .menu button { flex-direction: column; gap: 1px; font-size: 0.75rem; padding: 6px 8px; min-width: 62px; align-items: center; }
   .mi { font-size: 1.15rem; }
   .contenu { padding: 14px 12px 90px; }
   .carte { padding: 14px; }
@@ -225,3 +225,7 @@ button.jeu:hover { border-color: var(--accent); }
 .preuve.ok, .preuve.prouve { background: #2e9e6a; }
 .preuve.discute { background: #c98a1e; }
 .preuve.mythe { background: #c94a44; }
+
+/* Boutons faciles à toucher (minuteur, pauses, distractions) : 44 px minimum. */
+.centre .btn, .form-distraction .btn { min-height: 44px; }
+@media (max-width: 700px) { .btn { min-height: 44px; } }

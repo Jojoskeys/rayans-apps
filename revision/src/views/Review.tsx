@@ -112,6 +112,7 @@ export default function Review({ deckId }: { deckId: string | null }) {
         if (card.kind === "mcq" && /^[1-9]$/.test(e.key)) { const c = choices[Number(e.key) - 1]; if (c) pick(c); }
         return;
       }
+      if (isTyping(e)) return;
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); grade(suggested); return; }
       if (/^[1-4]$/.test(e.key)) grade(Number(e.key) as Grade);
     };

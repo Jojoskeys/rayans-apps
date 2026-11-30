@@ -30,12 +30,16 @@ interface Loaded {
   dir: string;
 }
 
+function lsGet(): string | null {
+  try { return localStorage.getItem(LS_KEY); } catch { return null; }
+}
+
 export async function loadDb(): Promise<LoadResult> {
   const raw: Loaded = isTauri
     ? await invoke<Loaded>("load_db")
     : webStore()
       ? { main: await webStore()!.load("revision"), backup: null, dir: "cet appareil (synchronisé)" }
-      : { main: localStorage.getItem(LS_KEY), backup: null, dir: "localStorage (navigateur)" };
+      : { main: lsGet(), backup: null, dir: "localStorage (navigateur)" };
   if (raw.main !== null) {
     try {
       return { db: parseDb(raw.main), notice: null, firstRun: false, dir: raw.dir };
@@ -67,7 +71,9 @@ export async function saveDb(db: Db): Promise<void> {
   const text = JSON.stringify(db);
   if (isTauri) await invoke("save_db", { text, day: dayKey(Date.now(), db.settings.dayStartHour) });
   else if (webStore()) webStore()!.save("revision", text);
-  else localStorage.setItem(LS_KEY, text);
+  else {
+    try { localStorage.setItem(LS_KEY, text); } catch { /* stockage indisponible */ }
+  }
 }
 
 /** Enregistre la dernière version des données, une écriture à la fois, sans en perdre aucune. */

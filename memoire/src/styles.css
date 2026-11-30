@@ -214,7 +214,7 @@ button.jeu:hover { border-color: var(--accent); }
 .tests li { margin: 8px 0; }
 
 /* Téléphone */
-@media (max-width: 760px) {
+@media (max-width: 700px) {
   .app { grid-template-columns: 1fr; }
   .menu { position: fixed; bottom: 0; top: auto; left: 0; right: 0; height: auto; flex-direction: row; overflow-x: auto; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); border-right: none; border-top: 1px solid var(--line); z-index: 10; gap: 0; }
   .marque { display: none; }

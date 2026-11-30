@@ -46,7 +46,7 @@ export function Accueil() {
         </ol>
         <Barre part={faites / s.etapes.length} />
         <div className="choix">
-          <button className="btn primary gros" onClick={() => aller("seance")}>{s.finie ? "Revoir la séance" : faites ? "Continuer" : `Commencer (${minutes} min)`}</button>
+          <button className="btn primary gros" onClick={() => aller("seance")}>{s.finie ? "Revoir la séance" : faites ? "Reprendre la séance" : `Commencer (${minutes} min)`}</button>
         </div>
         {s.semaine && <p className="muted petit">Objectif de la semaine : {s.semaine.objectif}</p>}
       </Carte>
