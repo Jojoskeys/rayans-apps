@@ -1,0 +1,11 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+out/
+out-ci.json
+smoke-output/
+python/__pycache__/
+python/debug/
+python/debug_peche/
+python/calibrage.txt

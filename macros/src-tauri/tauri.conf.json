@@ -1,0 +1,36 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Rayans Macros",
+  "mainBinaryName": "Rayans Macros",
+  "version": "1.0.0",
+  "identifier": "fr.rayan.macros",
+  "build": {
+    "beforeDevCommand": "npm run dev:ui",
+    "devUrl": "http://localhost:1443",
+    "beforeBuildCommand": "npm run build:ui",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Rayan’s Macros",
+        "width": 1120,
+        "height": 760,
+        "minWidth": 820,
+        "minHeight": 580,
+        "backgroundColor": "#0F1117"
+      }
+    ],
+    "security": {
+      "devCsp": null,
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico", "icons/icon.png"],
+    "shortDescription": "Tes macros Roblox au même endroit",
+    "longDescription": "Rayan’s Macros : les macros Roblox (pêche AFK et Training Ten de Beyond Nen) expliquées, lancées, mises en pause et suivies en direct depuis une seule fenêtre."
+  }
+}
