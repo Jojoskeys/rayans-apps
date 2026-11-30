@@ -1,0 +1,17 @@
+Rayan's Adhkar
+==============
+
+Les adhkar du matin, du soir, avant de dormir et des moments de la journée (réveil, maison, mosquée, repas,
+voyage, colère, pluie...), d'après « La Citadelle du musulman ». Chaque dhikr : texte arabe, phonétique, sens,
+nombre de fois et source. Ils viennent du moins répété au plus répété, dans un ordre qui change à chaque lecture.
+Gros compteur, suivi des jours et tasbih libre.
+
+Lancer : double-cliquer sur « Rayans Adhkar.exe » (ou passer par Rayan's Launcher).
+Nécessite Microsoft Edge WebView2, déjà présent sur Windows 10 et 11 à jour.
+
+Heures de prière : lieu et méthode repris de Rayan's Prière si elle est installée (lecture seule de
+%APPDATA%\Rayans Priere\priere.json), sinon choisis ta ville dans Réglages.
+
+Tes données restent sur ce PC, dans :
+  %APPDATA%\fr.rayan.adhkar\adhkar.json
+avec la version précédente (adhkar.bak.json) et une copie par jour (dossier « sauvegardes », 14 jours).

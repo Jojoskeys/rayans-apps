@@ -14,7 +14,7 @@ import { b64, createKeyFile, decrypt, encrypt, isEncrypted, openKeyFile, unb64 }
 import { applyFacText, facText, fetchAde } from "./fac.ts";
 import { applyRoutineText, routineText } from "./routine.ts";
 import { applyObjectifsText, objectifsText } from "./objectifs.ts";
-import { applyBilanText, bilanText } from "./bilan.ts";
+import { adhkarFile, applyBilanText, bilanText } from "./bilan.ts";
 import { applySportText, sportText } from "./sport.ts";
 import type { SyncView } from "../renderer/api-types.ts";
 // @ts-expect-error modules CommonJS de Rayan's Ouvertures, sans types
@@ -88,6 +88,7 @@ const ADAPTERS: Adapter[] = [
   { name: "fac", label: "Cours de la fac", read: () => facText(), write: (t) => applyFacText(t) },
   fileAdapter("revision", "Révision", "Rayans Revision.exe", () => path.join(process.env.REVISION_DATA_DIR || path.join(roaming(), "fr.rayan.revision"), "revision.json")),
   fileAdapter("memoire", "Mémoire", "Rayans Memoire.exe", () => path.join(process.env.MEMOIRE_DATA_DIR || path.join(roaming(), "fr.rayan.memoire"), "memoire.json")),
+  fileAdapter("adhkar", "Adhkar", "Rayans Adhkar.exe", () => adhkarFile()),
   fileAdapter("sommeil", "Sommeil", "Rayans Sommeil.exe", () => path.join(process.env.SOMMEIL_DATA_DIR || path.join(roaming(), "fr.rayan.sommeil"), "sommeil.json")),
   fileAdapter("focus", "Focus", "Rayans Focus.exe", () => path.join(process.env.FOCUS_DATA_DIR || path.join(roaming(), "fr.rayan.focus"), "focus.json")),
   fileAdapter("calcul", "Calcul mental", "Rayans Calcul.exe", () => path.join(process.env.CALCUL_DATA_DIR || path.join(roaming(), "fr.rayan.calcul"), "calcul.json")),

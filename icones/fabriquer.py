@@ -16,7 +16,7 @@ COULEURS = {
     "memoire": "#8B7CF6", "sommeil": "#6F7FEA", "focus": "#2FA7CB", "calcul": "#F2994A", "calme": "#4FA398",
     "langues": "#E0665A", "lecture": "#2FAF8F", "culture": "#C9A227", "echecs-vision": "#8E7CC3",
     "recettes": "#EC5FA6", "bosse": "#D98E2B", "outils": "#5A6B85", "sauve": "#2E9E6A", "rangement": "#E99A2C",
-    "journal": "#D9725B", "macros": "#5B6CF0", "launcher": "#E0569B",
+    "journal": "#D9725B", "macros": "#5B6CF0", "launcher": "#E0569B", "adhkar": "#2B8C78",
 }
 
 # Fichiers d'icône d'application (jamais les icônes de la zone de notification, tray*.png).

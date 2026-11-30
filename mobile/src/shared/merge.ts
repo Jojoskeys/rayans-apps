@@ -13,6 +13,7 @@ import { fusionnerTexte as fusionnerLangues } from "../../../langues/src/core/mo
 import { fusionnerTexte as fusionnerLecture } from "../../../lecture/src/core/model.ts";
 import { fusionnerTexte as fusionnerCulture } from "../../../culture/src/core/model.ts";
 import { fusionnerTexte as fusionnerEchecsVision } from "../../../echecs-vision/src/core/model.ts";
+import { fusionnerTexte as fusionnerAdhkar } from "../../../adhkar/src/core/model.ts";
 
 type Obj = Record<string, any>;
 
@@ -282,6 +283,7 @@ export const MERGERS: Record<string, (base: Obj | undefined, local: Obj, remote:
   lecture: (_b, local, remote) => JSON.parse(fusionnerLecture(JSON.stringify(local), JSON.stringify(remote))!) as Obj,
   culture: (_b, local, remote) => JSON.parse(fusionnerCulture(JSON.stringify(local), JSON.stringify(remote))!) as Obj,
   "echecs-vision": (_b, local, remote) => JSON.parse(fusionnerEchecsVision(JSON.stringify(local), JSON.stringify(remote))!) as Obj,
+  adhkar: (_b, local, remote) => JSON.parse(fusionnerAdhkar(JSON.stringify(local), JSON.stringify(remote))!) as Obj,
   // Abonnements aux notifications (un par appareil) et préférences.
   notifications: (base, local, remote) => ({
     subscriptions: mergeById(base?.subscriptions, local.subscriptions ?? [], remote.subscriptions ?? [], (x: Obj) => x.endpoint, () => false),

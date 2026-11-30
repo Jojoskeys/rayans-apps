@@ -56,6 +56,19 @@ function montre(jour: string): BilanView["montre"] {
   } catch { return null; }
 }
 
+/** Données de Rayan's Adhkar (seulement lues ici ; synchronisées avec l'iPhone par sync.ts). */
+export function adhkarFile(): string {
+  return path.join(process.env.ADHKAR_DATA_DIR || path.join(process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"), "fr.rayan.adhkar"), "adhkar.json");
+}
+
+/** Matin et soir terminés aujourd'hui dans Rayan's Adhkar (fichier absent ou illisible : rien). */
+export function adhkarFaits(texte: string | null, jour: string): { sabah: boolean; masa: boolean } {
+  try {
+    const f = texte ? JSON.parse(texte)?.faits?.[jour] : null;
+    return { sabah: typeof f?.matin === "number" && f.matin > 0, masa: typeof f?.soir === "number" && f.soir > 0 };
+  } catch { return { sabah: false, masa: false }; }
+}
+
 function prieres(now: number): Prieres | null {
   try { return heuresDePriere(JSON.parse(fs.readFileSync(priereFile(), "utf8")), now); } catch { return null; }
 }
@@ -81,6 +94,15 @@ export const matinActif = () => data.reglages.actif || data.reglages.adhkar;
 /** Appelé chaque minute : notifications du matin (après Fajr), des adhkar du soir et du bilan du soir. */
 export function checkBilan() {
   const now = ctx.clock();
+  // Adhkar finis dans Rayan's Adhkar : la case du jour est cochée, et le rappel ne part pas.
+  if (data.reglages.adhkar) {
+    let texte: string | null = null;
+    try { texte = fs.readFileSync(adhkarFile(), "utf8"); } catch { /* app pas installée */ }
+    const a = adhkarFaits(texte, todayISO(now));
+    const j = data.jours[todayISO(now)]?.adhkar;
+    if (a.sabah && !j?.sabah) commit(cocherAdhkar(data, now, "sabah"));
+    if (a.masa && !data.jours[todayISO(now)]?.adhkar?.masa) commit(cocherAdhkar(data, now, "masa"));
+  }
   const { data: next, messages } = notificationsBilan(data, now, prieres(now));
   commit(next);
   for (const m of messages) {

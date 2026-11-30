@@ -235,3 +235,13 @@ test("Lecture : résultats et résumés du PC et de l'iPhone gardés tous les de
   assert.deepEqual(m.resultats.map((r: { id: string }) => r.id), ["1"]);
   assert.deepEqual(m.resumes.map((r: { id: string }) => r.id), ["r"]);
 });
+
+test("Adhkar : matin fait sur le PC, soir fait sur l'iPhone, tasbih au plus grand total", () => {
+  const vide = { format: "rayans-adhkar", version: 1 };
+  const pc = { ...vide, faits: { "2026-11-30": { matin: 100 } }, tasbih: { "2026-11-30": { subhanallah: 33 } } };
+  const iphone = { ...vide, faits: { "2026-11-30": { soir: 200 } }, tasbih: { "2026-11-30": { subhanallah: 50 } } };
+  const m = JSON.parse(mergeText("adhkar", null, JSON.stringify(pc), JSON.stringify(iphone))!);
+  assert.equal(m.format, "rayans-adhkar");
+  assert.deepEqual(m.faits["2026-11-30"], { matin: 100, soir: 200 });
+  assert.equal(m.tasbih["2026-11-30"].subhanallah, 50);
+});

@@ -21,6 +21,7 @@ export const APPS: MobileApp[] = [
   { id: "arene", name: "Arène", tagline: "Bourse en argent fictif", icon: "◈", color: "#E3A33B", files: [] },
   { id: "courses", name: "Courses", tagline: "Liste par rayon", icon: "✓", color: "#3BA776", files: ["courses"] },
   { id: "memoire", name: "Mémoire", tagline: "Palais, jeux, séance du jour", icon: "🏛", color: "#8B7CF6", files: ["memoire"] },
+  { id: "adhkar", name: "Adhkar", tagline: "Matin, soir, avant de dormir", icon: "☪", color: "#2B8C78", files: ["adhkar", "priere"] },
   { id: "sommeil", name: "Sommeil", tagline: "Coucher selon Fajr, journal", icon: "☾", color: "#7C8CF8", files: ["sommeil", "priere"] },
   { id: "focus", name: "Focus", tagline: "Attention, travail profond", icon: "◎", color: "#3FB7D9", files: ["focus"] },
   { id: "calcul", name: "Calcul mental", tagline: "Astuces, entraînement, défis", icon: "∑", color: "#F2994A", files: ["calcul"] },

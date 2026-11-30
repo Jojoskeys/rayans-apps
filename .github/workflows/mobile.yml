@@ -28,6 +28,8 @@ on:
       - 'culture/public/**'
       - 'echecs-vision/src/**'
       - 'echecs-vision/public/**'
+      - 'adhkar/src/**'
+      - 'adhkar/public/**'
       - 'aujourdhui/src/**'
       - 'coran-memorisation/src/**'
       - 'coran-memorisation/data/**'
