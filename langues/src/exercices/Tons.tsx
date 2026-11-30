@@ -5,7 +5,7 @@ import { mancheReussie, paramsTons } from "../core/niveaux";
 import { NOMS_TONS, type Ton } from "../core/pinyin";
 import { makeRng, randomSeed } from "../core/rng";
 import { itemsTons } from "../core/seance";
-import { Avancement, AvisVoix, Carte, Ecrit, finirManche, parler, Pinyin, useApp, useVoix } from "../ui";
+import { Avancement, AvisVoix, Carte, Ecrit, finirManche, parler, Pinyin, useApp, useVoix, VITESSE_LENTE } from "../ui";
 import { Bilan } from "./commun";
 import { Ic } from "../Ic";
 
@@ -49,7 +49,7 @@ export default function ExoTons({ n, fin }: { n: number; fin: () => void }) {
   return (
     <Carte titre="Quel ton entends-tu ?">
       <Avancement i={i} n={items.length} />
-      <div className="choix"><button className="btn gros" onClick={jouer}><Ic e="🔊" /> Réécouter</button></div>
+      <div className="choix"><button className="btn gros" onClick={jouer}><Ic e="🔊" /> Réécouter</button><button className="btn" onClick={() => it && parler(it.hz, "zh", VITESSE_LENTE, style.voix, style.hauteur)} aria-label="Réécouter lentement">Lent</button></div>
       <div className="reponses">
         {it.choix.map((t) => (
           <button key={t} className={`reponse ${rep !== null ? (t === it.ton ? "bonne" : t === rep ? "fausse" : "") : ""}`} disabled={rep !== null} onClick={() => repondre(t)}>

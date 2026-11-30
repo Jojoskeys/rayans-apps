@@ -1,7 +1,7 @@
 // Progrès : vitesse et compréhension ensemble, mots compris par minute, niveaux, résumés, tests comparés.
 import { scoreEfficace } from "../core/lecture";
 import { EXOS } from "../core/niveaux";
-import { resultatsTests, serie, vitesseMediane } from "../core/seance";
+import { resultatsTests, serie, vitesseMediane, vitesseParSemaine } from "../core/seance";
 import { NOM_NIVEAU, texteParId } from "../core/textes";
 import { Carte, Courbe, fmtDate, pc, plural, useApp } from "../ui";
 import { Ic } from "../Ic";
@@ -13,6 +13,8 @@ export default function PageProgres() {
   const v = vitesseMediane(db);
   const comp = lectures.length ? lectures.reduce((s, r) => s + r.part, 0) / lectures.length : null;
   const idees = db.resumes.length ? db.resumes.reduce((s, r) => s + (r.total ? r.idees.length / r.total : 0), 0) / db.resumes.length : null;
+  const semaines = vitesseParSemaine(db).slice(-12);
+  const maxSem = Math.max(300, ...semaines.map((s) => s.mpm));
   const rsvp = db.resultats.filter((r) => r.exo === "rsvp");
   const maxMpm = Math.max(300, ...lectures.map((r) => r.mpm!));
   return (
@@ -32,6 +34,11 @@ export default function PageProgres() {
           { nom: "Compréhension (%)", valeurs: lectures.map((r) => Math.round(r.part * 100)), couleur: "var(--warn)" },
         ]} vide="Encore une ou deux lectures pour voir la courbe." />
         {lectures.length > 0 && <p className="muted petit">Dernière : {lectures[lectures.length - 1].mpm} mots/min, {pc(lectures[lectures.length - 1].part)} compris, soit {scoreEfficace(lectures[lectures.length - 1].mpm!, lectures[lectures.length - 1].part)} mots compris par minute.</p>}
+      </Carte>
+      <Carte titre="Vitesse par semaine">
+        <p className="muted petit">Vitesse médiane (mots/min) de chaque semaine, sur les 12 dernières semaines avec une lecture.</p>
+        <Courbe min={0} max={maxSem} series={[{ nom: "Mots/min (médiane de la semaine)", valeurs: semaines.map((s) => s.mpm), couleur: "var(--accent)" }]} vide="Il faut des lectures sur au moins deux semaines pour voir la courbe." />
+        {semaines.length > 0 && <p className="muted petit">Dernière semaine ({fmtDate(new Date(semaines[semaines.length - 1].semaine + "T12:00:00").getTime())}) : {semaines[semaines.length - 1].mpm} mots/min.</p>}
       </Carte>
       <Carte titre="Niveaux des exercices">
         <ul className="tests">

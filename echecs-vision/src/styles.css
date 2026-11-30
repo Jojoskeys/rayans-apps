@@ -203,7 +203,7 @@ button.jeu:hover { border-color: var(--accent); }
   .marque { display: none; }
   /* Dans Rayan's Mobile, le bouton « accueil » est en bas à gauche : le menu commence après lui. */
   body:has(#rm-accueil) .menu { padding-left: 66px; }
-  .menu button { flex-direction: column; gap: 1px; font-size: 0.68rem; padding: 6px 8px; min-width: 62px; align-items: center; }
+  .menu button { flex-direction: column; gap: 1px; font-size: 0.75rem; padding: 6px 8px; min-width: 62px; align-items: center; }
   .mi { font-size: 1.15rem; }
   .contenu { padding: 14px 12px 90px; }
   .carte { padding: 14px; }
@@ -223,10 +223,11 @@ button.jeu:hover { border-color: var(--accent); }
 .exo-plateau-vrai { margin-top: 12px; }
 .plateau { width: 100%; max-width: min(480px, calc(100vh - 160px)); aspect-ratio: 1 / 1; }
 .plateau.petit { max-width: 260px; }
+@media (max-width: 700px) { .plateau.petit { max-width: min(420px, 100%); } }
 .plateau .cg-wrap-hote { width: 100%; height: 100%; }
 .palette { display: flex; flex-direction: column; gap: 6px; }
 .palette-ligne { display: flex; gap: 4px; }
-.piece-btn { font-size: 26px; line-height: 1; width: 38px; height: 38px; padding: 0; border-radius: 10px; border: 1px solid var(--line); background: #e9e3d4; color: #111; cursor: pointer; }
+.piece-btn { font-size: 26px; line-height: 1; width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid var(--line); background: #e9e3d4; color: #111; cursor: pointer; }
 .piece-btn.actif { outline: 3px solid var(--accent); }
 .position-texte { background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 1.1rem; width: 100%; }
 .position-texte p { margin: 4px 0; }

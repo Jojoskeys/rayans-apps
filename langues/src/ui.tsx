@@ -82,10 +82,18 @@ export function parler(texte: string, langue: Langue, vitesse = 0.9, voix = 0, h
   speechSynthesis.speak(u);
 }
 
+/** Vitesse du bouton « Lent » (1 = normale). */
+export const VITESSE_LENTE = 0.5;
+
 export function BoutonEcoute({ texte, langue, vitesse, voix, hauteur }: { texte: string; langue: Langue; vitesse?: number; voix?: number; hauteur?: number }) {
   const vs = useVoix(langue);
   if (!vs.length) return null;
-  return <button type="button" className="btn petit" onClick={() => parler(texte, langue, vitesse, voix, hauteur)} aria-label="Écouter"><Ic e="🔊" /> Écouter</button>;
+  return (
+    <>
+      <button type="button" className="btn petit" onClick={() => parler(texte, langue, vitesse, voix, hauteur)} aria-label="Écouter"><Ic e="🔊" /> Écouter</button>
+      <button type="button" className="btn petit" onClick={() => parler(texte, langue, VITESSE_LENTE, voix, hauteur)} aria-label="Écouter lentement">Lent</button>
+    </>
+  );
 }
 
 export function AvisVoix({ langue }: { langue: Langue }) {

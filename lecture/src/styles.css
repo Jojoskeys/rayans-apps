@@ -154,6 +154,11 @@ textarea { resize: vertical; line-height: 1.45; min-height: 90px; }
 .titre-texte h2 { margin-bottom: 4px; }
 .pied-page { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 14px; }
 .chrono { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.9rem; }
+.barre-lecture { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--panel); padding: 6px 0 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.barre-lecture .chrono.grand { font-size: 2.2rem; color: var(--accent-2); }
+body.lecture-plein .menu { display: none; }
+body.lecture-plein .app { grid-template-columns: 1fr; }
+body.lecture-plein .contenu { padding-bottom: 14px; }
 .chrono.grand { font-size: 2rem; color: var(--accent-2); text-align: center; display: block; }
 
 /* Questions */

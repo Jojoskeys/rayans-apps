@@ -7,7 +7,7 @@ import {
 import { dayKey, emptyDb, fusionner, fusionnerTexte, parseDb, type Db, type Resultat } from "../src/core/model";
 import { issueLecture, issueScore, mediane, nextLevel, startLevel } from "../src/core/niveaux";
 import { makeRng } from "../src/core/rng";
-import { choisirTexte, etapesDuJour, joursAvantTest, seanceDuJour, serie, testAFaire, vitesseMediane } from "../src/core/seance";
+import { choisirTexte, etapesDuJour, joursAvantTest, seanceDuJour, serie, testAFaire, vitesseMediane, vitesseParSemaine } from "../src/core/seance";
 import { compterMots, TESTS, TEXTES, texteParId } from "../src/core/textes";
 
 const JOUR = 86400_000;
@@ -210,6 +210,14 @@ describe("séance", () => {
     const t = testAFaire(db, NOW + 7 * JOUR)!;
     expect(t.sorte).toBe("suivi");
     expect(t.texte.id).toBe(TESTS[1].id);
+  });
+  it("vitesse médiane par semaine", () => {
+    const db = emptyDb();
+    expect(vitesseParSemaine(db)).toEqual([]);
+    db.resultats = [200, 300, 400].map((mpm, i) => res({ id: `w${i}`, mpm, at: NOW - i * 8 * JOUR }));
+    const w = vitesseParSemaine(db);
+    expect(w.map((x) => x.mpm)).toEqual([400, 300, 200]);
+    expect(w[0].semaine < w[1].semaine).toBe(true);
   });
   it("vitesse habituelle et série de jours", () => {
     const db = emptyDb();

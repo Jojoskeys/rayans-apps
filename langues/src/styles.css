@@ -174,7 +174,7 @@ select { width: auto; }
 .saisie { font-size: 1.3rem; text-align: center; }
 .saisie.ar { text-align: right; }
 .clavier { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; direction: rtl; margin-top: 8px; }
-.clavier button { font: inherit; font-size: 1.25rem; min-width: 40px; padding: 4px 0; background: var(--bg-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; touch-action: manipulation; }
+.clavier button { font: inherit; font-size: 1.25rem; min-width: 44px; min-height: 44px; padding: 4px 0; background: var(--bg-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; touch-action: manipulation; }
 .clavier button.large { min-width: 80px; font-size: 0.9rem; }
 .compteur { text-align: right; font-size: 0.85rem; color: var(--muted); }
 

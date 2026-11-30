@@ -87,6 +87,20 @@ export function vitesseMediane(db: Db): number | null {
   return v.length >= 3 ? mediane(v) : null;
 }
 
+/** Vitesse médiane (mots/min) de chaque semaine (du lundi), dans l'ordre, pour les lectures chronométrées et les tests. */
+export function vitesseParSemaine(db: Db): { semaine: string; mpm: number }[] {
+  const parSemaine = new Map<string, number[]>();
+  for (const r of db.resultats) {
+    if ((r.exo !== "lecture" && r.exo !== "test") || typeof r.mpm !== "number") continue;
+    const j = dayKey(r.at, db.reglages.heureJour);
+    const d = new Date(+j.slice(0, 4), +j.slice(5, 7) - 1, +j.slice(8, 10), 12);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    const lundi = dayKey(d.getTime(), 0);
+    parSemaine.set(lundi, [...(parSemaine.get(lundi) ?? []), r.mpm]);
+  }
+  return [...parSemaine.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([semaine, v]) => ({ semaine, mpm: Math.round(mediane(v) ?? 0) }));
+}
+
 /** Jours de suite avec au moins un exercice, jusqu'à aujourd'hui (ou hier si rien encore aujourd'hui). */
 export function serie(db: Db, now: number): number {
   const jours = new Set(db.resultats.map((r) => dayKey(r.at, db.reglages.heureJour)));

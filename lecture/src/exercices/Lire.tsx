@@ -1,6 +1,6 @@
 // Lecture chronométrée (aussi « lire et prendre des notes » et les tests) : avant de lire, lecture par pages, puis
 // questions sans le texte. Vitesse et compréhension sont toujours montrées ensemble.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { corriger, motsParMinute, paginer, preparerQuestions, REPERE_MPM, scoreEfficace, tropVite, SEUIL_ALERTE } from "../core/lecture";
 import { issueLecture, issueScore } from "../core/niveaux";
 import { makeRng, newId, randomSeed } from "../core/rng";
@@ -21,6 +21,12 @@ export default function Lire({ texte, mode, test, seance, fin }: { texte: Texte;
   const [page, setPage] = useState(0);
   const [t, remettre] = useChrono(phase === "lire");
   const [ms, setMs] = useState(0);
+  // Plein écran : pendant la lecture, le menu est masqué (bouton pour sortir / revenir).
+  const [plein, setPlein] = useState(true);
+  useEffect(() => {
+    document.body.classList.toggle("lecture-plein", phase === "lire" && plein);
+    return () => document.body.classList.remove("lecture-plein");
+  }, [phase, plein]);
   const qs = useMemo(() => preparerQuestions(texte, makeRng(randomSeed())), [texte]);
   const [reponses, setReponses] = useState<(number | null)[]>(() => qs.map(() => null));
   const mediane = useMemo(() => vitesseMediane(db), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -48,6 +54,10 @@ export default function Lire({ texte, mode, test, seance, fin }: { texte: Texte;
     const finir = () => { setMs(Math.round(t * 1000)); setPhase("questions"); window.scrollTo({ top: 0 }); };
     return (
       <Carte>
+        <div className="barre-lecture">
+          <span className="chrono grand" aria-label="Temps écoulé">{fmtDuree(t)}</span>
+          <button className="btn petit" onClick={() => setPlein(!plein)}>{plein ? "Sortir du plein écran" : "Plein écran"}</button>
+        </div>
         <div className="page-texte">
           {page === 0 && <h2 className="titre-texte">{texte.titre}</h2>}
           {pages[page].map((b, i) => (b.sorte === "titre" ? <h3 key={i}>{b.texte}</h3> : <p key={i}>{b.texte}</p>))}
