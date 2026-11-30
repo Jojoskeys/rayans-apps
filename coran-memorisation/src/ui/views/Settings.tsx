@@ -41,6 +41,14 @@ export function SettingsView() {
           <span>Taille du texte arabe ({s.arabicSize} px)</span>
           <input type="range" min={20} max={64} value={s.arabicSize} onChange={(e) => set({ arabicSize: Number(e.target.value) })} />
         </label>
+        <div className="row">
+          <span>Taille rapide</span>
+          <span>
+            {([['Petit', 26], ['Normal', 34], ['Grand', 46]] as const).map(([t, v]) => (
+              <button key={t} className={s.arabicSize === v ? 'primary' : ''} onClick={() => set({ arabicSize: v })}>{t}</button>
+            ))}
+          </span>
+        </div>
         <p className="ar preview" lang="ar" dir="rtl">
           {splitBasmala(93, 1, text.ar[92][0]).text} <span className="aya-mark">{ayaMark(1)}</span> {text.ar[92][1]}{' '}
           <span className="aya-mark">{ayaMark(2)}</span>

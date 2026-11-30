@@ -40,6 +40,10 @@ export default function PageProgres() {
           </>
         )}
       </Carte>
+      <Carte titre="Les 7 dernières nuits">
+        <Courbe valeurs={periode(db.nuits, jour, 7).map((n) => dureeNuit(n) / 60)} min={4} max={10} repere={db.reglages.dureeMin / 60} />
+        <p className="muted petit">Durée de chaque nuit notée. Pointillés : ta durée visée ({fmtDuree(db.reglages.dureeMin)}).</p>
+      </Carte>
       <Carte titre="Durée de sommeil (30 derniers jours)">
         <Courbe valeurs={recentes.map((n) => dureeNuit(n) / 60)} min={4} max={10} repere={db.reglages.dureeMin / 60} />
         <p className="muted petit">Pointillés : ta durée visée ({fmtDuree(db.reglages.dureeMin)}).</p>

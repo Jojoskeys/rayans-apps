@@ -53,7 +53,7 @@ function Cadran({ data, now }: { data: AppData; now: number }) {
 
       <div className="commandes">
         <button className="rond secondaire" onClick={() => send({ type: "reset" })} disabled={t.status === "arret" && (!pomo || (t.phase === "travail" && t.cycle === 0))} title="Arrêter et remettre à zéro"><IconReset /></button>
-        <button className="rond principal grand" onClick={() => send({ type: "toggle" })} data-testid="demarrer" aria-label={startLabel} title={startLabel}>
+        <button className="rond principal grand" onClick={() => send({ type: "toggle" })} data-testid="demarrer" aria-label={startLabel} title={startLabel + " (Ctrl+Alt+P)"}>
           {running ? <IconPause size={28} /> : <IconPlay size={28} />}
         </button>
         <button className="rond secondaire" onClick={() => send({ type: "skip" })} disabled={!pomo} title="Passer à la phase suivante"><IconSkip /></button>
@@ -62,6 +62,7 @@ function Cadran({ data, now }: { data: AppData; now: number }) {
       <Selection data={data} />
 
       <button className="lien" onClick={() => void api.command("mini")}><IconMini size={16} /> Mini-fenêtre toujours visible</button>
+      <p className="aide">Raccourci partout dans Windows : Ctrl+Alt+P pour démarrer ou mettre en pause.</p>
     </section>
   );
 }

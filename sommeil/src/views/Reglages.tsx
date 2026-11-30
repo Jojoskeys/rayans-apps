@@ -1,6 +1,6 @@
 // Réglages : durée visée, temps d'endormissement, nuit en deux parties, lieu et méthode de Fajr, routine, sauvegarde.
 import { useState } from "react";
-import { LIEU_PAR_DEFAUT, METHODS, VILLES } from "../core/horaires";
+import { LIEU_PAR_DEFAUT, METHODS, VILLES, paramsFajr } from "../core/horaires";
 import { emptyDb, fusionner, parseDb, type Lieu, type Reglages } from "../core/model";
 import { newId } from "../core/rng";
 import { fmtDuree } from "../core/temps";
@@ -33,6 +33,7 @@ export default function PageReglages() {
   const set = (x: Partial<Reglages>) => maj((d) => ({ ...d, reglages: { ...d.reglages, ...x, maj: Date.now() } }));
   const setRoutine = (f: (e: typeof db.routine.elements) => typeof db.routine.elements) => maj((d) => ({ ...d, routine: { elements: f(d.routine.elements), maj: Date.now() } }));
   const lieu = r.lieu ?? LIEU_PAR_DEFAUT;
+  const horaires = paramsFajr(r, priere);
   const durees = Array.from({ length: 9 }, (_, i) => 420 + i * 15);
   const importer = async (f: File) => {
     try {
@@ -71,6 +72,7 @@ export default function PageReglages() {
       </Carte>
 
       <Carte titre="Lieu et calcul de Fajr">
+        <p className="petit"><b>Horaires utilisés :</b> {horaires.lieu} ({horaires.origine === "priere" ? "réglages de Rayan's Prière" : horaires.origine === "perso" ? "tes réglages" : "Paris par défaut"}).</p>
         {priere ? (
           <label className="case-a-cocher"><input type="checkbox" checked={r.source === "priere"} onChange={(e) => set({ source: e.target.checked ? "priere" : "perso" })} /> Reprendre le lieu et la méthode de Rayan's Prière ({priere.lieu})</label>
         ) : <p className="muted petit">Rayan's Prière n'est pas trouvé sur cet appareil : Sommeil utilise les réglages ci-dessous.</p>}

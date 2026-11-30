@@ -15,7 +15,9 @@ function ChoixLieu({ place, onPick }: { place: Place | null; onPick: (p: Place) 
   const results = searchCities(q);
   const sysTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const nLat = Number(lat.replace(",", ".")), nLng = Number(lng.replace(",", "."));
-  const okManuel = lat.trim() !== "" && lng.trim() !== "" && Math.abs(nLat) < 90 && Math.abs(nLng) <= 180;
+  const latOk = Number.isFinite(nLat) && Math.abs(nLat) <= 90, lngOk = Number.isFinite(nLng) && Math.abs(nLng) <= 180;
+  const okManuel = lat.trim() !== "" && lng.trim() !== "" && latOk && lngOk;
+  const erreurs = [lat.trim() !== "" && !latOk ? "La latitude doit être un nombre entre -90 et 90." : "", lng.trim() !== "" && !lngOk ? "La longitude doit être un nombre entre -180 et 180." : ""].filter(Boolean);
 
   return (
     <div className="choix-lieu">
@@ -44,6 +46,7 @@ function ChoixLieu({ place, onPick }: { place: Place | null; onPick: (p: Place) 
             <label className="champ">Latitude<input value={lat} onChange={(e) => setLat(e.target.value)} placeholder="48.8566" /></label>
             <label className="champ">Longitude<input value={lng} onChange={(e) => setLng(e.target.value)} placeholder="2.3522" /></label>
           </div>
+          {erreurs.map((e) => <p key={e} className="aide" role="alert" style={{ color: "#b3261e" }}>{e}</p>)}
           <p className="aide">Astuce : dans Google Maps, un clic droit sur un lieu affiche ses coordonnées. Fuseau horaire utilisé : {sysTz}.</p>
           <div className="actions">
             <button className="bouton" disabled={!okManuel} onClick={() => onPick({ name: nom.trim() || "Mon lieu", lat: nLat, lng: nLng, tz: sysTz })}>Utiliser ce lieu</button>

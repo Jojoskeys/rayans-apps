@@ -1,6 +1,6 @@
 // Processus principal de Rayan's Chrono : il détient l'état (minuteur, projets, temps), le fait avancer,
 // l'enregistre, et pilote la fenêtre principale, la mini-fenêtre et l'icône de la zone de notification.
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, Notification, screen, shell, Tray } from "electron";
+import { app, BrowserWindow, dialog, globalShortcut, ipcMain, Menu, nativeImage, Notification, screen, shell, Tray } from "electron";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -138,6 +138,8 @@ function start() {
   ipcMain.handle("commande", (_e, cmd: Command) => command(cmd));
 
   createTray();
+  // Raccourci global : démarrer / mettre en pause le minuteur depuis n'importe quelle application (jamais pendant le test).
+  if (!testReport) globalShortcut.register("Control+Alt+P", () => dispatch({ type: "toggle" }));
   const projet = projectArg(process.argv);
   // Lancé par Rayan's Bosse : le chrono démarre sur le projet, la fenêtre reste discrète dans la zone de notification.
   createMain(projet === null);
@@ -146,7 +148,7 @@ function start() {
   setInterval(() => { dispatch({ type: "tick" }); updateTrayTooltip(); }, 250);
   setInterval(() => majFocus(data, Date.now()), 1000);
 
-  app.on("before-quit", () => { quitting = true; fermerFocus(); saveNow(); });
+  app.on("before-quit", () => { quitting = true; globalShortcut.unregisterAll(); fermerFocus(); saveNow(); });
   app.on("window-all-closed", () => { /* l'application vit dans la zone de notification */ });
 
   if (testReport) runLaunchTest(testReport, { getMain: () => mainWin, getMini: () => miniWin, getTray: () => tray, store, command, dispatch, getData, saveNow, exportTo });
@@ -200,7 +202,7 @@ function openMini() {
   const visible = screen.getAllDisplays().some((d) => x >= d.workArea.x - W / 2 && x <= d.workArea.x + d.workArea.width - W / 2 && y >= d.workArea.y && y <= d.workArea.y + d.workArea.height - H / 2);
   if (!visible) { x = area.x + area.width - W - 24; y = area.y + area.height - H - 24; }
   miniWin = new BrowserWindow({
-    width: W, height: H, x, y, frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false,
+    width: W, height: H, useContentSize: true, x, y, frame: false, resizable: false, maximizable: false, minimizable: false, fullscreenable: false,
     alwaysOnTop: data.settings.miniOnTop, skipTaskbar: true, show: false, title: `${APP_NAME} (mini)`,
     backgroundColor: "#101318", icon: windowIcon(),
     webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true, backgroundThrottling: false },
