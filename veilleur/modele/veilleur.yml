@@ -23,15 +23,12 @@ jobs:
     env:
       TZ: Europe/Paris
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: Jojoskeys/rayans-apps
-          sparse-checkout: |
-            veilleur
-            mobile/src/shared
-            aujourdhui/src/core
-            priere/src/core
-      - uses: actions/setup-node@v4
+          # Dépôt entier (quelques Mo) : le veilleur importe le code de nombreuses apps (via mobile/src/shared/merge.ts),
+          # une liste de dossiers à tenir à jour cassait le robot à chaque nouvelle app.
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm

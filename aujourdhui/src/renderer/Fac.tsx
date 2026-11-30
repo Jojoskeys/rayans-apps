@@ -198,7 +198,7 @@ function AddMail({ f, notify, onDone, onSource }: { f: FacView; notify: (t: stri
       onDrop={(e) => { e.preventDefault(); setDrag(false); readFile(e.dataTransfer.files[0]); }}>
       <h2>Partager un mail</h2>
       <p className="aide">Dans le webmail, ouvre le mail puis colle son texte ici (avec les lignes « De », « Objet » et « Date » si tu peux), ou dépose le fichier <code>.eml</code> enregistré depuis le webmail. L'analyse se fait sur ce PC ; seuls l'expéditeur, l'objet, la date et un court extrait sont gardés, 30 jours.</p>
-      <textarea data-testid="texte-mail" value={text} onChange={(e) => setText(e.target.value)} rows={7} placeholder={"De : Secrétariat <secretariat@univ-rennes.fr>\nObjet : Changement de salle\nDate : 17/11/2026 08:00\n\nBonjour, le TD d'analyse de mardi aura lieu en salle 004…"} />
+      <textarea data-testid="texte-mail" value={text} onChange={(e) => setText(e.target.value)} rows={7} placeholder={"De : Secrétariat <secretariat@univ-exemple.fr>\nObjet : Changement de salle\nDate : 17/11/2026 08:00\n\nBonjour, le TD d'analyse de mardi aura lieu en salle 004…"} />
       <div className="ligne">
         <button className="bouton" data-testid="analyser" disabled={busy || !text.trim()} onClick={() => analyse(text)}>{busy ? "Analyse…" : "Analyser"}</button>
         <button className="bouton secondaire" onClick={() => fileRef.current?.click()}>Choisir un fichier .eml</button>
@@ -273,8 +273,8 @@ export function FacSettings({ f, notify }: { f: FacView; notify: (t: string) => 
       {f.availableGroups.length > 0 && <Groups f={f} notify={notify} />}
 
       <h3>Expéditeurs de la fac</h3>
-      <p className="aide">Un par ligne : une adresse, ou <code>@univ-rennes.fr</code> pour tout le domaine. Un mail partagé venant d'ailleurs est signalé avant validation.</p>
-      <textarea rows={3} value={senders} onChange={(e) => setSenders(e.target.value)} placeholder={"@univ-rennes.fr\nsecretariat-l3info@univ-rennes.fr"} />
+      <p className="aide">Un par ligne : une adresse, ou <code>@univ-exemple.fr</code> pour tout le domaine. Un mail partagé venant d'ailleurs est signalé avant validation.</p>
+      <textarea rows={3} value={senders} onChange={(e) => setSenders(e.target.value)} placeholder={"@univ-rennes.fr\nsecretariat@univ-exemple.fr"} />
       <button className="bouton secondaire" onClick={() => api.fac.setSenders(senders.split(/[\n,;]+/)).then(() => notify("Liste enregistrée.")).catch((e) => notify(errText(e)))}>Enregistrer la liste</button>
 
       <h3>Données gardées</h3>

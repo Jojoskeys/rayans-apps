@@ -123,7 +123,7 @@ export function runLaunchTest(reportPath: string, h: Hooks) {
     h.testHooks.fetchText = async (u) => { fetched.push(u); return adeFixture(d, room); };
     h.refresh();
     await waitFor("invitation à relier ADE", () => js<boolean>(w, `!!document.querySelector('[data-testid="fac-a-configurer"]')`), 5000);
-    await js(w, `window.aujourdhui.fac.setUrl("https://planning.univ-rennes1.fr/jsp/custom/modules/plannings/test.shu")`);
+    await js(w, `window.aujourdhui.fac.setUrl("https://planning.univ-exemple.fr/jsp/custom/modules/plannings/test.shu")`);
     await waitFor("cours affichés", async () => (await js<number>(w, `document.querySelectorAll('[data-testid="cours"]').length`)) === 2, 5000);
     const salle = () => js<string>(w, `document.querySelector('[data-uid="ADE-1"] [data-testid="salle"]').textContent`);
     if ((await salle()) !== "B12") throw new Error(`salle affichée : ${await salle()}`);
@@ -133,7 +133,7 @@ export function runLaunchTest(reportPath: string, h: Hooks) {
     step(`ADE relié : 2 cours aujourd'hui, TD Analyse en B12 (« ${await text(w, '[data-testid="fac-statut"]')} »)`);
 
     await js(w, `document.querySelector('[data-testid="bouton-ajouter-mail"]').click()`);
-    const mail = "De : Secrétariat L3 Informatique <secretariat-l3info@univ-rennes.fr>\nObjet : TD Analyse - changement de salle\n\nBonjour,\n\nLe TD d'analyse de ce matin à 10h15 aura lieu en salle 004 du bâtiment 14 au lieu de la salle B12.\n\nCordialement";
+    const mail = "De : Secrétariat L3 Informatique <secretariat-l3info@univ-exemple.fr>\nObjet : TD Analyse - changement de salle\n\nBonjour,\n\nLe TD d'analyse de ce matin à 10h15 aura lieu en salle 004 du bâtiment 14 au lieu de la salle B12.\n\nCordialement";
     await js(w, `window.aujourdhui.fac.addMail(${JSON.stringify(mail)})`);
     await waitFor("proposition affichée", () => js<boolean>(w, `!!document.querySelector('[data-testid="proposition"][data-kind="salle"]')`), 5000);
     if ((await salle()) !== "B12") throw new Error("salle changée avant validation");
@@ -254,7 +254,7 @@ export function runLaunchTest(reportPath: string, h: Hooks) {
     await js(w, `document.querySelector('[data-testid="bouton-reglages"]').click()`);
     await waitFor("réglages", () => js<boolean>(w, `!!document.querySelector('[data-testid="reglages"]')`), 5000);
     const reglagesFac = await text(w, '[data-testid="reglages-fac"]');
-    if (!reglagesFac.includes("planning.univ-rennes1.fr/…") || reglagesFac.includes("test.shu")) throw new Error("réglages Fac : adresse mal affichée");
+    if (!reglagesFac.includes("planning.univ-exemple.fr/…") || reglagesFac.includes("test.shu")) throw new Error("réglages Fac : adresse mal affichée");
     step("réglages Fac : adresse ADE raccourcie, expéditeurs, données gardées");
     const groupes = await text(w, '[data-testid="groupes"]');
     if (!groupes.includes("L3 Info TD2") || groupes.includes("DUPONT")) throw new Error(`groupes proposés : ${groupes}`);

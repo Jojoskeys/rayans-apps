@@ -12,7 +12,7 @@ const ev = (uid: string, start: string, end: string, summary: string, loc: strin
   `BEGIN:VEVENT\r\nDTSTAMP:20261116T080000Z\r\nDTSTART:${start}\r\nDTEND:${end}\r\nSUMMARY:${summary}\r\nLOCATION:${loc}\r\nUID:${uid}\r\nEND:VEVENT\r\n`;
 const ICS = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\n${ev("ADE60-1", "20261117T091500Z", "20261117T111500Z", "TD Analyse", "B12")}END:VCALENDAR\r\n`;
 
-const MAIL_PROF = ["From: Secrétariat L3 Informatique <secretariat-l3info@univ-rennes.fr>", "To: rayan@etudiant.univ-rennes.fr",
+const MAIL_PROF = ["From: Secrétariat L3 Informatique <secretariat-l3info@univ-exemple.fr>", "To: prenom.nom@etudiant.univ-exemple.fr",
   "Subject: Changement de salle", "Date: Mon, 16 Nov 2026 18:00:00 +0100", "Content-Type: text/plain; charset=utf-8", "",
   "Bonjour,", "Le TD d'analyse de ce mardi 17 novembre à 10h15 aura lieu en salle 004 du bâtiment 14 au lieu de la salle B12.", ""].join("\r\n");
 const PUB = ["From: promo@exemple.test", "Subject: Soldes", "", "Rien à voir.", ""].join("\r\n");
@@ -55,7 +55,7 @@ test("lecture IMAP : boîte en lecture seule, seuls les mails des profs sont té
   try {
     const cfg = { host: "127.0.0.1", port: srv.port, user: "rayan", password: "mot de passe \"secret\"", insecure: true };
     assert.equal(await tester(cfg), 2);
-    const r = await lireMails(cfg, at(10, 0), (a) => a.endsWith("@univ-rennes.fr"), new Set());
+    const r = await lireMails(cfg, at(10, 0), (a) => a.endsWith("@univ-exemple.fr"), new Set());
     assert.equal(r.uidValidity, "777");
     assert.deepEqual(r.mails.map((m) => m.uid), [42]);
     assert.equal(r.ignores, 1);
@@ -71,8 +71,8 @@ test("lecture IMAP : boîte en lecture seule, seuls les mails des profs sont té
 });
 
 test("mail d'un prof autorisé : changement de salle appliqué directement ; expéditeur inconnu : à valider", () => {
-  assert.equal(expediteur("From: =?utf-8?Q?Secr=C3=A9tariat?=\r\n <Secretariat-L3info@univ-rennes.fr>"), "secretariat-l3info@univ-rennes.fr");
-  let d = applyFetch({ ...EMPTY_FAC, allowedSenders: ["@univ-rennes.fr"] }, parseIcs(ICS), at(16, 19));
+  assert.equal(expediteur("From: =?utf-8?Q?Secr=C3=A9tariat?=\r\n <Secretariat-L3info@univ-exemple.fr>"), "secretariat-l3info@univ-exemple.fr");
+  let d = applyFetch({ ...EMPTY_FAC, allowedSenders: ["@univ-exemple.fr"] }, parseIcs(ICS), at(16, 19));
   const ajout = addMail(d, parseMailInput(MAIL_PROF), at(16, 19));
   const r = appliquerAutomatiquement(ajout.data, ajout.mail.id);
   assert.equal(r.appliquees.length, 1);

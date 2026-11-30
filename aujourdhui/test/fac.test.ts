@@ -54,13 +54,13 @@ test("ADE : changements entre deux téléchargements", () => {
 });
 
 test("adresse ADE : https seulement, jamais affichée en entier", () => {
-  assert.throws(() => checkIcsUrl("http://planning.univ-rennes1.fr/x"));
+  assert.throws(() => checkIcsUrl("http://planning.univ-exemple.fr/x"));
   assert.throws(() => checkIcsUrl("bonjour"));
-  const u = checkIcsUrl(" https://planning.univ-rennes1.fr/jsp/custom/modules/plannings/bE3p9YAm.shu ");
-  assert.equal(maskUrl(u), "planning.univ-rennes1.fr/….shu");
+  const u = checkIcsUrl(" https://planning.univ-exemple.fr/jsp/custom/modules/plannings/abc123.shu ");
+  assert.equal(maskUrl(u), "planning.univ-exemple.fr/….shu");
 });
 
-const MAIL_TEXTE = `De : Secrétariat L3 Informatique <secretariat-l3info@univ-rennes.fr>
+const MAIL_TEXTE = `De : Secrétariat L3 Informatique <secretariat-l3info@univ-exemple.fr>
 Objet : TD Analyse - changement de salle
 Date : 17/11/2026 08:00
 
@@ -76,21 +76,21 @@ test("mail collé depuis le webmail", () => {
   assert.equal(m.subject, "TD Analyse - changement de salle");
   assert.equal(m.date, at(17, 8, 0));
   assert.match(m.body, /^Bonjour/);
-  assert.ok(senderAllowed(m.from, ["@univ-rennes.fr"]));
-  assert.ok(senderAllowed(m.from, ["secretariat-l3info@univ-rennes.fr"]));
-  assert.ok(!senderAllowed(m.from, ["scolarite@univ-rennes.fr"]));
+  assert.ok(senderAllowed(m.from, ["@univ-exemple.fr"]));
+  assert.ok(senderAllowed(m.from, ["secretariat-l3info@univ-exemple.fr"]));
+  assert.ok(!senderAllowed(m.from, ["scolarite@univ-exemple.fr"]));
 });
 
 test("fichier .eml (en-têtes encodés, quoted-printable, multipart)", () => {
   const eml = [
-    "Return-Path: <x@univ-rennes.fr>", "From: =?utf-8?Q?Secr=C3=A9tariat?= <secretariat-l3info@univ-rennes.fr>",
+    "Return-Path: <x@univ-exemple.fr>", "From: =?utf-8?Q?Secr=C3=A9tariat?= <secretariat-l3info@univ-exemple.fr>",
     "Subject: =?utf-8?B?VEQgQW5hbHlzZSA6IGNoYW5nZW1lbnQgZGUgc2FsbGU=?=", "Date: Tue, 17 Nov 2026 08:00:00 +0100",
     "MIME-Version: 1.0", 'Content-Type: multipart/alternative; boundary="b1"', "", "--b1",
     "Content-Type: text/plain; charset=utf-8", "Content-Transfer-Encoding: quoted-printable", "",
     "Le TD aura lieu en salle 004 du b=C3=A2timent 14.", "--b1", "Content-Type: text/html; charset=utf-8", "", "<p>HTML</p>", "--b1--", "",
   ].join("\r\n");
   const m = parseMailInput(eml);
-  assert.equal(m.from, "Secrétariat <secretariat-l3info@univ-rennes.fr>");
+  assert.equal(m.from, "Secrétariat <secretariat-l3info@univ-exemple.fr>");
   assert.equal(m.subject, "TD Analyse : changement de salle");
   assert.equal(m.date, Date.parse("2026-11-17T07:00:00Z"));
   assert.equal(m.body, "Le TD aura lieu en salle 004 du bâtiment 14.");
@@ -105,7 +105,7 @@ test("dates et salles dans le texte", () => {
 });
 
 test("exemple validé : changement de salle, ADE pas encore à jour", () => {
-  let d = applyFetch({ ...EMPTY_FAC, allowedSenders: ["@univ-rennes.fr"] }, parseIcs(cal(ANALYSE("B12"), PROG, ANGLAIS)), NOW);
+  let d = applyFetch({ ...EMPTY_FAC, allowedSenders: ["@univ-exemple.fr"] }, parseIcs(cal(ANALYSE("B12"), PROG, ANGLAIS)), NOW);
   const { data, mail } = addMail(d, parseMailInput(MAIL_TEXTE), NOW);
   assert.equal(mail.unknownSender, false);
   assert.match(mail.excerpt, /aura lieu en salle 004/);
@@ -195,7 +195,7 @@ test("autres tournures de mails", () => {
   // Mail qui ne cite aucun cours connu : pas de proposition de salle au hasard.
   assert.deepEqual(props("Objet : Réunion d'information\n\nLa réunion aura lieu en salle 201."), []);
   // .eml en HTML seulement.
-  const html = ["From: scol@univ-rennes.fr", "Subject: TD Anglais annule", "Content-Type: text/html; charset=utf-8", "", "<p>Le TD d&#39;anglais de demain est <b>annul&eacute;</b>.</p>"].join("\r\n");
+  const html = ["From: scol@univ-exemple.fr", "Subject: TD Anglais annule", "Content-Type: text/html; charset=utf-8", "", "<p>Le TD d&#39;anglais de demain est <b>annul&eacute;</b>.</p>"].join("\r\n");
   const m = parseMailInput(html);
   assert.equal(m.body, "Le TD d'anglais de demain est annulé.");
   assert.deepEqual(analyzeMail(m, d.courses, NOW).map((p) => [p.kind, p.courseUid]), [["annulation", "ADE60-3"]]);
