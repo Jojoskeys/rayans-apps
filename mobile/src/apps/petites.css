@@ -6,7 +6,7 @@
 .reglages label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--texte-2); }
 .reglages input { text-align: center; }
 .rayon { font-size: 12.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--texte-2); font-weight: 600; margin: 6px 0 0; }
-.coche { display: flex; align-items: center; gap: 12px; width: 100%; font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; }
+.coche { min-height: 44px; display: flex; align-items: center; gap: 12px; width: 100%; font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; }
 .coche .case { flex: none; width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--bord); display: grid; place-items: center; font-size: 15px; }
 .coche.fait .case { background: var(--vert); border-color: var(--vert); color: #fff; }
 .coche.fait .nom { text-decoration: line-through; color: var(--texte-2); }

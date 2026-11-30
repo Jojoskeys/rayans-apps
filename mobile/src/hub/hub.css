@@ -32,11 +32,11 @@ input { font: inherit; color: var(--texte); background: var(--panneau-2); border
 .ko { color: var(--rouge) !important; }
 .carte p.avertissement { color: #F1C27A; font-size: 14px; }
 .notifs { margin-top: 16px; }
-.case { flex-direction: row; align-items: center; gap: 10px; color: var(--texte); font-size: 15px; }
-.case input { width: 20px; height: 20px; }
+.case { min-height: 44px; flex-direction: row; align-items: center; gap: 10px; color: var(--texte); font-size: 15px; }
+.case input { width: 22px; height: 22px; flex: none; }
 .heures label { flex-direction: row; align-items: center; gap: 8px; }
 .heures input { width: 70px; }
-.version { font-size: 12px; opacity: .5; margin: 8px 0 0; }
+.version { font-size: 13px; opacity: .5; margin: 8px 0 0; }
 
 /* ----- Personnaliser ----- */
 .boutons-entete { display: flex; gap: 8px; }
@@ -66,7 +66,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
 .icones .actif { border-color: var(--accent); color: var(--texte); }
 .icones img, .icones .plus { width: 56px; height: 56px; border-radius: 13px; object-fit: cover; }
 .icones .plus { display: grid; place-items: center; background: var(--panneau-2); border: 1px dashed var(--bord); font-size: 24px; }
-.icones small { font-size: 12px; }
+.icones small { font-size: 13px; }
 .apercu img { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
 .bouton.secondaire { background: var(--panneau-2); color: var(--texte); border: 1px solid var(--bord); text-decoration: none; font-size: 15px; }
 
@@ -85,14 +85,14 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
 .tuiles.liste.taille-petites a { flex-direction: row; text-align: left; }
 .reprendre { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 14px; border-radius: 18px; background: var(--panneau); border: 1px solid var(--bord); color: inherit; text-decoration: none; }
 .reprendre .icone { margin: 0; width: 36px; height: 36px; font-size: 18px; }
-.reprendre small { display: block; color: var(--texte-2); font-size: 12px; }
+.reprendre small { display: block; color: var(--texte-2); font-size: 13px; }
 .reprendre .fleche { margin-left: auto; font-size: 24px; color: var(--texte-2); }
 .reprendre:active { background: var(--panneau-2); }
 .etoile { font-size: 20px !important; color: var(--texte-2); }
 .etoile.on { color: #F5B83D; }
 /* ----- Barre d'onglets en bas ----- */
 .barre { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center; gap: 4px; padding: 6px max(8px, env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + 6px); background: color-mix(in srgb, var(--fond) 78%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid color-mix(in srgb, var(--bord) 70%, transparent); }
-.barre button { flex: 1; max-width: 130px; font: inherit; font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 4px; border: 0; background: none; color: var(--texte-2); -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.barre button { flex: 1; max-width: 130px; min-height: 48px; font: inherit; font-size: 13px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0 4px; border: 0; background: none; color: var(--texte-2); -webkit-tap-highlight-color: transparent; cursor: pointer; }
 .barre .ic { position: relative; display: grid; place-items: center; width: 56px; height: 30px; border-radius: 99px; transition: background-color .18s ease, color .18s ease; }
 .barre button.actif { color: var(--texte); }
 .barre button.actif .ic { color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
@@ -118,3 +118,6 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
 select { font: inherit; color: var(--texte); background: var(--panneau-2); border: 1px solid var(--bord); border-radius: 10px; padding: 10px 12px; }
 /* Pictogrammes des tuiles (icones/<id>.png) : l'image découpe la couleur de la tuile. */
 .icone .picto { width: 70%; height: 70%; background: currentColor; -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; }
+
+/* Contour visible au clavier / à la navigation par bouton. */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

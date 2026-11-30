@@ -27,7 +27,7 @@ const memeCle = (sub: PushSubscription, cle: string) => {
   return a.length === b.length && a.every((x, i) => x === b[i]);
 };
 let enregistrement: Promise<ServiceWorkerRegistration> | null = null;
-const service = () => (enregistrement ??= navigator.serviceWorker.register("./sw-push.js", { scope: "./push/", updateViaCache: "none" }));
+const service = () => (enregistrement ??= navigator.serviceWorker.register("./sw-push.js", { scope: "./push/", updateViaCache: "none" }).catch((e) => { enregistrement = null; throw e; }));
 
 function Alertes({ cfg }: { cfg: Config }) {
   const [abonne, setAbonne] = useState<boolean | null>(null);

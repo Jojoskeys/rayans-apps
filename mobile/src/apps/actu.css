@@ -5,7 +5,7 @@
 .rub-essentiel { --c: #E3A33B; } .rub-tech { --c: #5B8DEF; } .rub-cyber { --c: #E8594F; } .rub-geo { --c: #3BA776; } .rub-bref { --c: #9AA3B2; } .rub-une { --c: var(--accent); }
 
 .a-tete { display: flex; flex-direction: column; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--bord); }
-.a-sur { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #E3A33B; }
+.a-sur { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #E3A33B; }
 .a-titre { margin: 0; font-size: 30px; line-height: 1.1; font-weight: 700; }
 .a-titre span { font-size: 18px; font-weight: 500; color: var(--texte-2); white-space: nowrap; }
 .a-meta { margin: 0; font-size: 13.5px; color: var(--texte-2); }
@@ -25,7 +25,7 @@
 .a-rubrique { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: calc(env(safe-area-inset-top) + 64px); }
 .a-rub-titre { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 0; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
 .a-rub-titre::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, var(--c), transparent); align-self: center; opacity: .6; }
-.a-rub-titre small { order: 2; font-size: 12px; color: var(--texte-2); letter-spacing: 0; font-weight: 600; }
+.a-rub-titre small { order: 2; font-size: 13px; color: var(--texte-2); letter-spacing: 0; font-weight: 600; }
 .a-intro { margin: 0; font-size: 17px; line-height: 1.5; color: var(--texte); font-family: "New York", ui-serif, Georgia, serif; font-style: italic; }
 
 /* L'essentiel : grandes cartes avec image. */
@@ -47,12 +47,12 @@
 .a-resume { margin: 0; font-size: 15px; line-height: 1.5; color: var(--texte-2); overflow-wrap: anywhere; }
 .a-pourquoi { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--texte); padding: 10px 12px; border-radius: 12px;
   background: color-mix(in srgb, var(--c) 13%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); }
-.a-pourquoi b { display: block; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--c); margin-bottom: 3px; }
+.a-pourquoi b { display: block; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--c); margin-bottom: 3px; }
 
 .a-sources { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .a-media { font-size: 12.5px; font-weight: 600; text-decoration: none; color: var(--texte); background: var(--panneau-2); border: 1px solid var(--bord); border-radius: 99px; padding: 4px 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .a-media:active { border-color: var(--c); }
-.a-seule { font-size: 11.5px; color: var(--texte-2); opacity: .75; font-style: italic; }
+.a-seule { font-size: 13px; color: var(--texte-2); opacity: .75; font-style: italic; }
 
 /* En bref : une liste serrée. */
 .a-bref { list-style: none; margin: 0; padding: 4px 14px; background: var(--panneau); border: 1px solid var(--bord); border-radius: 16px; }
