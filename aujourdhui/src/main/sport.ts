@@ -77,6 +77,16 @@ export function setupSport(c: Ctx) {
   h("sport-semaine", (s) => reglerSemaine(data, (s ?? null) as TypeSeance[] | null));
 }
 
+/** Séance prévue un jour donné et son créneau (le même que celui de son rappel), pour le plan de demain. */
+export function seancePour(jour: string): { titre: string; debut: number; dureeMin: number; detail?: string } | null {
+  const s = seanceDuJour(data, jour, ctx.clock());
+  if (s.type === "repos" || s.faite) return null;
+  const c = creneau(jour, s.dureeMin, ctx.cours());
+  if (!c) return null;
+  const detail = s.course ? undefined : s.blocs.filter((b) => b.ex !== "echauffement-epaule").map((b) => b.nom).join(", ");
+  return { titre: s.titre, debut: c.debut, dureeMin: s.dureeMin, detail: detail || undefined };
+}
+
 /** Données actuelles et modification (import des activités de la montre). */
 export const donneesSport = () => data;
 export function modifierSport(next: SportData) { commit(next); }

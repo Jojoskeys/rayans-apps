@@ -15,6 +15,13 @@ const api: AujourdhuiApi = {
   testNotification: () => ipcRenderer.invoke("tester-notification"),
   openFolder: (p) => ipcRenderer.send("ouvrir-dossier", p),
   quit: () => ipcRenderer.send("quitter"),
+  journee: {
+    add: (t, e, d) => ipcRenderer.invoke("tache-ajouter", t, e, d),
+    update: (id, p) => ipcRenderer.invoke("tache-modifier", id, p),
+    toggle: (id) => ipcRenderer.invoke("tache-cocher", id),
+    remove: (id) => ipcRenderer.invoke("tache-supprimer", id),
+    settings: (r) => ipcRenderer.invoke("journee-reglages", r),
+  },
   sync: {
     configure: (r, t, p) => ipcRenderer.invoke("synchro-config", r, t, p),
     now: () => ipcRenderer.invoke("synchro-maintenant"),

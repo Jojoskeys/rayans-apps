@@ -57,6 +57,26 @@ pour ouvrir chaque application, et une notification le soir s'il reste quelque c
   du plan. Notification avec ce qui a été ajouté ; fichiers déjà traités dans `montre.json`. Rien ne passe par
   Internet. Règles : `src/core/garmin.ts`, testées (`test/garmin.test.ts`).
 
+## Plan de demain
+
+- Carte **Demain** : la journée de demain heure par heure, calculée **sans IA** (`src/core/journee.ts`, testé dans
+  `test/journee.test.ts`). Une seule proposition : le programme tranche.
+- Ce qui ne bouge pas d'abord : les **cours** (15 min de trajet avant et après), la **séance de sport** au même
+  créneau que son rappel, les **prières** (Dhuhr, Asr, Maghrib, Isha de Rayan's Prière, jamais avant leur heure :
+  pendant un cours, juste après), les **repas** (déjeuner vers 12 h 30, dîner vers 19 h 45, avec la recette prévue
+  dans Rayan's Recettes) et **« Préparer pour demain »** après le dîner.
+- Puis le travail dans les trous : les **tâches à rendre le lendemain au plus tard**, les **révisions** (Révision,
+  Hifz, Ouvertures, Mémoire, temps estimé d'après ce qu'il reste), puis les autres tâches par date limite. Les
+  examens et devoirs trouvés dans les mails de la fac (10 jours à l'avance) deviennent du travail s'ils ne sont pas
+  déjà notés. Blocs de 90 min au plus, 10 min de pause, plafond de 5 h de travail (moins les jours de cours). La
+  journée va de 8 h (9 h 30 le week-end) à 22 h 30. Une tâche urgente sans place est signalée.
+- En haut : **ce soir, préparer** et **à acheter** (ingrédients des repas de demain et de ce qui se prépare la veille,
+  sauf ce qui est déjà coché dans Recettes). `recettes.json` et le dossier de Rayan's Favoris sont seulement lus.
+- **Tâches** : titre, date limite facultative, temps de travail qu'il reste (à changer quand on avance). Les tâches
+  faites sont oubliées après 14 jours. Données : `journee.json` (sur le PC).
+- **Notification du soir** (21 h par défaut, réglable, une fois par jour, dans les 3 h) : le plan de demain en
+  quelques lignes.
+
 ## Mails de la fac : lecture automatique
 
 - Option (réglages Fac) : la boîte Partage est lue toutes les 15 minutes **en lecture seule** par un petit client

@@ -16,3 +16,15 @@ export function heuresDePriere(priereJson: unknown, now: number): Prieres | null
     return null;
   }
 }
+
+/** Les cinq prières d'un jour (instants en ms), pour le plan de demain ; null si inconnues. */
+export function cinqPrieres(priereJson: unknown, now: number): Partial<Record<"fajr" | "dhuhr" | "asr" | "maghrib" | "isha", number>> | null {
+  try {
+    const d = dayAt(normalizeData(priereJson).settings, now);
+    if (!d) return null;
+    const t = d.times;
+    return Object.fromEntries((["fajr", "dhuhr", "asr", "maghrib", "isha"] as const).filter((k) => Number.isFinite(t[k])).map((k) => [k, t[k]]));
+  } catch {
+    return null;
+  }
+}

@@ -243,3 +243,22 @@ blockquote { margin: 0; border-left: 3px solid var(--accent); padding: 6px 12px;
 /* Pictogrammes des titres (Picto.tsx) : le dessin prend la couleur du texte. */
 .picto { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.18em; background: currentColor; opacity: 0.9;
   -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; }
+
+/* Plan de demain */
+.journee-soir { width: 100%; background: var(--panneau-2); border-radius: 10px; padding: 8px 12px; }
+.journee-soir p { margin: 2px 0; }
+.journee-alerte { margin: 0; color: var(--orange); }
+.journee-liste { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 2px; }
+.journee-liste li { display: grid; grid-template-columns: 62px 26px 1fr auto; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 8px; }
+.journee-liste li:nth-child(odd) { background: color-mix(in srgb, var(--panneau-2) 60%, transparent); }
+.journee-heure { font-variant-numeric: tabular-nums; color: var(--texte-2); }
+.journee-titre small { display: block; color: var(--texte-3); font-size: 12px; }
+.journee-duree { color: var(--texte-3); font-size: 12px; }
+.journee-liste .bloc-tache .journee-titre, .journee-liste .bloc-revision .journee-titre, .journee-liste .bloc-sport .journee-titre { font-weight: 600; }
+.journee-liste .bloc-priere, .journee-liste .bloc-repas { opacity: .75; }
+.journee-taches { width: 100%; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--bord); padding-top: 12px; }
+.journee-taches .large { flex: 1; }
+.journee-taches select { background: var(--panneau-2); border: 1px solid var(--bord); border-radius: 8px; padding: 6px 8px; color: inherit; font: inherit; }
+.journee-gestion { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.journee-gestion li { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 8px; align-items: center; }
+.journee-gestion li.fait input:not([type="checkbox"]) { text-decoration: line-through; opacity: .6; }

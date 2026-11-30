@@ -8,6 +8,7 @@ import { BilanReglages, BilanToday } from "./Bilan.tsx";
 import { CourrierReglages } from "./Courrier.tsx";
 import { SportPage, SportResume } from "./Sport.tsx";
 import { SyncSettings } from "./Sync.tsx";
+import { JourneeDemain } from "./Journee.tsx";
 
 const api = window.aujourdhui;
 const errText = (e: unknown) => String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, "");
@@ -59,6 +60,7 @@ export function App() {
       ) : !reglages ? (
         <>
           <BilanToday b={s.bilan} now={s.updatedAt} notify={setToast} />
+          <JourneeDemain j={s.journee} notify={setToast} />
           <SportResume s={s.sport} onOpen={() => setSport(true)} />
           <ObjectifsToday o={s.objectifs} notify={setToast} />
           <RoutineToday r={s.routine} now={s.updatedAt} notify={setToast} />

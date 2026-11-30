@@ -199,6 +199,20 @@ export function runLaunchTest(reportPath: string, h: Hooks) {
     step(`routine : 2 tâches, rappel « ${rappels[0]} » envoyé une fois, case cochée`);
     if (dir) { await sleep(400); fs.writeFileSync(path.join(dir, "6-routine.png"), (await w.webContents.capturePage()).toPNG()); }
 
+    // ----- Plan de demain : une tâche à rendre demain est placée dans la journée -----
+    await waitFor("carte du plan de demain", () => js<boolean>(w, `!!document.querySelector('[data-testid="plan-demain"]')`), 5000);
+    const demainJ = new Date(h.testHooks.clock() + 86_400_000);
+    const echeanceJ = `${demainJ.getFullYear()}-${String(demainJ.getMonth() + 1).padStart(2, "0")}-${String(demainJ.getDate()).padStart(2, "0")}`;
+    await js(w, `document.querySelector('[data-testid="gerer-taches"]').click()`);
+    await waitFor("gestion des tâches", () => js<boolean>(w, `!!document.querySelector('[data-testid="taches"]')`), 5000);
+    await js(w, `window.aujourdhui.journee.add("Projet de stats", ${JSON.stringify(echeanceJ)}, 60)`);
+    if (!fs.readFileSync(path.join(path.dirname(h.dataFile), "journee.json"), "utf8").includes("Projet de stats")) throw new Error("tâche non enregistrée");
+    h.refresh();
+    await waitFor("tâche placée dans le plan", () => js<boolean>(w, `[...document.querySelectorAll('.journee-liste li')].some((l) => l.textContent.includes("Projet de stats"))`), 5000);
+    step("plan de demain : tâche « Projet de stats » enregistrée et placée dans la journée");
+    if (dir) { await js(w, `document.querySelector('[data-testid="plan-demain"]').scrollIntoView()`); await sleep(400); fs.writeFileSync(path.join(dir, "6b-demain.png"), (await w.webContents.capturePage()).toPNG()); }
+    await js(w, `document.querySelector('[data-testid="gerer-taches"]').click()`);
+
     // ----- Objectifs du jour : 10 objectifs affichés, une case cochée, compteur de pas avec le bouton + -----
     await waitFor("objectifs du jour", async () => (await js<number>(w, `document.querySelectorAll('[data-testid="objectif"]').length`)) === 10, 5000);
     await js(w, `document.querySelector('[data-testid="compteur-pas"] button[aria-label^="Ajouter"]').click()`);

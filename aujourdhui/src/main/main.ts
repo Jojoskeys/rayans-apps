@@ -14,9 +14,10 @@ import { checkObjectifs, objectifsView, setupObjectifs, titresDuJour } from "./o
 import { adhkarSuivis, bilanView, checkBilan, matinActif, setupBilan } from "./bilan.ts";
 import { setupSync, syncAll, syncView } from "./sync.ts";
 import { courrierView, setupCourrier, verifierCourrier } from "./courrier.ts";
-import { checkSport, setupSport, sportDuJour, view as sportView } from "./sport.ts";
+import { checkSport, seancePour, setupSport, sportDuJour, view as sportView } from "./sport.ts";
 import { setupGarmin } from "./garmin.ts";
 import { occupations } from "./fac.ts";
+import { checkJournee, journeeView, setupJournee } from "./journee.ts";
 
 const APP_NAME = "Rayan's Aujourd'hui";
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? null;
@@ -28,7 +29,7 @@ const dataDir = testReport
   : arg("donnees") || process.env.HANGAR_APP_DATA || path.join(app.getPath("appData"), "Rayans Aujourdhui");
 if (testReport) app.setPath("userData", path.join(dataDir, "electron"));
 // En test, les objectifs ne lisent pas les vraies données de Chrono ni de Rayan's Journal.
-if (testReport) { process.env.PRIERE_DATA_FILE = path.join(dataDir, "absent-priere.json"); process.env.CHRONO_DATA_FILE = path.join(dataDir, "absent-chrono.json"); process.env.JOURNAL_DATA_DIR = path.join(dataDir, "absent-journal"); }
+if (testReport) { process.env.PRIERE_DATA_FILE = path.join(dataDir, "absent-priere.json"); process.env.RECETTES_DATA_FILE = path.join(dataDir, "absent-recettes.json"); process.env.CHRONO_DATA_FILE = path.join(dataDir, "absent-chrono.json"); process.env.JOURNAL_DATA_DIR = path.join(dataDir, "absent-journal"); }
 const dataFile = path.join(dataDir, "aujourdhui.json");
 
 const assets = path.join(__dirname, "..", "assets");
@@ -82,7 +83,7 @@ function save() {
 }
 
 export function state(): State {
-  return { settings, counts, updatedAt, version: app.getVersion(), dataDir, paths: testHooks.paths, today: todayISO(testHooks.clock()), fac: facView(), routine: routineView(), objectifs: objectifsView(), bilan: bilanView(), courrier: courrierView(), sport: sportView(), sync: syncView() };
+  return { settings, counts, updatedAt, version: app.getVersion(), dataDir, paths: testHooks.paths, today: todayISO(testHooks.clock()), fac: facView(), routine: routineView(), objectifs: objectifsView(), bilan: bilanView(), courrier: courrierView(), sport: sportView(), sync: syncView(), journee: journeeView() };
 }
 
 function broadcast() {
@@ -126,6 +127,10 @@ function start() {
   setupFac({ dataDir, clock: () => testHooks.clock(), fetchText: (u) => testHooks.fetchText(u), changed: () => broadcast() });
   setupSport({ dataDir, clock: () => testHooks.clock(), notify: (t, b) => { notify(t, b); }, changed: () => { checkObjectifs(); broadcast(); }, cours: () => occupations() });
   setupCourrier({ dataDir, clock: () => testHooks.clock(), notify: (t, b) => { notify(t, b); }, changed: () => broadcast() });
+  setupJournee({
+    dataDir, clock: () => testHooks.clock(), notify: (t, b) => { notify(t, b); }, changed: () => broadcast(),
+    cours: () => facView().courses, examens: () => facView().deadlines, counts: () => counts, sport: (j) => seancePour(j),
+  });
   if (!testReport) setupGarmin({ dataDir, notify: (t, b) => { notify(t, b); } });
 
   createTray();
@@ -157,6 +162,7 @@ export function refresh() {
   checkObjectifs();
   checkBilan();
   checkSport();
+  checkJournee();
   if (!testReport) void verifierCourrier();
   if (settings.reminder && reminderDue(now, settings.reminderHour, settings.reminderMinute, lastSentDay)) {
     lastSentDay = todayISO(now);

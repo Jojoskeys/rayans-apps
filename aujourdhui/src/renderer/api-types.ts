@@ -6,6 +6,7 @@ import type { Avancement, ObjectifJour, Reglages, catalogue } from "../core/obje
 import type { Citation } from "../core/citations.ts";
 import type { SportView } from "../core/sportvue.ts";
 import type { Ajustement, BlocReglage, Perf, SeanceFaite, TypeSeance } from "../core/sport.ts";
+import type { PlanJournee, ReglagesJournee, Tache } from "../core/journee.ts";
 import type { APrevoir, EntreeMatin, EntreeSoir, JourBilan, Moments, Prieres, ReglagesBilan, SoirPlus } from "../core/bilan.ts";
 
 /** Synchronisation avec l'iPhone (Rayan's Mobile) par un dépôt GitHub privé. */
@@ -108,6 +109,19 @@ export interface State {
   courrier?: CourrierView;
   sport: SportView;
   sync?: SyncView;
+  journee: JourneeView;
+}
+
+/** Plan de demain : la journée heure par heure, ce qu'il faut préparer ce soir et acheter, et les tâches. */
+export interface JourneeView {
+  plan: PlanJournee;
+  ceSoir: string[];
+  aAcheter: string[];
+  taches: Tache[];
+  reglages: ReglagesJournee;
+  recettesErreur: string | null;
+  /** Texte de la notification du soir. */
+  texte: string;
 }
 
 export interface AujourdhuiApi {
@@ -119,6 +133,13 @@ export interface AujourdhuiApi {
   testNotification(): Promise<boolean>;
   openFolder(p: string): void;
   quit(): void;
+  journee: {
+    add(titre: string, echeance: string | null, dureeMin: number): Promise<JourneeView>;
+    update(id: string, p: Partial<Pick<Tache, "titre" | "echeance" | "dureeMin">>): Promise<JourneeView>;
+    toggle(id: string): Promise<JourneeView>;
+    remove(id: string): Promise<JourneeView>;
+    settings(r: Partial<ReglagesJournee>): Promise<JourneeView>;
+  };
   sync?: {
     configure(repo: string, token: string, passphrase: string): Promise<SyncView>;
     now(): Promise<SyncView>;
