@@ -36,22 +36,42 @@ def raccourci() -> Path:
     return Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Rayans Favoris.lnk"
 
 
+# Script fixe : les chemins ne sont JAMAIS collés dans le texte. PowerShell les lit
+# dans des variables d'environnement, donc une apostrophe dans un chemin ne peut ni
+# casser le raccourci ni injecter une commande.
+SCRIPT_RACCOURCI = (
+    "$w = New-Object -ComObject WScript.Shell; "
+    "$s = $w.CreateShortcut($env:FAV_LIEN); "
+    "$s.TargetPath = $env:FAV_CIBLE; "
+    "$s.Arguments = '\"' + $env:FAV_LANCEUR + '\"'; "
+    "$s.WorkingDirectory = $env:FAV_DOSSIER; "
+    "$s.IconLocation = $env:FAV_ICONE; "
+    "$s.Description = \"Rayan's Favoris : vidéos enregistrées triées et vérifiées\"; "
+    "$s.Save()"
+)
+
+
+def commande_raccourci(lien: Path, pythonw: Path) -> tuple[list[str], dict[str, str]]:
+    """Arguments et environnement pour PowerShell (séparé pour pouvoir le tester sans le lancer)."""
+    env = dict(os.environ)
+    env.update({
+        "FAV_LIEN": str(lien),
+        "FAV_CIBLE": str(pythonw),
+        "FAV_LANCEUR": str(ICI / "lancer.pyw"),
+        "FAV_DOSSIER": str(ICI),
+        "FAV_ICONE": str(ICONE),
+    })
+    args = ["powershell", "-NoProfile", "-NonInteractive", "-Command", SCRIPT_RACCOURCI]
+    return args, env
+
+
 def installer() -> Path:
     if not ICONE.exists():
         dessiner_icone()
     pythonw = Path(sys.executable).with_name("pythonw.exe")
     lien = raccourci()
-    script = (
-        "$w = New-Object -ComObject WScript.Shell; "
-        f"$s = $w.CreateShortcut('{lien}'); "
-        f"$s.TargetPath = '{pythonw}'; "
-        f"$s.Arguments = '\"{ICI / 'lancer.pyw'}\"'; "
-        f"$s.WorkingDirectory = '{ICI}'; "
-        f"$s.IconLocation = '{ICONE}'; "
-        "$s.Description = \"Rayan's Favoris : vidéos enregistrées triées et vérifiées\"; "
-        "$s.Save()"
-    )
-    subprocess.run(["powershell", "-NoProfile", "-Command", script], check=True)
+    args, env = commande_raccourci(lien, pythonw)
+    subprocess.run(args, env=env, check=True)
     return lien
 
 

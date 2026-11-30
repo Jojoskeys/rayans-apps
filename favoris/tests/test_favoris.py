@@ -228,5 +228,19 @@ class Depots(Base):
         self.assertTrue((depot / "en-cours.mp4.partiel").exists())
 
 
+class Installeur(unittest.TestCase):
+    def test_apostrophe_pas_injectee_dans_la_commande(self):
+        import installer
+        piege = "C:/D'Arc'; Remove-Item C:/x; '"
+        lien = Path(piege) / "Rayans Favoris.lnk"
+        args, env = installer.commande_raccourci(lien, Path(piege) / "pythonw.exe")
+        self.assertEqual(args[0], "powershell")
+        self.assertNotIn(piege, " ".join(args))
+        self.assertNotIn("Remove-Item", " ".join(args))
+        self.assertEqual(args[-1], installer.SCRIPT_RACCOURCI)
+        self.assertEqual(env["FAV_LIEN"], str(lien))
+        self.assertEqual(env["FAV_CIBLE"], str(Path(piege) / "pythonw.exe"))
+
+
 if __name__ == "__main__":
     unittest.main()
