@@ -116,8 +116,8 @@ export function Barres({ valeurs, etiquettes, hauteur = 90 }: { valeurs: number[
   );
 }
 
-/** Marque ✅ / ⚠️ / ❌. */
+/** Étiquette de preuve : prouvé, discuté ou mythe. */
 export function Statut({ s }: { s: "ok" | "discute" | "mythe" }) {
   const t = { ok: ["✅", "prouvé"], discute: ["⚠️", "discuté"], mythe: ["❌", "mythe"] }[s];
-  return <span className={`statut statut-${s}`} title={t[1]}>{t[0]}</span>;
+  return <span className={`statut statut-${s} preuve ${s}`}>{t[1]}</span>;
 }

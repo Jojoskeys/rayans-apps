@@ -236,3 +236,14 @@ code { background: var(--bg-2); border-radius: 6px; padding: 1px 6px; font-size:
   .reponses { grid-template-columns: 1fr; }
   .enonce { font-size: 1.08rem; }
 }
+
+/* Pictogrammes (public/pictos/*.png, blanc sur transparent) : le dessin prend la couleur du texte. */
+.picto { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor;
+  -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; }
+.mi .picto { width: 20px; height: 20px; vertical-align: middle; }
+/* Niveau de preuve des fiches : petite étiquette de couleur au lieu des emojis ✅ ⚠️ ❌. */
+.preuve { display: inline-block; padding: 0.1em 0.55em; border-radius: 999px; font-size: 0.72em; font-weight: 700;
+  letter-spacing: 0.02em; text-transform: uppercase; vertical-align: 0.12em; color: #fff; white-space: nowrap; line-height: 1.5; }
+.preuve.ok, .preuve.prouve { background: #2e9e6a; }
+.preuve.discute { background: #c98a1e; }
+.preuve.mythe { background: #c94a44; }

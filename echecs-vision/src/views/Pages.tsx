@@ -60,7 +60,7 @@ export function Fiches() {
   return (
     <div className="pile">
       <h1>Fiches</h1>
-      <p className="muted">Ce que dit la recherche sur la mémoire et la vision aux échecs, sans exagérer. ✅ prouvé : solide et répliqué. ⚠️ discuté : réel mais limité ou contesté.</p>
+      <p className="muted">Ce que dit la recherche sur la mémoire et la vision aux échecs, sans exagérer. <span className="preuve ok">prouvé</span> solide et répliqué. <span className="preuve discute">discuté</span> réel mais limité ou contesté.</p>
       {FICHES.map((f) => (
         <section key={f.id} className="carte fiche">
           <button className="fiche-tete" onClick={() => setOuverte(ouverte === f.id ? null : f.id)}>

@@ -15,12 +15,12 @@ import PageReglages from "./views/Reglages";
 function menu(heureJour: number): { id: Page; titre: string; icone: string }[] {
   const matin = moment(Date.now(), heureJour) === "matin";
   return [
-    { id: "jour", titre: matin ? "Ce matin" : "Ce soir", icone: matin ? "☀" : "🌙" },
-    { id: "journal", titre: "Journal", icone: "📓" },
-    { id: "fiches", titre: "Fiches", icone: "📚" },
-    { id: "progres", titre: "Progrès", icone: "📈" },
-    { id: "sources", titre: "Sources", icone: "🔗" },
-    { id: "reglages", titre: "Réglages", icone: "⚙" },
+    { id: "jour", titre: matin ? "Ce matin" : "Ce soir", icone: matin ? "soleil" : "lune" },
+    { id: "journal", titre: "Journal", icone: "journal" },
+    { id: "fiches", titre: "Fiches", icone: "fiches" },
+    { id: "progres", titre: "Progrès", icone: "progres" },
+    { id: "sources", titre: "Sources", icone: "sources" },
+    { id: "reglages", titre: "Réglages", icone: "reglages" },
   ];
 }
 
@@ -81,7 +81,7 @@ export default function App() {
           <div className="marque"><img src="logo.svg" alt="" /> <span>Sommeil</span></div>
           {menu(db.reglages.heureJour).map((m) => (
             <button key={m.id} className={page.p === m.id ? "actif" : ""} onClick={() => aller(m.id)}>
-              <span className="mi">{m.icone}</span> <span className="mt">{m.titre}</span>
+              <span className="mi"><i className="picto" style={{ ["--img" as string]: `url(pictos/${m.icone}.png)` }} /></span> <span className="mt">{m.titre}</span>
             </button>
           ))}
         </nav>

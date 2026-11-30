@@ -70,6 +70,6 @@ function appIcon(size) {
 
 mkdirSync("build", { recursive: true });
 mkdirSync("assets", { recursive: true });
-writeFileSync("build/icon.png", png(256, appIcon(256)));
-writeFileSync("assets/icon.png", png(64, appIcon(64)));
+// writeFileSync("build/icon.png", png(256, appIcon(256)));  (icône d'app : voir icones/fabriquer.py)
+// writeFileSync("assets/icon.png", png(64, appIcon(64)));  (icône d'app : voir icones/fabriquer.py)
 console.log("Icônes écrites dans build/ et assets/");

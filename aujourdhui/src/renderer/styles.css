@@ -239,3 +239,7 @@ blockquote { margin: 0; border-left: 3px solid var(--accent); padding: 6px 12px;
   .table-charges td.aide { grid-column: 1 / -1; border-top: 0; padding-top: 0; }
   .table-objectifs td:nth-child(2), .table-objectifs td:nth-child(3), .table-objectifs th:nth-child(2), .table-objectifs th:nth-child(3) { width: 56px; }
 }
+
+/* Pictogrammes des titres (Picto.tsx) : le dessin prend la couleur du texte. */
+.picto { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.18em; background: currentColor; opacity: 0.9;
+  -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; }

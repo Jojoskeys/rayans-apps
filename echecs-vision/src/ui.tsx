@@ -93,7 +93,7 @@ export function Courbe({ valeurs, hauteur = 48, max, couleur }: { valeurs: numbe
   );
 }
 
-/** Marque ✅ / ⚠️ / ❌. */
+/** Étiquette de preuve : prouvé, discuté ou mythe. */
 export function Statut({ s }: { s: "ok" | "discute" | "mythe" }) {
   const t = { ok: ["✅", "prouvé"], discute: ["⚠️", "discuté"], mythe: ["❌", "mythe"] }[s];
   return <span className={`statut statut-${s}`} title={t[1]}>{t[0]} {t[1]}</span>;

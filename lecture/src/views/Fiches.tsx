@@ -1,4 +1,4 @@
-// Fiches (✅ prouvé / ⚠️ discuté / ❌ mythe), quiz « vrai ou faux » et page des sources.
+// Fiches (prouvé / discuté / mythe), quiz « vrai ou faux » et page des sources.
 import { useMemo, useState } from "react";
 import { FICHES, QUIZ, source, SOURCES, STATUT } from "../core/contenu";
 import { makeRng, randomSeed, shuffle } from "../core/rng";
@@ -63,7 +63,7 @@ export function PageFiches() {
           </button>
           {ouverte === f.id && (
             <div>
-              <ul className="principes">{f.principes.map((p) => <li key={p.texte} className={p.statut}><span>{STATUT[p.statut]}</span> {p.texte}</li>)}</ul>
+              <ul className="principes">{f.principes.map((p) => <li key={p.texte} className={p.statut}><span className={`preuve ${p.statut}`}>{STATUT[p.statut].replace(/^\S+\s/, "")}</span> {p.texte}</li>)}</ul>
               {f.paragraphes.map((p) => <p key={p}>{p}</p>)}
               <p className="dans-app">→ Dans l'app : {f.dansLApp}</p>
               {f.sources.length > 0 && <details><summary className="muted petit">Sources</summary><ul className="sources">{f.sources.map((s) => <li key={s}><Lien id={s} /></li>)}</ul></details>}

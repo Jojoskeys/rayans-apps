@@ -207,7 +207,7 @@ export function Apprendre() {
   return (
     <div className="pile">
       <Carte titre="Comprendre ta mémoire">
-        <p className="muted petit">Ce que dit la recherche, simplement. ✅ = solidement prouvé, ⚠️ = discuté ou prouvé en partie.</p>
+        <p className="muted petit">Ce que dit la recherche, simplement. <span className="preuve ok">prouvé</span> solidement prouvé, <span className="preuve discute">discuté</span> ou prouvé en partie.</p>
         <button className="btn primary" onClick={() => setQuiz(true)}>Quiz : vrai ou faux ? ({MYTHES.length} questions)</button>
       </Carte>
       {FICHES.map((f) => (
@@ -217,7 +217,7 @@ export function Apprendre() {
           </button>
           {ouverte === f.id && (
             <div>
-              {f.paragraphes.map((p) => <p key={p}>{p}</p>)}
+              {f.paragraphes.map((p) => { const m = /^(✅|⚠️)\s*/u.exec(p); const ok = m?.[1] === "✅"; return <p key={p}>{m && <><span className={`preuve ${ok ? "ok" : "discute"}`}>{ok ? "prouvé" : "discuté"}</span> </>}{m ? p.slice(m[0].length) : p}</p>; })}
               <p className="dans-app">→ Dans l'app : {f.dansLApp}</p>
               <details><summary className="muted petit">Sources</summary><ul className="sources">{f.sources.map((s) => <li key={s.texte}>{s.lien ? <a href={s.lien} target="_blank" rel="noreferrer">{s.texte}</a> : s.texte}</li>)}</ul></details>
             </div>

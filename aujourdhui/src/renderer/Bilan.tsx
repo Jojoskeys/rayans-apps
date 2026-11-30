@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { HUMEURS } from "../core/bilan.ts";
 import type { BilanView } from "./api-types.ts";
+import { Picto } from "./Picto.tsx";
 
 const api = window.aujourdhui;
 const errText = (e: unknown) => String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, "");
@@ -34,7 +35,7 @@ export function BilanToday({ b, now, notify }: { b: BilanView; now: number; noti
     <>
       {b.reglages.actif && j.priorite && (
         <section className="carte" data-testid="priorite">
-          <h2>🎯 Priorité du jour</h2>
+          <h2><Picto n="cible" /> Priorité du jour</h2>
           <p>{j.priorite}</p>
         </section>
       )}
@@ -46,7 +47,7 @@ export function BilanToday({ b, now, notify }: { b: BilanView; now: number; noti
       )}
       {(b.aRemplir.matin || (adhkar && !j.adhkar?.sabah && avantLever && now < (m.finSabah ?? 0) + 3_600_000)) && (
         <section className="carte bilan" data-testid="bilan-matin">
-          <h2>🌅 Ce matin</h2>
+          <h2><Picto n="matin" /> Ce matin</h2>
           {adhkar && (
             <label className="case">
               <input type="checkbox" checked={!!j.adhkar?.sabah} onChange={() => api.bilan.toggleAdhkar("sabah").catch((e) => notify(errText(e)))} />
@@ -59,7 +60,7 @@ export function BilanToday({ b, now, notify }: { b: BilanView; now: number; noti
 
       {prevu.length > 0 && (
         <section className="carte" data-testid="prevu">
-          <h2>📝 Prévu hier soir <span className="aide">· {prevu.filter((p) => p.fait).length}/{prevu.length}</span></h2>
+          <h2><Picto n="prevu" /> Prévu hier soir <span className="aide">· {prevu.filter((p) => p.fait).length}/{prevu.length}</span></h2>
           <ul className="routine-liste">
             {prevu.map((p) => (
               <li key={p.id} className={p.fait ? "fait" : ""}>
@@ -77,7 +78,7 @@ export function BilanToday({ b, now, notify }: { b: BilanView; now: number; noti
         <section className="carte bilan" data-testid="adhkar-soir">
           <label className="case">
             <input type="checkbox" checked={!!j.adhkar?.masa} onChange={() => api.bilan.toggleAdhkar("masa").catch((e) => notify(errText(e)))} />
-            <span>🌇 Adhkar al-masâ'<small>Entre Asr ({hm(m.debutMasa)}) et Maghrib ({hm(m.finMasa)}).</small></span>
+            <span><Picto n="soir" /> Adhkar al-masâ'<small>Entre Asr ({hm(m.debutMasa)}) et Maghrib ({hm(m.finMasa)}).</small></span>
           </label>
         </section>
       )}
@@ -85,7 +86,7 @@ export function BilanToday({ b, now, notify }: { b: BilanView; now: number; noti
       {montrerSoir ? (
         <section className="carte bilan" data-testid="bilan-soir">
           <div className="titre-ligne">
-            <h2>🌙 Bilan du soir</h2>
+            <h2><Picto n="lune" /> Bilan du soir</h2>
             {!b.aRemplir.soir && <button className="lien" onClick={() => setSoirOuvert(false)}>Fermer</button>}
           </div>
           <FormSoir b={b} notify={notify} onDone={() => setSoirOuvert(false)} />

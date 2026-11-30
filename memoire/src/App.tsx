@@ -9,14 +9,14 @@ import PageSeance from "./views/Seance";
 import { Accueil, Apprendre, Atelier, Jeux, Progres, Reglages } from "./views/Pages";
 
 const MENU: { id: Page; titre: string; icone: string }[] = [
-  { id: "accueil", titre: "Aujourd'hui", icone: "☀" },
-  { id: "seance", titre: "Séance", icone: "▶" },
-  { id: "palais", titre: "Palais", icone: "🏛" },
-  { id: "jeux", titre: "Jeux", icone: "🎮" },
-  { id: "atelier", titre: "Atelier", icone: "🧰" },
-  { id: "apprendre", titre: "Comprendre", icone: "📚" },
-  { id: "progres", titre: "Progrès", icone: "📈" },
-  { id: "reglages", titre: "Réglages", icone: "⚙" },
+  { id: "accueil", titre: "Aujourd'hui", icone: "soleil" },
+  { id: "seance", titre: "Séance", icone: "seance" },
+  { id: "palais", titre: "Palais", icone: "palais" },
+  { id: "jeux", titre: "Jeux", icone: "jeux" },
+  { id: "atelier", titre: "Atelier", icone: "atelier" },
+  { id: "apprendre", titre: "Comprendre", icone: "ampoule" },
+  { id: "progres", titre: "Progrès", icone: "progres" },
+  { id: "reglages", titre: "Réglages", icone: "reglages" },
 ];
 
 export default function App() {
@@ -64,7 +64,7 @@ export default function App() {
           <div className="marque"><img src="logo.svg" alt="" /> <span>Mémoire</span></div>
           {MENU.map((m) => (
             <button key={m.id} className={page.p === m.id ? "actif" : ""} onClick={() => aller(m.id)}>
-              <span className="mi">{m.icone}</span> <span className="mt">{m.titre}</span>
+              <span className="mi"><i className="picto" style={{ ["--img" as string]: `url(pictos/${m.icone}.png)` }} /></span> <span className="mt">{m.titre}</span>
             </button>
           ))}
         </nav>

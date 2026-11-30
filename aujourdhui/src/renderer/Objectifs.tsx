@@ -1,13 +1,14 @@
 // Objectifs du jour : une dizaine d'objectifs (dont ceux « tous les jours »), mesurés automatiquement quand une app
 // le permet (Révision, Chrono, Rayan's Journal, Sport), compteurs avec + / − et palier bonus, sinon à cocher.
 // Réglages : nombre par jour, domaines, et pour chaque objectif « tous les jours », « proposé », modifier ou supprimer.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { DOMAINES, NOMBRE_MAX, NOMS_DOMAINES, nombreTexte, type Domaine, type ObjectifPerso } from "../core/objectifs.ts";
 import type { ObjectifsView } from "./api-types.ts";
+import { Picto } from "./Picto.tsx";
 
 const api = window.aujourdhui;
 const errText = (e: unknown) => String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, "");
-const ICONES: Record<Domaine, string> = { foi: "🕌", etudes: "📚", ecran: "🖥️", sante: "🌱" };
+const ICONES: Record<Domaine, ReactNode> = { foi: <Picto n="foi" />, etudes: <Picto n="etudes" />, ecran: <Picto n="ecran" />, sante: <Picto n="sante" /> };
 
 type Ligne = ObjectifsView["objectifs"][number];
 

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ASTUCES } from "../core/astuces";
 import { DEFIS, meilleurScore } from "../core/defis";
 import { faitsDus } from "../core/espacement";
-import { FICHES, MYTHES, SYMBOLE, TOUTES_SOURCES, type Source } from "../core/fiches";
+import { FICHES, MYTHES, TOUTES_SOURCES, type Source } from "../core/fiches";
 import { emptyDb, fusionner, parseDb, type Reglages as TReglages } from "../core/model";
 import { TYPES } from "../core/niveaux";
 import { nbSeancesFinies, serie } from "../core/seance";
@@ -63,7 +63,7 @@ export function Fiches() {
   return (
     <div className="pile">
       <Carte titre="Ce que dit la recherche">
-        <p className="muted petit">Simplement, sans promettre plus que les études. ✅ = prouvé (plusieurs études solides), ⚠️ = discuté ou prouvé en partie, ❌ = mythe. Ces exercices entraînent surtout le calcul mental lui-même ; l'effet sur le reste des maths ou sur « l'intelligence » est discuté.</p>
+        <p className="muted petit">Simplement, sans promettre plus que les études. <span className="preuve ok">prouvé</span> plusieurs études solides, <span className="preuve discute">discuté</span> ou prouvé en partie, <span className="preuve mythe">mythe</span> faux. Ces exercices entraînent surtout le calcul mental lui-même ; l'effet sur le reste des maths ou sur « l'intelligence » est discuté.</p>
         <button className="btn primary" onClick={() => setQuiz(true)}>Quiz : vrai ou faux ? ({MYTHES.length} questions)</button>
       </Carte>
       {FICHES.map((f) => (
@@ -73,7 +73,7 @@ export function Fiches() {
           </button>
           {ouverte === f.id && (
             <div>
-              <ul className="points">{f.points.map((p) => <li key={p.texte}><span className="statut">{SYMBOLE[p.statut]}</span> {p.texte}</li>)}</ul>
+              <ul className="points">{f.points.map((p) => <li key={p.texte}><span className={`statut preuve ${p.statut}`}>{({ prouve: "prouvé", discute: "discuté", mythe: "mythe" } as const)[p.statut]}</span> {p.texte}</li>)}</ul>
               {f.paragraphes.map((p) => <p key={p}>{p}</p>)}
               <p className="dans-app">→ Dans l'app : {f.dansLApp}</p>
               <details><summary className="muted petit">Sources</summary><ul className="sources">{f.sources.map((s) => <li key={s.texte}><LienSource s={s} /></li>)}</ul></details>

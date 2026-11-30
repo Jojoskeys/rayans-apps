@@ -163,7 +163,7 @@ export function Presentation({ onFin }: { onFin: () => void }) {
           <li><b>Révision espacée</b> : une question réussie revient dans 3 jours, puis 7, 14, 30… ; une question ratée revient demain.</li>
           <li><b>Difficulté qui s'adapte</b> : 2 bonnes réponses de suite → plus dur ; 1 erreur → plus facile.</li>
           <li><b>L'actualité</b> vient de l'édition « Ton monde » du matin, en lecture seule. Sans elle, l'app marche aussi.</li>
-          <li>Les <b>fiches</b> disent honnêtement ce qui est prouvé ✅ et ce qui est discuté ⚠️.</li>
+          <li>Les <b>fiches</b> disent honnêtement ce qui est <span className="preuve ok">prouvé</span> et ce qui est <span className="preuve discute">discuté</span>.</li>
         </ul>
         <button className="btn primary gros" onClick={onFin}>C'est parti</button>
       </Carte>

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { allure, duree, NOMS_SEANCES, type Bloc, type BlocReglage, type Prescription, type SeanceFaite, type SerieFaite, type TypeSeance } from "../core/sport.ts";
 import type { SportView } from "../core/sportvue.ts";
+import { Picto } from "./Picto.tsx";
 
 const api = window.aujourdhui;
 const errText = (e: unknown) => String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, "");
@@ -24,7 +25,7 @@ export function SportResume({ s, onOpen }: { s: SportView; onOpen: () => void })
   return (
     <section className="carte sport-resume" data-testid="sport-resume">
       <div className="titre-ligne">
-        <h2>🏋️ {a.titre}</h2>
+        <h2><Picto n="sport" /> {a.titre}</h2>
         <button className="bouton" onClick={onOpen}>{a.faite ? "Voir" : a.type === "repos" ? "Sport" : "Ouvrir"}</button>
       </div>
       <p className="aide">

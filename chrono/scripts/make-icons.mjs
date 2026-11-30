@@ -76,8 +76,8 @@ function trayIcon(size, color) {
 
 mkdirSync("build", { recursive: true });
 mkdirSync("assets", { recursive: true });
-writeFileSync("build/icon.png", png(256, appIcon(256)));
-writeFileSync("assets/icon.png", png(64, appIcon(64)));
+// writeFileSync("build/icon.png", png(256, appIcon(256)));  (icône d'app : voir icones/fabriquer.py)
+// writeFileSync("assets/icon.png", png(64, appIcon(64)));  (icône d'app : voir icones/fabriquer.py)
 for (const [name, color] of [["arret", "#7A8291"], ["travail", "#E8594F"], ["pause", "#3BA776"]]) {
   writeFileSync(`assets/tray-${name}.png`, png(16, trayIcon(16, color)));
   writeFileSync(`assets/tray-${name}@2x.png`, png(32, trayIcon(32, color)));
