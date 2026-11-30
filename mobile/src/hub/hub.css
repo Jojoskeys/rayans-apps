@@ -116,3 +116,5 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
 .menu .fleche { margin-left: auto; font-size: 22px; color: var(--texte-2); }
 
 select { font: inherit; color: var(--texte); background: var(--panneau-2); border: 1px solid var(--bord); border-radius: 10px; padding: 10px 12px; }
+/* Pictogrammes des tuiles (icones/<id>.png) : l'image découpe la couleur de la tuile. */
+.icone .picto { width: 70%; height: 70%; background: currentColor; -webkit-mask: var(--img) center / contain no-repeat; mask: var(--img) center / contain no-repeat; }

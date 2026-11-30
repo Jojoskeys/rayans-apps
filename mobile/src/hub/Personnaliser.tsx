@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { APPS } from "../shared/apps.ts";
 import { COULEURS, dessinerModele, enregistrerApparence, imageIcone, MODELES_ICONE, photoEnIcone, trier, type Apparence } from "../shared/apparence.ts";
+import { IconeApp } from "./IconeApp.tsx";
 
 export function Personnaliser({ a, onChange, onDone }: { a: Apparence; onChange: (a: Apparence) => void; onDone: () => void }) {
   const [msg, setMsg] = useState<string | null>(null);
@@ -64,7 +65,7 @@ export function Personnaliser({ a, onChange, onDone }: { a: Apparence; onChange:
           return (
             <li key={x.id} className={visible ? "" : "masquee"}>
               <label className="case"><input type="checkbox" checked={visible} onChange={(e) => maj({ masquees: e.target.checked ? a.masquees.filter((y) => y !== x.id) : [...a.masquees, x.id] })} />
-                <span className="icone" style={{ ["--c" as string]: x.color }}>{x.icon}</span>{x.name}</label>
+                <span style={{ ["--c" as string]: x.color, display: "contents" }}><IconeApp x={x} /></span>{x.name}</label>
               <span>
                 <button className={`lien etoile ${a.favoris.includes(x.id) ? "on" : ""}`} aria-pressed={a.favoris.includes(x.id)} aria-label={`${x.name} en favori`}
                   onClick={() => maj({ favoris: a.favoris.includes(x.id) ? a.favoris.filter((y) => y !== x.id) : [...a.favoris, x.id] })}>{a.favoris.includes(x.id) ? "★" : "☆"}</button>

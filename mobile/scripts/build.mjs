@@ -106,6 +106,8 @@ ${p.bodyFrom ? readFileSync(join(root, p.bodyFrom), "utf8").replace(/^[\s\S]*<bo
 }
 
 copyFileSync(join(root, "../launcher/assets/hangar-logo.png"), join(out, "icon.png"));
+// Pictogrammes des tuiles de l'accueil (blanc sur transparent, colorés par la tuile).
+cpSync(join(root, "icones"), join(out, "icones"), { recursive: true });
 writeFileSync(join(out, "manifest.webmanifest"), JSON.stringify({
   name: "Rayan's Mobile", short_name: "Rayan", lang: "fr", start_url: "./", scope: "./", display: "standalone",
   background_color: "#111418", theme_color: "#111418",

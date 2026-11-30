@@ -5,6 +5,7 @@ import { getConfig, onStatus, setConfig, setupKey, syncApp, testConfig, type Syn
 import { APPS, type MobileApp } from "../shared/apps.ts";
 import { Notifications } from "./Notifications.tsx";
 import { Personnaliser } from "./Personnaliser.tsx";
+import { IconeApp } from "./IconeApp.tsx";
 import { appliquerApparence, derniereApp, lireApparence, trier } from "../shared/apparence.ts";
 import "./hub.css";
 
@@ -93,7 +94,7 @@ function Tuile({ x }: { x: MobileApp }) {
   return (
     <li>
       <a href={`./${x.id}/`} style={{ ["--c" as string]: x.color }}>
-        <span className="icone">{x.icon}</span>
+        <IconeApp x={x} />
         <b>{x.name}</b>
         <small>{x.tagline}</small>
       </a>
@@ -115,7 +116,7 @@ function Accueil({ a, visibles, st }: { a: ReturnType<typeof lireApparence>; vis
       </Titre>
       {reprise && (
         <a className="reprendre" href={`./${reprise.id}/`} style={{ ["--c" as string]: reprise.color }}>
-          <span className="icone">{reprise.icon}</span>
+          <IconeApp x={reprise} />
           <span><small>Reprendre</small><b>{reprise.name}</b></span>
           <span className="fleche">›</span>
         </a>
