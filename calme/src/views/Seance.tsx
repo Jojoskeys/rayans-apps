@@ -107,7 +107,7 @@ export default function PageSeance() {
 
       <div className="chiffres">
         <div><b>{plural(s, "jour", "jours")}</b><span>d'affilée</span></div>
-        <div><b>{db.respirations.length}</b><span>respirations</span></div>
+        <div><b>{db.respirations.filter((x) => x.terminee).length}</b><span>respirations faites</span></div>
         <div><b>{db.entrees.filter((e) => !e.supprime).length}</b><span>émotions nommées</span></div>
       </div>
 

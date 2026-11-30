@@ -76,6 +76,7 @@ export default function PageSeance() {
           ))}
         </ol>
         <Barre part={faites / obligatoires} />
+        <label className="case-a-cocher"><input type="checkbox" checked={!db.reglages.chrono} onChange={(e) => maj((d) => ({ ...d, reglages: { ...d.reglages, chrono: !e.target.checked, maj: Date.now() } }))} /> Sans chrono (le temps est mesuré sans être affiché)</label>
         <div className="choix">
           {prochaine ? (
             <button className="btn primary gros" onClick={() => setVue(prochaine.id)}>{faites ? "Continuer" : "Commencer"} : {prochaine.titre.toLowerCase()}</button>

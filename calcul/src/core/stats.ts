@@ -2,7 +2,7 @@
 import { ASTUCES } from "./astuces.ts";
 import { testsFaits } from "./defis.ts";
 import type { Db, Resultat, Sorte } from "./model.ts";
-import type { AstuceId } from "./question.ts";
+import type { AstuceId, TypeId } from "./question.ts";
 
 export function historique(db: Db, sorte: Sorte, dernier = 30): Resultat[] {
   return db.resultats.filter((r) => r.sorte === sorte).slice(-dernier);
@@ -31,4 +31,23 @@ export function meilleursAstuces(db: Db): Record<AstuceId, number | null> {
     out[a.id] = s.length ? Math.max(...s) : null;
   }
   return out;
+}
+
+/** Temps moyen (secondes) par type de calcul, sur les séries d'entraînement, d'estimation, d'astuce et de défi qui l'ont enregistré. */
+export function tempsParType(db: Db, types: readonly { id: TypeId }[]): { id: TypeId; n: number; tempsS: number }[] {
+  const cumul: Partial<Record<TypeId, { n: number; ms: number }>> = {};
+  for (const r of db.resultats) {
+    if (!r.parType) continue;
+    for (const t of types) {
+      const v = r.parType[t.id];
+      if (!v) continue;
+      const c = (cumul[t.id] ??= { n: 0, ms: 0 });
+      c.n += v.n;
+      c.ms += v.ms;
+    }
+  }
+  return types.flatMap((t) => {
+    const c = cumul[t.id];
+    return c && c.n > 0 ? [{ id: t.id, n: c.n, tempsS: Math.round(c.ms / c.n / 100) / 10 }] : [];
+  });
 }

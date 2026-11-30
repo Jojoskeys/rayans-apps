@@ -7,7 +7,7 @@ import { FICHES, MYTHES, TOUTES_SOURCES, type Source } from "../core/fiches";
 import { emptyDb, fusionner, parseDb, type Reglages as TReglages } from "../core/model";
 import { TYPES } from "../core/niveaux";
 import { nbSeancesFinies, serie } from "../core/seance";
-import { comparerTests, historique, justesse, meilleursAstuces } from "../core/stats";
+import { comparerTests, historique, justesse, meilleursAstuces, tempsParType } from "../core/stats";
 import { openImportFile, saveExportFile } from "../storage";
 import { avecResultat, Barre, Carte, Courbe, fmtDate, plural, useApp } from "../ui";
 import { Ic } from "../Ic";
@@ -93,6 +93,7 @@ export function Progres() {
   const tests = comparerTests(db);
   const entr = historique(db, "entrainement", 30);
   const best = meilleursAstuces(db);
+  const tpt = tempsParType(db, TYPES);
   const aRevoir = db.revoir.filter((f) => !f.fini);
   const signe = (n: number) => (n > 0 ? `+${n}` : `${n}`);
   return (
@@ -130,6 +131,14 @@ export function Progres() {
           <div className="progres-jeu"><b>Justesse par série</b><span className="muted petit">Viser 70 à 85 % : c'est la zone où l'on progresse.</span><Courbe valeurs={entr.map((r) => justesse(r))} max={100} min={0} unite=" %" /></div>
           <div className="progres-jeu"><b>Temps moyen par calcul</b><span className="muted petit">Il peut monter quand le niveau monte : c'est normal.</span><Courbe valeurs={entr.map((r) => Math.round(r.tempsMoyenMs / 100) / 10)} min={0} unite=" s" /></div>
         </div>
+      </Carte>
+      <Carte titre="Temps moyen par type de calcul">
+        {tpt.length === 0 ? <p className="muted">Pas encore de données : elles se remplissent à chaque série terminée.</p> : (
+          <ul className="liste-simple">
+            {tpt.map((x) => { const t = TYPES.find((y) => y.id === x.id)!; return <li key={x.id}><Ic e={t.icone} /> {t.nom} : <b>{x.tempsS} s</b> <span className="muted petit">({plural(x.n, "calcul", "calculs")})</span></li>; })}
+          </ul>
+        )}
+        <p className="muted petit">Mesuré sur les séries faites depuis cette mise à jour.</p>
       </Carte>
       <Carte titre="Niveaux">
         <div className="grille-progres">

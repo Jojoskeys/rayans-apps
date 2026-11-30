@@ -5,6 +5,7 @@ import { appliquerTouche, Pave, Saisie, useClavierPhysique, type Touche } from "
 import { planifierReposer, tirerReposer, type AReposer } from "./core/espacement";
 import { ecartPourcent, estimationOk, guideEstimation } from "./core/generateur";
 import { fmt, type Question } from "./core/question";
+import type { Resultat } from "./core/model";
 import { Barre, fmtSec, sonFaux, sonJuste, useApp } from "./ui";
 import { Ic } from "./Ic";
 
@@ -16,6 +17,7 @@ export interface SerieStats {
   tempsMoyenMs: number;
   dureeMs: number;
   estimOk: number;
+  parType: NonNullable<Resultat["parType"]>;
   reponses: Reponse[];
 }
 
@@ -46,12 +48,19 @@ type Phase = "estime" | "calcul" | "juste" | "correction";
 
 function stats(reponses: Reponse[], debut: number): SerieStats {
   const total = reponses.length;
+  const parType: SerieStats["parType"] = {};
+  for (const r of reponses) {
+    const c = (parType[r.q.type] ??= { n: 0, ms: 0 });
+    c.n += 1;
+    c.ms += r.ms;
+  }
   return {
     bonnes: reponses.filter((r) => r.juste).length,
     total,
     tempsMoyenMs: total ? Math.round(reponses.reduce((a, r) => a + r.ms, 0) / total) : 0,
     dureeMs: Date.now() - debut,
     estimOk: reponses.filter((r) => r.estimOk).length,
+    parType,
     reponses,
   };
 }

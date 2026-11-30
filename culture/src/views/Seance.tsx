@@ -126,6 +126,7 @@ export default function PageSeance() {
         <ul className="etapes-apercu">
           <li><Ic e="🔁" /> {dues ? `${plural(dues, "révision", "révisions")} à faire aujourd'hui` : "Pas de révision en retard"}</li>
           <li><Ic e="📰" /> {actuDansSeance ? plural(actuDansSeance, "question d'actualité", "questions d'actualité") : "Pas de question d'actualité aujourd'hui"}</li>
+          {actu.jours.length > 0 && <li><Ic e="🗓️" /> Dernière édition « Ton monde » lue : {jourFr(actu.jours[0])}</li>}
           <li><Ic e="🧠" /> Le reste : culture générale, au bon niveau</li>
         </ul>
         {finie ? (

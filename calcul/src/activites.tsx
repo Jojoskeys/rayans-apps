@@ -63,7 +63,7 @@ export function Entrainement({ secondes, surFin }: { secondes?: number; surFin: 
       suivante={(deja: Question[]) => prochaineQuestion(db, deja, Date.now(), rng)}
       surReponse={(r) => maj((d) => appliquerReponse(d, r.q, r.juste, Date.now()))}
       surFin={(s) => {
-        if (s.total) maj((d) => avecResultat(d, { sorte: "entrainement", ref: "", bonnes: s.bonnes, total: s.total, tempsMoyenMs: s.tempsMoyenMs }));
+        if (s.total) maj((d) => avecResultat(d, { sorte: "entrainement", ref: "", bonnes: s.bonnes, total: s.total, tempsMoyenMs: s.tempsMoyenMs, parType: s.parType }));
         setBilan(s);
       }}
     />
@@ -91,7 +91,7 @@ export function Estimation({ surFin }: { surFin: () => void }) {
       suivante={(deja) => questionEstimation(db, deja, rng)}
       surReponse={(r) => maj((d) => ({ ...d, revoir: apresReponse(d.revoir, r.q, r.juste, Date.now(), d.reglages.heureJour) }))}
       surFin={(s) => {
-        if (s.total) maj((d) => avecResultat(d, { sorte: "estimation", ref: "", bonnes: s.bonnes, total: s.total, tempsMoyenMs: s.tempsMoyenMs, estimOk: s.estimOk }));
+        if (s.total) maj((d) => avecResultat(d, { sorte: "estimation", ref: "", bonnes: s.bonnes, total: s.total, tempsMoyenMs: s.tempsMoyenMs, parType: s.parType, estimOk: s.estimOk }));
         setBilan(s);
       }}
     />
@@ -137,7 +137,7 @@ export function AstuceLecon({ id, surFin }: { id: AstuceId; surFin: (s: SerieSta
         suivante={(deja) => exos[Math.min(deja.length, exos.length - 1)]}
         surReponse={(r) => maj((d) => ({ ...d, revoir: apresReponse(d.revoir, r.q, r.juste, Date.now(), d.reglages.heureJour) }))}
         surFin={(s) => {
-          if (s.total) maj((d) => avecResultat(d, { sorte: "astuce", ref: id, bonnes: s.bonnes, total: s.total, tempsMoyenMs: s.tempsMoyenMs }));
+          if (s.total) maj((d) => avecResultat(d, { sorte: "astuce", ref: id, bonnes: s.bonnes, total: s.total, tempsMoyenMs: s.tempsMoyenMs, parType: s.parType }));
           setBilan(s);
         }}
       />
@@ -192,7 +192,7 @@ export function Defi({ id, surFin }: { id: DefiId; surFin: (fait: boolean) => vo
         surFin={(s) => {
           const score = scoreDefi(id, s.bonnes, s.total, s.dureeMs);
           const record = s.total > 0 && (avant === null || (d.sens === "plus" ? score > avant : score < avant));
-          if (s.total) maj((x) => avecResultat(x, { sorte: "defi", ref: id, bonnes: s.bonnes, total: s.total, tempsMoyenMs: s.tempsMoyenMs, score }));
+          if (s.total) maj((x) => avecResultat(x, { sorte: "defi", ref: id, bonnes: s.bonnes, total: s.total, tempsMoyenMs: s.tempsMoyenMs, parType: s.parType, score }));
           setRes({ s, score, record });
         }}
       />
@@ -239,7 +239,7 @@ export function Test({ numero, surFin }: { numero: number; surFin: (fait: boolea
         suivante={(deja) => qs[Math.min(deja.length, qs.length - 1)]}
         surAbandon={() => surFin(false)}
         surFin={(s) => {
-          maj((d) => avecResultat(d, { sorte: "test", ref: String(numero), bonnes: s.bonnes, total: s.total, tempsMoyenMs: s.tempsMoyenMs, detail: nom }));
+          maj((d) => avecResultat(d, { sorte: "test", ref: String(numero), bonnes: s.bonnes, total: s.total, tempsMoyenMs: s.tempsMoyenMs, parType: s.parType, detail: nom }));
           setBilan(s);
         }}
       />

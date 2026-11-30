@@ -133,7 +133,7 @@ select { width: auto; }
   .marque { display: none; }
   /* Dans Rayan's Mobile, le bouton « accueil » est en bas à gauche : le menu commence après lui. */
   body:has(#rm-accueil) .menu { padding-left: 66px; }
-  .menu button { flex-direction: column; gap: 1px; font-size: 0.68rem; padding: 6px 8px; min-width: 62px; align-items: center; }
+  .menu button { flex-direction: column; gap: 1px; font-size: 0.75rem; padding: 6px 8px; min-width: 62px; align-items: center; }
   .mi { font-size: 1.15rem; }
   .contenu { padding: 14px 12px 90px; }
   .carte { padding: 14px; }
@@ -183,7 +183,7 @@ textarea { resize: vertical; line-height: 1.45; }
 /* Échelles et mots */
 .echelle { margin: 6px 0 10px; }
 .notes { display: flex; flex-wrap: wrap; gap: 4px; }
-.notes button { font: inherit; min-width: 38px; padding: 7px 0; background: var(--bg-2); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; touch-action: manipulation; }
+.notes button { font: inherit; min-width: 44px; min-height: 44px; padding: 7px 0; background: var(--bg-2); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; touch-action: manipulation; }
 .notes button:hover { color: var(--text); border-color: var(--accent); }
 .notes button.actif { background: var(--accent); border-color: var(--accent); color: #0d1f1c; font-weight: 650; }
 .bornes { display: flex; justify-content: space-between; gap: 8px; font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
@@ -226,7 +226,7 @@ textarea { resize: vertical; line-height: 1.45; }
 @media (max-width: 700px) {
   .barre-haut { top: 6px; }
   .gratitude-ligne { grid-template-columns: 1fr; }
-  .notes button { min-width: 28px; flex: 1 0 8%; }
+  .notes button { min-width: 44px; flex: 1 0 44px; }
   .barres li { grid-template-columns: 110px 1fr 24px; }
 }
 

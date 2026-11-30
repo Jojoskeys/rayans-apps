@@ -18,6 +18,8 @@ export interface Resultat {
   score?: number;
   /** Mode « Estimer d'abord » : estimations acceptées (à 10 % près). */
   estimOk?: number;
+  /** Nombre de calculs et temps cumulé par type de calcul (pour le temps moyen par type). */
+  parType?: Partial<Record<TypeId, { n: number; ms: number }>>;
   detail?: string;
 }
 
@@ -117,6 +119,7 @@ export function normaliserDb(raw: Record<string, unknown>): Db {
     tempsMoyenMs: num(r.tempsMoyenMs, 0),
     ...(typeof r.score === "number" ? { score: r.score } : {}),
     ...(typeof r.estimOk === "number" ? { estimOk: r.estimOk } : {}),
+    ...(isObj(r.parType) ? { parType: nettoyerParType(r.parType) } : {}),
     ...(typeof r.detail === "string" ? { detail: r.detail } : {}),
   })).filter((r) => r.id);
   d.revoir = arr(raw.revoir).filter(isObj).map((f): FaitARevoir => {
@@ -201,4 +204,13 @@ export function fusionnerTexte(local: string | null, distant: string | null): st
   if (!l) return d ? distant : local;
   if (!d) return local;
   return JSON.stringify(fusionner(l, d));
+}
+
+function nettoyerParType(raw: Record<string, unknown>): NonNullable<Resultat["parType"]> {
+  const out: NonNullable<Resultat["parType"]> = {};
+  for (const t of TYPES) {
+    const v = raw[t.id];
+    if (isObj(v) && num(v.n, 0) > 0) out[t.id] = { n: num(v.n, 0), ms: num(v.ms, 0) };
+  }
+  return out;
 }

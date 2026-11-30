@@ -117,7 +117,8 @@ select { width: auto; }
 .touche:hover:not(:disabled) { border-color: var(--accent); }
 .touche:active:not(:disabled) { transform: scale(0.96); background: var(--line); }
 .touche.valider { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); }
-.touche.effacer { color: var(--muted); }
+.touche { min-height: 56px; }
+.touche.effacer { color: var(--muted); font-size: 1.6rem; min-width: 56px; }
 .verdict { font-size: 1.4rem; font-weight: 700; }
 .correction-bloc { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 .decomposition { text-align: left; background: var(--bg-2); border-radius: 10px; padding: 10px 14px 10px 34px; margin: 0; font-size: 1.08rem; font-variant-numeric: tabular-nums; }
@@ -184,7 +185,7 @@ select { width: auto; }
   .marque { display: none; }
   /* Dans Rayan's Mobile, le bouton « accueil » est en bas à gauche : le menu commence après lui. */
   body:has(#rm-accueil) .menu { padding-left: 66px; }
-  .menu button { flex-direction: column; gap: 1px; font-size: 0.68rem; padding: 6px 8px; min-width: 58px; align-items: center; }
+  .menu button { flex-direction: column; gap: 1px; font-size: 0.75rem; padding: 6px 8px; min-width: 58px; align-items: center; }
   .menu button.actif { box-shadow: inset 0 3px 0 var(--accent); }
   .mi { font-size: 1.15rem; }
   .contenu { padding: 14px 12px 90px; }

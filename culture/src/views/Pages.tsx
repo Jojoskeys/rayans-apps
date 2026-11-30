@@ -37,12 +37,12 @@ export function PageActu() {
         <p className="muted petit">Chaque matin, le veilleur prépare l'édition « Ton monde » (les sujets du jour, avec leurs médias). L'app la lit <b>sans jamais la modifier</b> et en tire quelques questions simples, sans IA : quelle rubrique, quel média, de quel sujet parle ce résumé, un seul média ou plusieurs… Ces questions entrent ensuite dans tes révisions.</p>
         <ul className="points">
           <li><span><Ic e="📂" /></span> <span>Fichier lu : <code>{actu.ou || "—"}</code></span></li>
-          <li><span><Ic e="🗓️" /></span> <span>{actu.jours.length ? `Éditions trouvées : ${actu.jours.map(jourFr).join(", ")}.` : "Aucune édition trouvée pour l'instant."}{actu.lu && actu.ajoutees > 0 ? ` ${plural(actu.ajoutees, "nouvelle question ajoutée", "nouvelles questions ajoutées")}.` : ""}</span></li>
+          <li><span><Ic e="🗓️" /></span> <span>{actu.jours.length ? <>Dernière édition lue : <b>{jourFr(actu.jours[0])}</b>. </> : null}{actu.jours.length ? `Éditions trouvées : ${actu.jours.map(jourFr).join(", ")}.` : "Aucune édition trouvée pour l'instant."}{actu.lu && actu.ajoutees > 0 ? ` ${plural(actu.ajoutees, "nouvelle question ajoutée", "nouvelles questions ajoutées")}.` : ""}</span></li>
         </ul>
         {actu.erreur && <p className="ko-texte petit">Lecture impossible : {actu.erreur}</p>}
         <div className="choix" style={{ justifyContent: "flex-start" }}>
-          {(isTauri || actu.ou.includes("synchronisé")) && <button className="btn" onClick={() => void relireActu()}>Relire le fichier</button>}
-          <button className="btn" onClick={() => void choisir()}>Choisir un fichier…</button>
+          {(isTauri || actu.ou.includes("synchronisé")) && <button className="btn tactile" onClick={() => void relireActu()}>Relire le fichier</button>}
+          <button className="btn tactile" onClick={() => void choisir()}>Choisir un fichier…</button>
           {db.reglages.cheminActu && <button className="btn" onClick={() => { maj((d) => ({ ...d, reglages: { ...d.reglages, cheminActu: "", maj: Date.now() } })); void relireActu(""); }}>Revenir à l'emplacement habituel</button>}
           <input ref={fichier} type="file" accept=".json,application/json" hidden onChange={async (e) => {
             const f = e.target.files?.[0];
