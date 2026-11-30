@@ -6,7 +6,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ago, CACHE_DIRS, dayKey, FOLDER, lastSuccess, normalizeData, parseSummary, reminderNeeded, robocopyArgs, robocopyOk, targets, type AppData, type RunResult, type Settings, type Source } from "../core/backup.ts";
+import { ago, CACHE_DIRS, dayKey, FOLDER, lastSuccess, normalizeData, parseFileLine, parseSummary, reminderNeeded, robocopyArgs, robocopyOk, targets, type AppData, type RunResult, type Settings, type Source } from "../core/backup.ts";
 import type { Progress, State } from "../renderer/api-types.ts";
 import { runLaunchTest } from "./launch-test.ts";
 
@@ -188,8 +188,24 @@ function robocopy(args: string[]): Promise<{ code: number | null; out: string }>
     const c = spawn("robocopy", args, { windowsHide: true });
     child = c;
     let out = "";
-    c.stdout.on("data", (b: Buffer) => { out += b.toString("latin1"); });
-    c.stderr.on("data", (b: Buffer) => { out += b.toString("latin1"); });
+    let rest = "";
+    let lastBroadcast = 0;
+    // Progression : on compte les lignes de fichiers au fur et à mesure (« same » = déjà à jour, le reste = copié).
+    const follow = (text: string) => {
+      const lines = (rest + text).split("\n");
+      rest = lines.pop() ?? "";
+      for (const l of lines) {
+        const f = parseFileLine(l);
+        if (!f || !progress) continue;
+        progress.files++;
+        if (!/\t\s*(same|identique)\s*\t/i.test(l)) progress.copied++;
+        progress.current = f;
+      }
+      if (progress && Date.now() - lastBroadcast > 250) { lastBroadcast = Date.now(); broadcast(); }
+    };
+    const keep = (b: Buffer) => { const t = b.toString("latin1"); out = (out + t).slice(-200_000); follow(t); };
+    c.stdout.on("data", keep);
+    c.stderr.on("data", keep);
     c.once("error", (e) => { child = null; reject(new Error(`robocopy n'a pas pu être lancé : ${e.message}`)); });
     c.once("close", (code) => { child = null; resolve({ code, out }); });
   });
@@ -199,7 +215,8 @@ export async function runBackup(): Promise<RunResult> {
   if (child || progress) throw new Error("Une sauvegarde est déjà en cours.");
   const dest = data.settings.destination;
   if (!dest) throw new Error("Choisissez d'abord où enregistrer la sauvegarde.");
-  if (!fs.existsSync(dest)) throw new Error(`${dest} est introuvable : le disque est-il branché ?`);
+  if (!fs.existsSync(dest)) throw new Error(`La destination « ${dest} » n'est pas accessible : branchez le disque ou la clé USB (ou reconnectez-vous à OneDrive), ou choisissez une autre destination.`);
+  try { fs.accessSync(dest, fs.constants.W_OK); } catch { throw new Error(`La destination « ${dest} » est en lecture seule ou refuse l'écriture : vérifiez le disque ou choisissez une autre destination.`); }
   const sources = data.settings.sources.filter((s) => s.enabled);
   if (!sources.length) throw new Error("Aucun dossier à sauvegarder n'est coché.");
 
@@ -211,7 +228,7 @@ export async function runBackup(): Promise<RunResult> {
   try {
     for (const [i, s] of sources.entries()) {
       if (cancelRequested) break;
-      progress = { index: i, total: sources.length, label: s.label };
+      progress = { index: i, total: sources.length, label: s.label, files: 0, copied: 0, current: "" };
       broadcast();
       const target = dirs.get(s.id)!;
       // Application jamais utilisée sur cet ordinateur : rien à copier (la liste l'indique déjà).

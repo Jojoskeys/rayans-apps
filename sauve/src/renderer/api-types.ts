@@ -1,6 +1,8 @@
 import type { AppData, RunResult, Settings } from "../core/backup.ts";
 
-export interface Progress { index: number; total: number; label: string }
+export interface Progress { index: number; total: number; label: string;
+  /** Fichiers examinés dans la source en cours, déjà copiés ou mis à jour, et le fichier en cours. */
+  files: number; copied: number; current: string }
 
 export interface State {
   data: AppData;

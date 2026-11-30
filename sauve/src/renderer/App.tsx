@@ -35,7 +35,8 @@ export function App() {
         {s.progress ? (
           <div className="progression">
             <div className="barre-progression"><i style={{ width: `${((s.progress.index + 0.5) / s.progress.total) * 100}%` }} /></div>
-            <span>{s.progress.label} ({s.progress.index + 1}/{s.progress.total})</span>
+            <span>{s.progress.label} ({s.progress.index + 1}/{s.progress.total}) · {s.progress.files} fichier(s) examiné(s), {s.progress.copied} copié(s)</span>
+            {s.progress.current && <small className="discret" title={s.progress.current}>{s.progress.current.length > 70 ? `…${s.progress.current.slice(-69)}` : s.progress.current}</small>}
             <button className="bouton secondaire" onClick={() => api.cancel()}>Arrêter</button>
           </div>
         ) : (
@@ -54,7 +55,7 @@ export function App() {
         <h2>Destination</h2>
         {st.destination ? (
           <p className="chemin"><code data-testid="destination">{st.destination}</code>
-            {s.destinationOk ? <span className="ok">accessible</span> : <span className="ko">introuvable : disque débranché ?</span>}</p>
+            {s.destinationOk ? <span className="ok">accessible</span> : <span className="ko">inaccessible : branchez le disque ou la clé USB, ou choisissez une autre destination</span>}</p>
         ) : <p className="aide">Un disque externe, une clé USB ou votre dossier OneDrive. La sauvegarde va dans un dossier « {FOLDER} ».</p>}
         <div className="ligne">
           <button className="bouton secondaire" onClick={async () => { const p = await api.pickDestination(); if (p) await set({ destination: p }); }}><IconFolder /> {st.destination ? "Changer…" : "Choisir…"}</button>
@@ -102,7 +103,7 @@ export function App() {
           <span>Garder dans la zone de notification à la fermeture</span></label>
       </div>
 
-      {s.data.history.length > 1 && (
+      {s.data.history.length > 0 && (
         <div className="carte">
           <h2>Historique</h2>
           <table className="historique">
@@ -113,6 +114,7 @@ export function App() {
                   <td className={h.ok ? "ok" : "ko"}>{h.ok ? "Réussie" : h.cancelled ? "Arrêtée" : "Incomplète"}</td>
                   <td>{h.copied} copié(s) · {formatBytes(h.bytes)}</td>
                   <td className="discret">{duree(h.durationMs)}</td>
+                  <td className={h.failed || h.problems.length ? "ko" : "discret"} title={h.problems.join("\n")}>{h.failed || h.problems.length ? `${h.failed} échec(s)${h.problems.length ? `, ${h.problems.length} problème(s)` : ""}` : "aucune erreur"}</td>
                 </tr>
               ))}
             </tbody>

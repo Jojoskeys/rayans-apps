@@ -1,4 +1,4 @@
-// Veilleur de Rayan's Mobile : lancé toutes les 20 minutes (7 h–22 h) par GitHub Actions dans le dépôt privé des
+// Veilleur de Rayan's Mobile : lancé toutes les 20 minutes (6 h–23 h, heure de Paris, comme le cron de modele/veilleur.yml) par GitHub Actions dans le dépôt privé des
 // données. Il télécharge l'emploi du temps ADE (même PC éteint), repère les changements, puis envoie les
 // notifications au téléphone (changements de cours, rappels de Ma journée, résumé du matin, rappel du soir) et
 // prépare « Ton monde ce matin », la revue de l'actualité du jour (actu.ts).
@@ -30,7 +30,7 @@ const SITE = "https://jojoskeys.github.io/rayans-apps/";
 const log = (m: string) => console.log(`[veilleur] ${m}`);
 
 async function gh(path: string, init: RequestInit = {}) {
-  return fetch(`${API}/repos/${REPO}/contents/${path}`, { ...init, headers: { Authorization: `Bearer ${TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "rayans-veilleur", ...(init.headers ?? {}) } });
+  return fetch(`${API}/repos/${REPO}/contents/${path}`, { ...init, signal: AbortSignal.timeout(30_000), headers: { Authorization: `Bearer ${TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": "rayans-veilleur", ...(init.headers ?? {}) } });
 }
 async function pull(name: string): Promise<{ text: string; sha: string } | null> {
   const r = await gh(`${name}.json`);

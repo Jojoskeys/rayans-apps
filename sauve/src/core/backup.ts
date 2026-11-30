@@ -113,7 +113,7 @@ export function robocopyArgs(src: Source, target: string, mirror: boolean): stri
     "/XJ", // pas de jonctions (« Ma musique » dans Documents…) : évite les boucles
     "/FFT", // tolère les dates à 2 s près des disques FAT/exFAT (clés USB, disques externes)
     "/R:1", "/W:2", "/MT:8",
-    "/NP", "/NDL", "/NFL", "/NJH", "/BYTES",
+    "/NP", "/NDL", "/NJH", "/BYTES", // la liste des fichiers sert à la progression
     ...(src.excludeDirs.length ? ["/XD", ...src.excludeDirs] : []),
     "/XF", "*.tmp", "~$*", "desktop.ini", "Thumbs.db",
   ];
@@ -121,6 +121,12 @@ export function robocopyArgs(src: Source, target: string, mirror: boolean): stri
 
 /** Codes de sortie de robocopy : 0 à 7 = réussite (avec ou sans copie), 8 et plus = échecs. */
 export const robocopyOk = (code: number | null) => code !== null && code >= 0 && code < 8;
+
+/** Une ligne de fichier de robocopy (« <tab>Nouv. fichier<tab><tab>1234<tab>chemin ») : renvoie le chemin, sinon null. */
+export function parseFileLine(line: string): string | null {
+  const m = /\t\s*\d+\t(.+)$/.exec(line);
+  return m ? m[1].trim() : null;
+}
 
 export interface Summary { dirs: number[]; files: number[]; bytes: number[] }
 

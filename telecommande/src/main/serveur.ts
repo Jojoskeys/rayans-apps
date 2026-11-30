@@ -493,22 +493,30 @@ export function demarrerServeur(ctx: Contexte, obtenirProprietaire: () => string
   return serveur;
 }
 
+const DELAI_TELECHARGEMENT_MS = 10 * 60_000; // 10 minutes au plus par téléchargement
+const TAILLE_MAX_TELECHARGEMENT = 2 * 1024 ** 3; // 2 Go
+
 async function telecharger(t: Telechargement, ctx: Contexte) {
   const dir = app.getPath("downloads");
   try {
-    const r = await fetch(t.url, { redirect: "follow" });
+    const r = await fetch(t.url, { redirect: "follow", signal: AbortSignal.timeout(DELAI_TELECHARGEMENT_MS) });
     if (!r.ok || !r.body) throw new Error(`le site a répondu ${r.status}`);
     t.nom = nomLibre(nomDepuisUrl(r.url || t.url, r.headers.get("content-disposition")), (n) => fs.existsSync(path.join(dir, n)));
     const total = Number(r.headers.get("content-length")); t.total = total > 0 ? total : null;
+    if (total > TAILLE_MAX_TELECHARGEMENT) throw new Error(`fichier trop gros (${(total / 1024 ** 3).toFixed(1)} Go) : la limite est de 2 Go`);
     const dest = path.join(dir, t.nom), tmp = dest + ".partiel";
     const flux = Readable.fromWeb(r.body as import("node:stream/web").ReadableStream);
-    flux.on("data", (m: Buffer) => { t.recu += m.length; });
+    flux.on("data", (m: Buffer) => {
+      t.recu += m.length;
+      if (t.recu > TAILLE_MAX_TELECHARGEMENT) flux.destroy(new Error("fichier trop gros : la limite est de 2 Go, téléchargement arrêté"));
+    });
     try { await pipeline(flux, fs.createWriteStream(tmp)); fs.renameSync(tmp, dest); }
     catch (e) { fs.rmSync(tmp, { force: true }); throw e; }
     t.etat = "terminé";
     ctx.journaliser("Téléchargement terminé", t.nom);
   } catch (e) {
-    t.etat = "échec"; t.erreur = String((e as Error).message ?? e);
+    const delai = (e as Error)?.name === "TimeoutError" || (e as Error)?.name === "AbortError";
+    t.etat = "échec"; t.erreur = delai ? "téléchargement trop long : arrêté après 10 minutes" : String((e as Error).message ?? e);
     ctx.journaliser("Téléchargement échoué", `${t.nom} : ${t.erreur}`);
   }
 }
