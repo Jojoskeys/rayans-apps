@@ -11,6 +11,9 @@ const out = join(root, "dist");
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
+// Pictogrammes PNG des menus d'une app Tauri (<app>/public/pictos/), copiés dans pictos/.
+const pictos = (app) => readdirSync(join(root, `../${app}/public/pictos`)).map((f) => ({ from: `../${app}/public/pictos/${f}`, to: `pictos/${f}` }));
+
 // Chaque page : point d'entrée, élément racine attendu par l'interface, couleur de la barre d'état.
 export const PAGES = [
   { id: "", title: "Rayan's Mobile", entry: "src/hub/main.tsx", root: "racine" },
@@ -45,16 +48,16 @@ export const PAGES = [
       .map((m) => ({ from: `../blender/arene/sorties/${m}.glb`, to: `modeles/${m}.glb` })) },
   { id: "courses", title: "Courses", entry: "src/apps/courses.tsx", root: "racine" },
   { id: "memo", title: "Mémo", entry: "src/apps/memo.tsx", root: "racine" },
-  { id: "memoire", title: "Mémoire", entry: "src/apps/memoire.tsx", root: "root", copy: [{ from: "../memoire/public/logo.svg", to: "logo.svg" }] },
-  { id: "adhkar", title: "Adhkar", entry: "src/apps/adhkar.tsx", root: "root", copy: [{ from: "../adhkar/public/logo.svg", to: "logo.svg" }, { from: "../adhkar/public/fonts/AmiriQuran.ttf", to: "fonts/AmiriQuran.ttf" }, ...readdirSync(join(root, "../adhkar/public/pictos")).map((f) => ({ from: `../adhkar/public/pictos/${f}`, to: `pictos/${f}` }))] },
-  { id: "sommeil", title: "Sommeil", entry: "src/apps/sommeil.tsx", root: "root", copy: [{ from: "../sommeil/public/logo.svg", to: "logo.svg" }] },
-  { id: "focus", title: "Focus", entry: "src/apps/focus.tsx", root: "root", copy: [{ from: "../focus/public/logo.svg", to: "logo.svg" }] },
-  { id: "calcul", title: "Calcul mental", entry: "src/apps/calcul.tsx", root: "root", copy: [{ from: "../calcul/public/logo.svg", to: "logo.svg" }] },
-  { id: "calme", title: "Calme", entry: "src/apps/calme.tsx", root: "root", copy: [{ from: "../calme/public/logo.svg", to: "logo.svg" }] },
-  { id: "langues", title: "Langues", entry: "src/apps/langues.tsx", root: "root", copy: [{ from: "../langues/public/logo.svg", to: "logo.svg" }] },
-  { id: "lecture", title: "Lecture", entry: "src/apps/lecture.tsx", root: "root", copy: [{ from: "../lecture/public/logo.svg", to: "logo.svg" }] },
-  { id: "culture", title: "Culture", entry: "src/apps/culture.tsx", root: "root", copy: [{ from: "../culture/public/logo.svg", to: "logo.svg" }] },
-  { id: "echecs-vision", title: "Échecs Vision", entry: "src/apps/echecs-vision.tsx", root: "root", copy: [{ from: "../echecs-vision/public/logo.svg", to: "logo.svg" }] },
+  { id: "memoire", title: "Mémoire", entry: "src/apps/memoire.tsx", root: "root", copy: [{ from: "../memoire/public/logo.svg", to: "logo.svg" }, ...pictos("memoire")] },
+  { id: "adhkar", title: "Adhkar", entry: "src/apps/adhkar.tsx", root: "root", copy: [{ from: "../adhkar/public/logo.svg", to: "logo.svg" }, { from: "../adhkar/public/fonts/AmiriQuran.ttf", to: "fonts/AmiriQuran.ttf" }, ...pictos("adhkar")] },
+  { id: "sommeil", title: "Sommeil", entry: "src/apps/sommeil.tsx", root: "root", copy: [{ from: "../sommeil/public/logo.svg", to: "logo.svg" }, ...pictos("sommeil")] },
+  { id: "focus", title: "Focus", entry: "src/apps/focus.tsx", root: "root", copy: [{ from: "../focus/public/logo.svg", to: "logo.svg" }, ...pictos("focus")] },
+  { id: "calcul", title: "Calcul mental", entry: "src/apps/calcul.tsx", root: "root", copy: [{ from: "../calcul/public/logo.svg", to: "logo.svg" }, ...pictos("calcul")] },
+  { id: "calme", title: "Calme", entry: "src/apps/calme.tsx", root: "root", copy: [{ from: "../calme/public/logo.svg", to: "logo.svg" }, ...pictos("calme")] },
+  { id: "langues", title: "Langues", entry: "src/apps/langues.tsx", root: "root", copy: [{ from: "../langues/public/logo.svg", to: "logo.svg" }, ...pictos("langues")] },
+  { id: "lecture", title: "Lecture", entry: "src/apps/lecture.tsx", root: "root", copy: [{ from: "../lecture/public/logo.svg", to: "logo.svg" }, ...pictos("lecture")] },
+  { id: "culture", title: "Culture", entry: "src/apps/culture.tsx", root: "root", copy: [{ from: "../culture/public/logo.svg", to: "logo.svg" }, ...pictos("culture")] },
+  { id: "echecs-vision", title: "Échecs Vision", entry: "src/apps/echecs-vision.tsx", root: "root", copy: [{ from: "../echecs-vision/public/logo.svg", to: "logo.svg" }, ...pictos("echecs-vision")] },
   { id: "papiers", title: "Papiers", entry: "src/apps/papiers.tsx", root: "racine" },
   { id: "favoris", title: "Favoris", entry: "src/apps/favoris.tsx", root: "racine" },
   { id: "recettes", title: "Recettes", entry: "src/apps/recettes.tsx", root: "racine" },
