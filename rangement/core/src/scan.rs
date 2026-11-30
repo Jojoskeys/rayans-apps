@@ -53,7 +53,7 @@ pub fn scan(folders: &[PathBuf]) -> ScanResult {
         let entries = match std::fs::read_dir(folder) {
             Ok(e) => e,
             Err(e) => {
-                problems.push((folder.clone(), format!("dossier illisible ou introuvable ({e})")));
+                problems.push((folder.clone(), if e.kind() == std::io::ErrorKind::NotFound { "ce dossier n'existe plus (déplacé, renommé ou supprimé) : retirez-le des réglages ou remettez-le en place".to_string() } else { format!("dossier illisible ({e})") }));
                 continue;
             }
         };

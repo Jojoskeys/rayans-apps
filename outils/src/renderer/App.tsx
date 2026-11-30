@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from "react";
 import { choreStatus, daysBetween, iso, nextDate } from "../core/suivi.ts";
-import { TOOLS, type ToolId } from "../core/commands.ts";
+import { fold, TOOLS, type ToolId } from "../core/commands.ts";
 import type { Goto, State } from "./api-types.ts";
 import { api, IconClose, IconGear, IconImage, IconPdf, IconPhone, IconPower, IconSound, IconText, IconWifi, IconDisk, IconPlain, IconRename, useOutils } from "./shared.tsx";
 import { OutilEteins, OutilImage, OutilPdf, OutilSon, OutilTel, OutilTexte, OutilWifi } from "./Tools.tsx";
@@ -83,6 +83,9 @@ const SHORTCUTS = ["Control+Alt+Space", "Alt+Space", "Control+Space", "Control+S
 
 function Reglages({ s, notify }: { s: State; notify: (t: string) => void }) {
   const set = (p: Partial<State["settings"]>) => api.updateSettings(p);
+  const [q, setQ] = useState("");
+  const mot = fold(q);
+  const aideTrouvee = mot ? TOOLS.filter((t) => [t.command, t.title, t.hint, ...t.aliases].some((x) => fold(x).includes(mot))) : TOOLS;
   return (
     <section className="outil">
       <header><h1>Réglages</h1></header>
@@ -97,7 +100,14 @@ function Reglages({ s, notify }: { s: State; notify: (t: string) => void }) {
           </select>
         </label>
         {!s.shortcutOk && <p className="erreur">Ce raccourci est pris par une autre application (PowerToys Run utilise Alt + Espace). Choisissez-en un autre.</p>}
-        <p className="aide">Commandes : {TOOLS.map((t) => <code key={t.id}>{t.command}</code>).reduce<React.ReactNode[]>((a, c, i) => (i ? [...a, " · ", c] : [c]), [])}. Un clic sur l'icône dans la zone de notification l'ouvre aussi.</p>
+        <label className="champ-ligne">Chercher une commande
+          <input type="search" value={q} placeholder="ex. pdf, wifi, rappel…" onChange={(e) => setQ(e.target.value)} />
+        </label>
+        <ul className="aide">
+          {aideTrouvee.map((t) => <li key={t.id}><code>{t.command}</code> · {t.title} <small>{t.hint}</small></li>)}
+          {aideTrouvee.length === 0 && <li>Aucune commande ne correspond.</li>}
+        </ul>
+        <p className="aide">Un clic sur l'icône dans la zone de notification ouvre aussi la barre.</p>
       </div>
       <div className="carte pile">
         <h2>Application</h2>

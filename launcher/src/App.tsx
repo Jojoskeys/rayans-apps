@@ -729,7 +729,7 @@ function AppTiles({ apps, refresh, onOpen, onToast, reorder }: { apps: AppView[]
           <div className="tile-text">
             <b>{reorder && i < 9 ? <kbd className="tile-key">{i + 1}</kbd> : null}{a.name}</b>
             {liste ? <span className="muted">{a.description}</span> : null}
-            <span className="tile-meta">{a.task ? "En cours…" : a.installedVersion ? `v${a.installedVersion}${a.updateAvailable ? ` → ${a.availableVersion}` : ""}` : "Non installée"}</span>
+            <span className="tile-meta">{a.task ? (a.task.phase === "downloading" && a.task.total ? `Téléchargement ${Math.round((a.task.received / a.task.total) * 100)} % · ${bytes(a.task.received)} / ${bytes(a.task.total)}` : "En cours…") : a.installedVersion ? `v${a.installedVersion}${a.updateAvailable ? ` → ${a.availableVersion}` : ""}` : `Non installée${a.size ? ` · ${bytes(a.size)}` : ""}`}</span>
           </div>
           <FavStar app={a} className="tile-star" />
           {liste ? (

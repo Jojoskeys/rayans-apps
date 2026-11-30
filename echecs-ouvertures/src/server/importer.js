@@ -53,7 +53,7 @@ function createImporter({ store, fetchImpl, retryDelays = [2000, 4000, 8000, 160
         return await r.json();
       } catch (e) {
         if (e.fatal || signal.aborted) throw e;
-        lastErr = lastErr && lastErr.status ? lastErr : new Error(`Connexion impossible à Chess.com (${e.message})`);
+        lastErr = lastErr && lastErr.status ? lastErr : new Error('Réseau indisponible : impossible de joindre Chess.com. Vérifiez votre connexion internet puis relancez.');
         if (attempt < retryDelays.length) await sleep(retryDelays[attempt], signal);
       }
     }
@@ -70,7 +70,7 @@ function createImporter({ store, fetchImpl, retryDelays = [2000, 4000, 8000, 160
     try {
       list = await fetchJson(`https://api.chess.com/pub/player/${encodeURIComponent(key)}/games/archives`, signal);
     } catch (e) {
-      if (e.status === 404) throw new Error(`Pseudo « ${username} » introuvable sur Chess.com`);
+      if (e.status === 404) throw new Error(`Le pseudo « ${username} » n’existe pas sur Chess.com. Vérifiez l’orthographe.`);
       throw e;
     }
     const urls = Array.isArray(list.archives) ? list.archives.filter((u) => MONTH_RE.test(u)) : [];
@@ -80,7 +80,7 @@ function createImporter({ store, fetchImpl, retryDelays = [2000, 4000, 8000, 160
       if (signal.aborted) throw new Error('annulé');
       const m = monthOf(u);
       job.currentMonth = `${String(m.month).padStart(2, '0')}/${m.year}`;
-      job.message = `Récupération du mois ${job.currentMonth}…`;
+      job.message = `Récupération du mois en cours : ${job.currentMonth} (${job.monthsDone + 1}/${job.monthsToFetch})…`;
       const data = await fetchJson(u, signal);
       const accepted = [];
       let rejected = 0;

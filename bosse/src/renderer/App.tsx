@@ -42,6 +42,18 @@ export function App() {
     setReport(null);
   };
 
+  const duplicate = () => {
+    if (!ws) return;
+    const base = `${ws.name} (copie)`;
+    let name = base;
+    for (let n = 2; s.data.workspaces.some((w) => w.name === name); n++) name = `${base} ${n}`;
+    const copy: Workspace = { ...ws, id: uid(), name, items: ws.items.map((it) => ({ ...it, id: uid() })), lastOpened: null, createdAt: Date.now() };
+    save({ ...s.data, workspaces: [...s.data.workspaces, copy] });
+    setSel(copy.id);
+    setReport(null);
+    setToast(`Espace dupliqué : « ${name} ».`);
+  };
+
   return (
     <div className="app">
       <nav className="navigation-principale">
@@ -61,7 +73,7 @@ export function App() {
       </nav>
       <main className="contenu">
         {ws ? (
-          <Editeur key={ws.id} s={s} w={ws} update={(p) => update(ws.id, p)} report={report} setReport={setReport} notify={setToast}
+          <Editeur key={ws.id} s={s} w={ws} update={(p) => update(ws.id, p)} duplicate={duplicate} report={report} setReport={setReport} notify={setToast}
             remove={() => {
               if (!confirm(`Supprimer l'espace « ${ws.name} » ? Les fichiers et dossiers ne sont pas touchés.`)) return;
               const rest = s.data.workspaces.filter((w) => w.id !== ws.id);
@@ -82,8 +94,8 @@ export function App() {
   );
 }
 
-function Editeur({ s, w, update, remove, report, setReport, notify }: {
-  s: InitialState; w: Workspace; update: (p: Partial<Workspace>) => void; remove: () => void;
+function Editeur({ s, w, update, duplicate, remove, report, setReport, notify }: {
+  s: InitialState; w: Workspace; update: (p: Partial<Workspace>) => void; duplicate: () => void; remove: () => void;
   report: LaunchReport | null; setReport: (r: LaunchReport | null) => void; notify: (t: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -140,7 +152,7 @@ function Editeur({ s, w, update, remove, report, setReport, notify }: {
                 <button className="icone" title="Ouvrir seulement celui-ci" onClick={() => api.testItem(it).catch((e) => notify(`${itemLabel(it, names)} : ${errText(e)}`))}><IconPlay size={15} /></button>
                 <button className="icone" disabled={i === 0} onClick={() => move(i, -1)} title="Monter"><IconUp /></button>
                 <button className="icone" disabled={i === w.items.length - 1} onClick={() => move(i, 1)} title="Descendre"><IconDown /></button>
-                <button className="icone" onClick={() => update({ items: w.items.filter((x) => x.id !== it.id) })} title="Retirer"><IconClose /></button>
+                <button className="icone" onClick={() => { if (confirm(`Retirer « ${itemLabel(it, names)} » de l'espace « ${w.name} » ? Le fichier, dossier ou programme lui-même n'est pas touché.`)) update({ items: w.items.filter((x) => x.id !== it.id) }); }} title="Retirer"><IconClose /></button>
               </li>
             ))}
           </ol>
@@ -209,7 +221,7 @@ function Editeur({ s, w, update, remove, report, setReport, notify }: {
         <div className="couleurs">
           {COLORS.map((c) => <button key={c} className={`pastille-couleur ${c === w.color ? "active" : ""}`} style={{ background: c }} onClick={() => update({ color: c })} title={c} />)}
         </div>
-        <button className="lien danger" onClick={remove}>Supprimer cet espace</button>
+        <div className="actions"><button className="lien" data-testid="dupliquer-espace" onClick={duplicate}>Dupliquer cet espace</button><button className="lien danger" onClick={remove}>Supprimer cet espace</button></div>
       </div>
     </section>
   );

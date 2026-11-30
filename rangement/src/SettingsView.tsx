@@ -33,9 +33,12 @@ export function SettingsView(p: { draft: Config; setDraft: (c: Config) => void; 
         <ul className="folders">
           {draft.watched.map((w) => (
             <li key={w}>
-              <span className="path" title={w}>{w}</span>
+              <label className="inline" title="Cocher pour mettre ce dossier en pause sans le retirer">
+                <input type="checkbox" checked={(draft.paused ?? []).includes(w)} onChange={(e) => set({ paused: e.target.checked ? [...(draft.paused ?? []), w] : (draft.paused ?? []).filter((x) => x !== w) })} /> Pause
+              </label>
+              <span className="path" title={w} style={(draft.paused ?? []).includes(w) ? { opacity: 0.5 } : undefined}>{w}</span>
               <button className="btn ghost small" onClick={() => open(w)}>Ouvrir</button>
-              <button className="btn ghost small" onClick={() => set({ watched: draft.watched.filter((x) => x !== w) })}>Retirer</button>
+              <button className="btn ghost small" onClick={() => set({ watched: draft.watched.filter((x) => x !== w), paused: (draft.paused ?? []).filter((x) => x !== w) })}>Retirer</button>
             </li>
           ))}
           {draft.watched.length === 0 && <li className="muted">Aucun dossier surveillé.</li>}

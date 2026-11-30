@@ -1,5 +1,5 @@
 'use strict';
-// Démarrage du serveur sans Electron (tests automatisés). Affiche { url, token } sur une ligne JSON.
+// Démarrage du serveur sans Electron (tests automatisés). Affiche { url, port } sur une ligne JSON (le jeton n'est jamais affiché).
 const path = require('path');
 const { startServer } = require('./server');
 
@@ -13,7 +13,7 @@ startServer({
   openingsFile: path.join(root, 'data', 'openings.json'),
   port: args.port ? +args.port : 0,
 }).then((s) => {
-  console.log(JSON.stringify({ url: s.url, token: s.token, port: s.port }));
+  console.log(JSON.stringify({ url: s.url, port: s.port }));
   const stop = async () => { await s.close(); process.exit(0); };
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);

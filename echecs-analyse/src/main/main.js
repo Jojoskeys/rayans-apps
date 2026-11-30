@@ -3,7 +3,7 @@
  * Processus principal Electron : démarre le serveur local (127.0.0.1) et le moteur, ouvre la fenêtre,
  * puis arrête proprement serveur et moteur à la fermeture.
  */
-const { app, BrowserWindow, ipcMain, clipboard, shell, net, dialog, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, clipboard, shell, net, dialog, Menu, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { startServer } = require('../server/server');
@@ -56,11 +56,13 @@ async function start() {
     if (/^https:\/\/(www\.)?chess\.com\//.test(url) || /^https:\/\/claude\.ai\/?$/.test(url)) shell.openExternal(url);
     return true;
   });
+  // Taille adaptée à l'écran (ex. 1366x768) : jamais plus grand que la zone utile.
+  const zone = screen.getPrimaryDisplay().workAreaSize;
   win = new BrowserWindow({
-    width: 1440,
-    height: 900,
-    minWidth: 1000,
-    minHeight: 680,
+    width: Math.min(1440, zone.width),
+    height: Math.min(900, zone.height),
+    minWidth: Math.min(1000, zone.width),
+    minHeight: Math.min(680, zone.height),
     title: 'Analyse Échecs',
     backgroundColor: '#1d1f24',
     webPreferences: {

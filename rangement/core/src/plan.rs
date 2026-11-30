@@ -91,7 +91,7 @@ pub fn resolve_target(target: &str, folder: &Path, modified: SystemTime, theme: 
 
 pub fn build_plan(cfg: &Config, now: SystemTime) -> Result<Plan> {
     cfg.validate()?;
-    let scanned = scan(&cfg.watched);
+    let scanned = scan(&cfg.active_watched());
     let mut skipped: Vec<SkipItem> =
         scanned.problems.iter().map(|(p, r)| SkipItem { path: p.clone(), reason: r.clone() }).collect();
 

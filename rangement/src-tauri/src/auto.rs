@@ -62,7 +62,7 @@ pub fn start(app: AppHandle) {
             }
             match cfg.auto.mode {
                 AutoMode::Surveillance => {
-                    if watcher.as_ref().map(|(_, f)| f != &cfg.watched).unwrap_or(true) {
+                    if watcher.as_ref().map(|(_, f)| f != &cfg.active_watched()).unwrap_or(true) {
                         watcher = None;
                         let dirty = auto.dirty_since.clone();
                         let made = notify::recommended_watcher(move |res: notify::Result<notify::Event>| {
@@ -75,7 +75,7 @@ pub fn start(app: AppHandle) {
                         match made {
                             Ok(mut w) => {
                                 let mut ok = 0;
-                                for f in &cfg.watched {
+                                for f in &cfg.active_watched() {
                                     if w.watch(f, RecursiveMode::NonRecursive).is_ok() {
                                         ok += 1;
                                     }
@@ -83,7 +83,7 @@ pub fn start(app: AppHandle) {
                                 auto.set_status(format!("Surveille {ok} dossier{} (aperçu préparé, jamais appliqué seul)", plural(ok)));
                                 // Première vérification après le temps de calme.
                                 *auto.dirty_since.lock().unwrap() = Some(Instant::now());
-                                watcher = Some((w, cfg.watched.clone()));
+                                watcher = Some((w, cfg.active_watched()));
                             }
                             Err(e) => auto.set_status(format!("Surveillance impossible : {e}")),
                         }

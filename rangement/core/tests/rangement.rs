@@ -232,6 +232,16 @@ fn dossier_surveille_introuvable_signale() {
     assert!(plan.skipped.iter().any(|s| s.path == b.root.join("nexiste-pas")));
 }
 
+#[test]
+fn dossier_en_pause_est_ignore() {
+    let b = bac();
+    let mut cfg = b.cfg();
+    cfg.watched.push(b.root.join("nexiste-pas"));
+    cfg.paused.push(b.root.join("nexiste-pas"));
+    let plan = build_plan(&cfg, now()).unwrap();
+    assert!(!plan.skipped.iter().any(|s| s.path == b.root.join("nexiste-pas")));
+}
+
 // ----- Conflits : jamais d'écrasement ------------------------------------------------------------
 
 #[test]

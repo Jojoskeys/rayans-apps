@@ -26,6 +26,7 @@ export interface Rule {
 
 export interface Config {
   watched: string[];
+  paused?: string[];
   rules: Rule[];
   duplicates: boolean;
   quarantineDir: string;

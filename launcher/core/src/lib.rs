@@ -1277,7 +1277,7 @@ impl Core {
                 .and_then(|c| c.catalog.get(id))
                 .filter(|c| c.version == prev.version)
                 .map(|c| c.release_notes.clone());
-            let entry = inner.installed.apps.get_mut(id).expect("présente");
+            let entry = inner.installed.apps.get_mut(id).ok_or(Error::NotInstalled)?;
             let (to, from) = (prev.version.clone(), entry.current.version.clone());
             let left = std::mem::replace(&mut entry.current, prev);
             entry.held_version = Some(left.version.clone());
@@ -1311,7 +1311,7 @@ impl Core {
             let saved = app.held_version.clone();
             app.held_version = if hold { Some(target.unwrap_or_else(|| app.current.version.clone())) } else { None };
             if let Err(e) = self.save_installed(&inner) {
-                inner.installed.apps.get_mut(id).expect("présente").held_version = saved;
+                if let Some(a) = inner.installed.apps.get_mut(id) { a.held_version = saved; }
                 return Err(e);
             }
         }
@@ -1473,7 +1473,7 @@ impl Core {
                     let Some(app) = inner.installed.apps.get_mut(id) else { continue };
                     let Some(prev) = app.previous.take() else { continue };
                     if let Err(e) = self.save_installed(&inner) {
-                        inner.installed.apps.get_mut(id).expect("présente").previous = Some(prev);
+                        if let Some(a) = inner.installed.apps.get_mut(id) { a.previous = Some(prev); }
                         return Err(e);
                     }
                     drop(inner);

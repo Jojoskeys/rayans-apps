@@ -11,6 +11,8 @@ use std::path::{Component, Path, PathBuf};
 pub struct Config {
     /// Dossiers dont les fichiers (premier niveau seulement) sont rangés.
     pub watched: Vec<PathBuf>,
+    /// Dossiers surveillés mis en pause : gardés dans la liste mais ignorés (rien n'est rangé).
+    pub paused: Vec<PathBuf>,
     /// Règles, dans l'ordre : la première qui correspond l'emporte.
     pub rules: Vec<Rule>,
     /// Détecter les doublons (contenu identique) et les mettre en quarantaine.
@@ -94,6 +96,7 @@ impl Default for Config {
     fn default() -> Self {
         Config {
             watched: Vec::new(),
+            paused: Vec::new(),
             rules: default_rules(None),
             duplicates: true,
             quarantine_dir: PathBuf::new(),
@@ -106,6 +109,11 @@ impl Default for Config {
 }
 
 impl Config {
+    /// Dossiers réellement rangés : surveillés et non mis en pause.
+    pub fn active_watched(&self) -> Vec<PathBuf> {
+        self.watched.iter().filter(|w| !self.paused.contains(w)).cloned().collect()
+    }
+
     /// Réglages du premier démarrage : Téléchargements et Bureau, rangement en sous-dossiers sur place.
     pub fn first_run(downloads: Option<PathBuf>, desktop: Option<PathBuf>, quarantine_dir: PathBuf) -> Config {
         let rules = default_rules(downloads.as_deref());

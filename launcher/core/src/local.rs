@@ -377,7 +377,10 @@ pub fn add_zip(catalog_path: &Path, zip_path: &Path, entry: &ZipEntry) -> Result
     if let Err(err) = validate_entry(&e, &info.executables) {
         return cleanup(Err(err));
     }
-    let version = semver::Version::parse(&e.version).unwrap();
+    let version = match semver::Version::parse(&e.version) {
+        Ok(v) => v,
+        Err(err) => return cleanup(Err(Error::InvalidCatalog(format!("version « {} » invalide : {err}", e.version)))),
+    };
     cleanup(write_entry(catalog_path, &dir, &used, &e, &version))
 }
 
@@ -489,7 +492,7 @@ pub fn import_drop_folder(catalog_path: &Path) -> Vec<String> {
     files.sort();
     let mut messages = Vec::new();
     for f in files {
-        let name = f.file_name().unwrap().to_string_lossy().to_string();
+        let Some(name) = f.file_name().map(|n| n.to_string_lossy().to_string()) else { continue };
         if !launcher_setups_in_zip(&f).is_empty() {
             continue; // installateur du launcher : traité par la mise à jour du launcher
         }
@@ -590,7 +593,8 @@ pub fn take_launcher_setup(u: &LauncherUpdate, dest_dir: &Path) -> Result<PathBu
     std::fs::create_dir_all(dest_dir)?;
     let out = match &u.entry {
         None => {
-            let out = dest_dir.join(u.source.file_name().unwrap());
+            let file_name = u.source.file_name().ok_or_else(|| Error::Io("nom de fichier introuvable".into()))?;
+            let out = dest_dir.join(file_name);
             std::fs::copy(&u.source, &out)?;
             out
         }

@@ -4,3 +4,4 @@ dist-ui/
 vendor/
 .cache/
 .donnees-dev/
+test/e2e/resultats/

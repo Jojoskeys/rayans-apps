@@ -92,8 +92,8 @@ fn get_state(app: AppHandle, state: State<AppState>) -> StateView {
 fn save_config(config: Config, state: State<AppState>) -> Result<Config, String> {
     config.validate().map_err(err)?;
     for w in &config.watched {
-        if !w.is_dir() {
-            return Err(format!("Le dossier « {} » n'existe pas.", w.display()));
+        if !w.is_dir() && !config.paused.contains(w) {
+            return Err(format!("Le dossier « {} » n'existe plus. Retirez-le de la liste ou mettez-le en pause.", w.display()));
         }
     }
     save_config_file(&state.data_dir, &config)?;

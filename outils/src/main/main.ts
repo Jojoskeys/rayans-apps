@@ -15,7 +15,6 @@ import { compressImage } from "./image.ts";
 import { IMAGE_EXT, mergeToPdf, PDF_EXT, suggestPdfName } from "./pdf.ts";
 import { ShareServer } from "./share.ts";
 import { cancelShutdown, listOutputs, ocr, readWifi, scheduleShutdown, setOutput, sleepNow } from "./windows.ts";
-import { runLaunchTest } from "./launch-test.ts";
 import { launchById, launcherRoot } from "./launcher.ts";
 import { recentFiles, type RecentRoot } from "./recent.ts";
 
@@ -162,7 +161,7 @@ function notify(title: string, body: string, onClick?: () => void) {
 
 // ----- Démarrage --------------------------------------------------------------------------------
 
-function start() {
+async function start() {
   app.setAppUserModelId("fr.rayan.outils");
   Menu.setApplicationMenu(null);
   load();
@@ -225,7 +224,8 @@ function start() {
   app.on("will-quit", () => { globalShortcut.unregisterAll(); arreterCollage(); });
   app.on("window-all-closed", () => { /* l'application vit dans la zone de notification */ });
 
-  if (testReport) runLaunchTest(testReport, { getMain: () => win, getPalette: () => palette, getTray: () => tray, state, runCommand, share, dataDir, openPalette, suiviAction, checkSuivi, testHooks, suiviFile });
+  // Chargé seulement avec --test-lancement : le code de test n'est pas exécuté en usage normal.
+  if (testReport) (await import("./launch-test.ts")).runLaunchTest(testReport, { getMain: () => win, getPalette: () => palette, getTray: () => tray, state, runCommand, share, dataDir, openPalette, suiviAction, checkSuivi, testHooks, suiviFile });
 }
 
 export function updateSettings(patch: Partial<Settings>): State {
