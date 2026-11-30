@@ -239,8 +239,9 @@ async function main() {
     console.log(`(essai : ${nouvelles.filter((a) => !a.silencieux).length} seraient envoyées, rien n'est envoyé ni retenu)`);
     return;
   }
+  if (!estWebhookDiscord(webhook)) return; // déjà vérifié plus haut (hors essai) ; garde pour le typage
   if (vus.nouveau) {
-    await envoyerDiscord(webhook!, [{
+    await envoyerDiscord(webhook, [{
       title: "✅ Bot Bonnes Affaires en marche",
       description: `Je regarde Dealabs${reglages.ebay?.clientId ? ", eBay" : ""}${reglages.robot?.vinted === false ? "" : ", Vinted"}${reglages.robot?.leboncoin === true ? ", Leboncoin" : ""} toutes les 5 minutes et je poste ici chaque nouvelle affaire : ${reglages.recherches.map((r) => r.nom).join(", ")}${reglages.discord?.grossesPromos === false ? "" : ", plus les grosses promos"}.`,
       color: COULEURS.info,
@@ -248,15 +249,15 @@ async function main() {
     console.log(`Premier passage : ${nouvelles.length} affaires déjà en ligne retenues sans envoi.`);
   } else {
     if (messages.length) {
-      await envoyerDiscord(webhook!, messages.map((m) => ({ title: couper(m, 256), color: COULEURS.info })));
+      await envoyerDiscord(webhook, messages.map((m) => ({ title: couper(m, 256), color: COULEURS.info })));
     }
     const aEnvoyer = nouvelles.filter((x) => !x.silencieux);
     // Chaque dinguerie part seule, avec @everyone ; le reste part en paquets, sans tag.
     for (const a of aEnvoyer.filter((x) => x.dingue)) {
-      await envoyerDiscord(webhook!, [a.carte], `@everyone 🚨 **DINGUERIE** chez ${a.boutique} !`, fetch, true);
+      await envoyerDiscord(webhook, [a.carte], `@everyone 🚨 **DINGUERIE** chez ${a.boutique} !`, fetch, true);
     }
     const calmes = aEnvoyer.filter((x) => !x.dingue);
-    if (calmes.length) await envoyerDiscord(webhook!, calmes.map((a) => a.carte));
+    if (calmes.length) await envoyerDiscord(webhook, calmes.map((a) => a.carte));
     if (aEnvoyer.length) console.log(`Discord : ${aEnvoyer.length} envoyées, dont ${aEnvoyer.length - calmes.length} dingueries (@everyone)`);
   }
   for (const a of nouvelles) {

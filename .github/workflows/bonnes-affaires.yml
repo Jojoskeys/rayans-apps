@@ -1,0 +1,26 @@
+# Bonnes Affaires (bonnes-affaires/) : tests seulement, rien n'est publié ni envoyé.
+name: Bonnes Affaires
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bonnes-affaires/**'
+      - '.github/workflows/bonnes-affaires.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bonnes-affaires
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm test

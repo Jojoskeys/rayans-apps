@@ -1,0 +1,27 @@
+# Arène (arene/) : tests Python seulement, rien n'est publié.
+name: Arene
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'arene/**'
+      - '.github/workflows/arene.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: arene
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy
+      - run: python -m unittest discover tests

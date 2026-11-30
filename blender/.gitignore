@@ -1,0 +1,6 @@
+# Fichiers lourds de travail Blender (les FBX/GLB exportés restent suivis)
+*.blend1
+*.blend2
+*.blend@
+/rendus-temp/
+*.tmp.png

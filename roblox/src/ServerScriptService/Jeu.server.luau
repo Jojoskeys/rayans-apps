@@ -128,6 +128,8 @@ Players.PlayerAdded:Connect(function(joueur)
 	end)
 end)
 
+local dernierClic = {}
+
 Players.PlayerRemoving:Connect(function(joueur)
 	local j = joueurs[joueur]
 	if j and j.robot then
@@ -135,9 +137,9 @@ Players.PlayerRemoving:Connect(function(joueur)
 		j.robot.vue.nom(R.NOMS[j.robot.genome.type] .. " n°" .. j.robot.id)
 	end
 	joueurs[joueur] = nil
+	dernierClic[joueur] = nil
 end)
 
-local dernierClic = {}
 evenement.OnServerEvent:Connect(function(joueur, action, famille)
 	if action ~= "choisir" or type(famille) ~= "string" or R.NOMS[famille] == nil then
 		return
