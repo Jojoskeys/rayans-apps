@@ -7,6 +7,9 @@ Ils travaillent sur des branches locales et des copies de test, puis déposent d
 
 Outil local (Python, sans dépendance). Les propositions restent sur le PC, dans `Documents\Rayan's Équipe`.
 
+**L'ouvrir** : menu Démarrer → **Rayans Equipe** (icône violette). Elle s'ouvre dans sa propre fenêtre et
+s'arrête quand on la ferme. Pour créer ou recréer le raccourci : `python installer.py` (`--retirer` pour l'enlever).
+
 ## S'en servir
 
 Dans Claude Code, dans le dossier d'un projet :
