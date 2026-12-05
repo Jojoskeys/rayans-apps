@@ -41,6 +41,64 @@
   .b-non { background:var(--non); color:#fff; } .b-attente { background:#3a3a4c; color:var(--texte); }
   .vide { color:var(--doux); padding:40px 0; }
   .erreur { color:var(--non); font-size:13px; }
+
+  /* ----- L'équipe en direct ----- */
+  main.direct { display:block; }
+  .live { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:16px; align-items:start; }
+  @media (max-width:900px) { .live { grid-template-columns:1fr; } }
+  .bureau { display:flex; flex-direction:column; gap:16px; }
+  .session { background:linear-gradient(180deg,#171722,#14141c); border:1px solid var(--bord); border-radius:18px; padding:16px 16px 20px; }
+  .session-tete { display:flex; gap:10px; align-items:center; margin-bottom:12px; color:var(--doux); font-size:13px; }
+  .session-tete b { color:var(--texte); font-size:15px; }
+  .dir-ligne { display:flex; justify-content:center; }
+  .equipe-ligne { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; position:relative; padding-top:26px; margin-top:0; }
+  .equipe-ligne::before { content:""; position:absolute; top:0; left:50%; height:26px; border-left:2px dashed var(--accent); opacity:.55; }
+  .equipe-ligne.vide { display:none; }
+  .agent { --c:#a77bff; position:relative; width:230px; background:var(--carte); border:1px solid var(--bord); border-radius:16px;
+           padding:12px 12px 12px; transition:border-color .3s, box-shadow .3s, opacity .3s; }
+  .agent.dir { width:min(420px,100%); }
+  .equipe-ligne .agent::before { content:""; position:absolute; top:-26px; left:50%; height:26px; border-left:2px dashed var(--c); opacity:.45; }
+  .agent.travaille { border-color:var(--c); box-shadow:0 0 0 1px var(--c), 0 0 22px -6px var(--c); }
+  .agent.attend { opacity:.82; }
+  .agent.fini { opacity:.6; }
+  .a-tete { display:flex; gap:10px; align-items:center; }
+  .avatar { width:44px; height:44px; flex:none; border-radius:50%; background:color-mix(in srgb, var(--c) 22%, #101018);
+            border:2px solid var(--c); display:grid; place-items:center; font-size:22px; position:relative; }
+  .travaille .avatar { animation:pouls 1.4s ease-in-out infinite; }
+  @keyframes pouls { 0%,100% { box-shadow:0 0 0 0 color-mix(in srgb, var(--c) 55%, transparent); }
+                     50% { box-shadow:0 0 0 9px transparent; } }
+  .a-nom { font-weight:700; line-height:1.15; }
+  .a-sous { font-size:12px; color:var(--doux); }
+  .statut { margin-left:auto; font-size:11px; font-weight:700; border-radius:999px; padding:2px 9px; background:#2a2a38; white-space:nowrap; }
+  .travaille .statut { background:var(--c); color:#10101a; }
+  .attend .statut { background:#3a3a4c; } .fini .statut { background:#244a3a; color:#a9f0cf; }
+  .bulle { margin-top:10px; background:#0e0e14; border:1px solid var(--bord); border-radius:12px; padding:7px 10px; font-size:13px;
+           min-height:38px; position:relative; overflow-wrap:anywhere; }
+  .bulle::before { content:""; position:absolute; top:-6px; left:20px; width:10px; height:10px; background:#0e0e14;
+                   border-left:1px solid var(--bord); border-top:1px solid var(--bord); transform:rotate(45deg); }
+  .bulle small { display:block; color:var(--doux); font-size:11px; }
+  .travaille .bulle .pts::after { content:""; animation:pts 1.2s steps(4,end) infinite; }
+  @keyframes pts { 0% { content:""; } 25% { content:"."; } 50% { content:".."; } 75% { content:"..."; } }
+  .a-pied { display:flex; justify-content:space-between; margin-top:8px; font-size:11px; color:var(--doux); }
+  .mission { font-size:12px; color:var(--doux); margin-top:6px; font-style:italic; overflow-wrap:anywhere; }
+  .fils { background:var(--carte); border:1px solid var(--bord); border-radius:18px; padding:14px; position:sticky; top:8px;
+          max-height:calc(100vh - 110px); display:flex; flex-direction:column; }
+  .fils h3 { margin:0 0 8px; font-size:15px; display:flex; align-items:center; gap:8px; }
+  .point-live { width:9px; height:9px; border-radius:50%; background:var(--ok); animation:pouls2 1.6s infinite; }
+  @keyframes pouls2 { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+  #fil { overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; gap:4px; font-size:12.5px; }
+  .ligne { display:grid; grid-template-columns:56px 1fr; gap:6px; padding:4px 6px; border-radius:8px; border-left:3px solid var(--c,#555); background:#16161f; }
+  .ligne .h { color:var(--doux); font-variant-numeric:tabular-nums; }
+  .ligne b { color:var(--c,var(--texte)); }
+  .ligne span.t { overflow-wrap:anywhere; }
+  .ligne.neuve { animation:entre .5s ease-out; }
+  @keyframes entre { from { background:#2c2446; transform:translateX(8px); opacity:0; } }
+  .termines { margin-top:4px; }
+  .termines h3 { font-size:15px; margin:4px 0 8px; color:var(--doux); }
+  .termines .liste { display:flex; flex-wrap:wrap; gap:8px; }
+  .mini { --c:#a77bff; display:flex; gap:8px; align-items:center; background:var(--carte); border:1px solid var(--bord);
+          border-left:3px solid var(--c); border-radius:10px; padding:5px 10px; font-size:12px; opacity:.8; }
+  .filtre-info { color:var(--doux); font-size:13px; align-self:center; margin-left:auto; }
 </style>
 </head>
 <body>
@@ -53,11 +111,11 @@
 
 <script>
 const ONGLETS = [
-  ["attente", "À valider"], ["changements", "Changements demandés"], ["approuvee", "Approuvées"],
-  ["appliquee", "Appliquées"], ["refusee", "Refusées"],
+  ["direct", "L'équipe en direct"], ["attente", "À valider"], ["changements", "Changements demandés"],
+  ["approuvee", "Approuvées"], ["appliquee", "Appliquées"], ["refusee", "Refusées"],
 ];
 const TYPES = { code: "Code", asset: "Asset", idee: "Idée", doc: "Notes" };
-let fiches = [], onglet = "attente";
+let fiches = [], onglet = "direct";
 
 function el(tag, attrs = {}, ...enfants) {
   const e = document.createElement(tag);
@@ -70,28 +128,36 @@ function el(tag, attrs = {}, ...enfants) {
 
 async function charger() {
   fiches = await (await fetch("/api/fiches")).json();
+  majProjets();
+  dessiner();
+}
+
+function majProjets() {
   const sel = document.getElementById("projet"), garde = sel.value;
-  const projets = [...new Set(fiches.map(f => f.projet))].sort();
+  const projets = [...new Set([...fiches.map(f => f.projet), ...agents.map(a => a.projet)].filter(Boolean))].sort();
+  if (projets.join("|") === sel.dataset.liste) return;
+  sel.dataset.liste = projets.join("|");
   sel.replaceChildren(el("option", { value: "" }, "Tous les projets"),
     ...projets.map(p => el("option", { value: p }, p)));
   sel.value = projets.includes(garde) ? garde : "";
-  dessiner();
 }
 
 function dessiner() {
   const projet = document.getElementById("projet").value;
   const visibles = fiches.filter(f => !projet || f.projet === projet);
+  const nbActifs = agents.filter(a => a.statut === "travaille" && (!projet || a.projet === projet)).length;
   document.getElementById("onglets").replaceChildren(...ONGLETS.map(([cle, nom]) => {
-    const n = visibles.filter(f => f.etat === cle).length;
+    const n = cle === "direct" ? nbActifs : visibles.filter(f => f.etat === cle).length;
     return el("button", { class: cle === onglet ? "actif" : "", onclick: () => { onglet = cle; dessiner(); } },
-      nom, el("span", { class: "compte" }, `(${n})`));
+      nom, el("span", { class: "compte" }, cle === "direct" ? `(${n} au travail)` : `(${n})`));
   }));
-  const liste = visibles.filter(f => f.etat === onglet);
   const main = document.getElementById("liste");
+  main.classList.toggle("direct", onglet === "direct");
+  if (onglet === "direct") { montrerDirect(main); return; }
+  const liste = visibles.filter(f => f.etat === onglet);
   main.replaceChildren(...(liste.length ? liste.map(carte)
     : [el("p", { class: "vide" }, "Rien ici pour l'instant.")]));
 }
-
 function bloc(titre, texte) {
   return texte ? el("div", { class: "bloc" }, el("b", {}, titre), el("p", {}, texte)) : null;
 }
@@ -134,9 +200,178 @@ function carte(f) {
     el("div", { class: "actions" }, ...boutons), erreur);
 }
 
-document.getElementById("projet").onchange = dessiner;
+
+// ----- L'équipe en direct ---------------------------------------------------------------------------
+const ROLES = {
+  directeur: ["✦", "#f5c451", "Directeur"], chercheur: ["🔍", "#4cc9f0", "Chercheur"], eclaireur: ["🔍", "#4cc9f0", "Éclaireur"],
+  explore: ["🔍", "#4cc9f0", "Explorateur"], codeur: ["🔨", "#ff9f43", "Constructeur"], constructeur: ["🔨", "#ff9f43", "Constructeur"],
+  reparateur: ["🔧", "#ee6c4d", "Réparateur"], testeur: ["🧪", "#3ecf8e", "Testeur"], artiste: ["🎨", "#f06bd0", "Directeur artistique"],
+  interface: ["🖥️", "#7aa2ff", "Interface"], gameplay: ["🎮", "#ff6b6b", "Gameplay"], scenariste: ["✍️", "#c0a3ff", "Scénariste"],
+  map: ["🗺️", "#8bd450", "Map"], economie: ["💰", "#ffd166", "Économie"], marche: ["📈", "#06d6a0", "Marché"],
+  produit: ["📋", "#b8a1ff", "Produit"], expert: ["🧠", "#ff7eb6", "Expert"], maitre: ["👑", "#ffb703", "Maître"],
+  plan: ["🧭", "#9ad1ff", "Architecte"], "general-purpose": ["🤖", "#a0a0c0", "Généraliste"], claude: ["🤖", "#a0a0c0", "Claude"],
+};
+function infoRole(r) {
+  const k = (r || "").toLowerCase();
+  if (ROLES[k]) return ROLES[k];
+  let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return ["🤖", `hsl(${h} 70% 65%)`, r || "Agent"];
+}
+const STATUTS = { travaille: "Au travail", attend: "En attente", fini: "Terminé" };
+let agents = [], evenements = [], curseur = 0, decalage = 0, nouveaux = new Set();
+const cartes = new Map(), groupes = new Map();
+
+function hms(t) { return new Date(t * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
+function duree(s) {
+  s = Math.max(0, Math.round(s));
+  return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")}` : `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}`;
+}
+
+function creerCarte(a) {
+  const [ico, couleur, nom] = infoRole(a.role);
+  const c = el("div", { class: "agent" + (a.directeur ? " dir" : "") });
+  c.style.setProperty("--c", couleur);
+  c.refs = {
+    statut: el("span", { class: "statut" }), action: el("span", {}), outil: el("small"), pied1: el("span"), pied2: el("span"),
+    mission: el("div", { class: "mission" }),
+  };
+  c.append(
+    el("div", { class: "a-tete" }, el("div", { class: "avatar" }, ico),
+      el("div", {}, el("div", { class: "a-nom" }, a.directeur ? "Directeur" : nom),
+        el("div", { class: "a-sous" }, a.directeur ? `session ${a.sid.slice(0, 6)}` : a.role)), c.refs.statut),
+    c.refs.mission,
+    el("div", { class: "bulle" }, c.refs.action, el("span", { class: "pts" }), c.refs.outil),
+    el("div", { class: "a-pied" }, c.refs.pied1, c.refs.pied2));
+  return c;
+}
+
+function majCarte(c, a, maintenant) {
+  c.className = `agent ${a.statut}` + (a.directeur ? " dir" : "");
+  c.refs.statut.textContent = STATUTS[a.statut];
+  c.refs.action.textContent = a.action || (a.statut === "attend" ? "Attend la suite" : "…");
+  c.refs.outil.textContent = a.outil ? `outil : ${a.outil.replace(/^mcp__/, "").replace("__", " : ")}` : "";
+  c.refs.mission.textContent = a.mission ? `Mission : ${a.mission}` : "";
+  c.refs.mission.style.display = a.mission ? "" : "none";
+  c.refs.pied1.textContent = `${a.actions} action${a.actions > 1 ? "s" : ""}${a.echecs ? ` · ${a.echecs} échec(s)` : ""}`;
+  const d = a.statut === "fini" ? a.duree : (maintenant - a.debut);
+  c.refs.pied2.textContent = `dès ${hms(a.debut)} · ${duree(d)}`;
+}
+
+let zoneLive = null;
+const zoneSessions = { liste: el("div", { class: "bureau" }), fin: el("div"),
+  vide: el("p", { class: "vide" }, "Personne ne travaille pour l'instant. Dès qu'une session Claude Code démarre, le directeur et ses agents apparaissent ici.") };
+const bureauEl = el("div", { class: "bureau", id: "bureau" }, zoneSessions.liste, zoneSessions.vide, zoneSessions.fin);
+function montrerDirect(main) {
+  if (!zoneLive) {
+    zoneLive = el("div", { class: "live" },
+      bureauEl,
+      el("aside", { class: "fils" }, el("h3", {}, el("span", { class: "point-live" }), "Activité en direct"), el("div", { id: "fil" })));
+  }
+  main.replaceChildren(zoneLive);
+  majBureau(); majFil(true);
+}
+
+function majBureau() {
+  const bureau = document.getElementById("bureau");
+  if (!bureau || onglet !== "direct") return;
+  const projet = document.getElementById("projet").value;
+  const maintenant = Date.now() / 1000 + decalage;
+  const vus = agents.filter(a => !projet || a.projet === projet);
+  const termines = vus.filter(a => a.statut === "fini");
+  const actifs = vus.filter(a => a.statut !== "fini");
+  const sessions = [...new Set(actifs.map(a => a.sid))];
+  const enfants = [];
+  for (const sid of sessions) {
+    let g = groupes.get(sid);
+    if (!g) {
+      g = { racine: el("section", { class: "session" }), tete: el("div", { class: "session-tete" }),
+            dir: el("div", { class: "dir-ligne" }), ligne: el("div", { class: "equipe-ligne" }) };
+      g.racine.append(g.tete, g.dir, g.ligne);
+      groupes.set(sid, g);
+    }
+    const membres = actifs.filter(a => a.sid === sid);
+    const chef = membres.find(a => a.directeur);
+    g.tete.replaceChildren(el("b", {}, membres[0].projet || "projet inconnu"),
+      el("span", {}, `${membres.filter(a => !a.directeur).length} agent(s) lancé(s) par le directeur`));
+    for (const a of membres) {
+      let c = cartes.get(a.id);
+      if (!c) { c = creerCarte(a); cartes.set(a.id, c); }
+      majCarte(c, a, maintenant);
+      const parent = a.directeur ? g.dir : g.ligne;
+      if (c.parentNode !== parent) parent.append(c);
+    }
+    if (!chef) g.dir.replaceChildren();
+    g.ligne.classList.toggle("vide", !g.ligne.querySelector(".agent"));
+    enfants.push(g.racine);
+  }
+  // les cartes des agents devenus « finis » quittent le bureau
+  for (const a of termines) { const c = cartes.get(a.id); if (c) { c.remove(); cartes.delete(a.id); } }
+  for (const [sid, g] of groupes) if (!sessions.includes(sid)) { g.racine.remove(); groupes.delete(sid); }
+  const fin = el("div", { class: "termines" }, el("h3", {}, `Terminés aujourd'hui (${termines.length})`),
+    el("div", { class: "liste" }, ...termines.slice().reverse().map(a => {
+      const m = el("div", { class: "mini" }, el("span", {}, infoRole(a.role)[0]),
+        el("span", {}, `${a.directeur ? "Directeur" : infoRole(a.role)[2]} · ${a.projet || "?"} · ${a.actions} actions · ${duree(a.duree)}`));
+      m.style.setProperty("--c", infoRole(a.role)[1]);
+      return m;
+    })));
+  zoneSessions.vide.style.display = actifs.length ? "none" : "";
+  // ne replace les sessions que si la liste change (replaceChildren relancerait les animations)
+  const deja = [...zoneSessions.liste.children];
+  if (enfants.length !== deja.length || enfants.some((e, i) => e !== deja[i])) zoneSessions.liste.replaceChildren(...enfants);
+  zoneSessions.fin.replaceChildren(...(termines.length ? [fin] : []));
+}
+
+const AFFICHES = new Set(["PreToolUse", "PostToolUseFailure", "SubagentStart", "SubagentStop", "UserPromptSubmit", "Stop", "SessionStart", "SessionEnd"]);
+function lignePhrase(e) {
+  switch (e.ev) {
+    case "UserPromptSubmit": return "reçoit une nouvelle demande";
+    case "SubagentStart": return "arrive sur le chantier";
+    case "SubagentStop": return "a terminé son travail";
+    case "Stop": return "a fini, attend la suite";
+    case "SessionStart": return "ouvre une session";
+    case "SessionEnd": return "ferme la session";
+    case "PostToolUseFailure": return `échec : ${e.outil}`;
+    default: { const o = (e.outil || "").replace(/^mcp__/, "").replace("__", " : "); return e.texte && !e.outil.startsWith("mcp__") ? `${o} : ${e.texte}` : o; }
+  }
+}
+function majFil(tout) {
+  const fil = document.getElementById("fil");
+  if (!fil) return;
+  const projet = document.getElementById("projet").value;
+  const lignes = evenements.filter(e => AFFICHES.has(e.ev) && (!projet || e.projet === projet)).slice(-150).reverse();
+  fil.replaceChildren(...lignes.map(e => {
+    const [ico, couleur, nom] = infoRole(e.role);
+    const l = el("div", { class: "ligne" + (nouveaux.has(e.n) ? " neuve" : "") },
+      el("span", { class: "h" }, hms(e.t)), el("span", { class: "t" }, el("b", {}, `${ico} ${nom} `), lignePhrase(e)));
+    l.style.setProperty("--c", couleur);
+    return l;
+  }));
+  nouveaux = new Set();
+}
+
+async function rafraichirDirect() {
+  try {
+    const [a, v] = await Promise.all([fetch("/api/agents"), fetch(`/api/activite?depuis=${curseur}`)]);
+    const ja = await a.json(), jv = await v.json();
+    agents = ja.agents;
+    decalage = ja.maintenant - Date.now() / 1000;
+    if (jv.suivant < curseur) { curseur = 0; evenements = []; }  // nouveau jour ou journal vidé
+    if (jv.evenements.length) {
+      evenements = evenements.concat(jv.evenements).slice(-600);
+      nouveaux = new Set(jv.evenements.map(e => e.n));
+      curseur = jv.suivant;
+    }
+    majProjets();
+    if (onglet === "direct") { majBureau(); if (jv.evenements.length) majFil(); }
+    const n = agents.filter(x => x.statut === "travaille").length;
+    document.querySelector("#onglets button .compte") && (document.querySelector("#onglets button .compte").textContent = `(${n} au travail)`);
+  } catch (e) { /* serveur occupé : on réessaie au prochain tour */ }
+}
+document.getElementById("projet").onchange = () => { dessiner(); };
 charger();
-setInterval(charger, 30000);
+rafraichirDirect();
+setInterval(rafraichirDirect, 1500);
+setInterval(() => { if (onglet !== "direct") charger(); }, 30000);
 </script>
 </body>
 </html>

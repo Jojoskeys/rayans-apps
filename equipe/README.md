@@ -10,6 +10,25 @@ Outil local (Python, sans dépendance). Les propositions restent sur le PC, dans
 **L'ouvrir** : menu Démarrer → **Rayans Equipe** (icône violette). Elle s'ouvre dans sa propre fenêtre et
 s'arrête quand on la ferme. Pour créer ou recréer le raccourci : `python installer.py` (`--retirer` pour l'enlever).
 
+## L'équipe en direct
+
+L'onglet par défaut de la page montre en direct les agents Claude qui travaillent : le **directeur** (la
+session principale) et chaque **sous-agent** lancé par lui (rôle, icône et couleur, ce qu'il fait à
+l'instant, au travail / en attente / terminé, nombre d'actions, durée), avec à droite le fil d'activité
+(rafraîchi toutes les 1,5 s), un filtre par projet et « Terminés aujourd'hui » en bas.
+
+Les données viennent de **hooks Claude Code** (`~/.claude/settings.json`) qui lancent `journal_hook.py` à
+chaque événement (SessionStart/End, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure,
+SubagentStart/Stop, Stop), en arrière-plan (`async`), sans jamais bloquer Claude (toujours code 0).
+- **Journal** : `Documents\Rayan's Équipectivite\AAAA-MM-JJ.jsonl`, une ligne par événement.
+- **Rien de sensible** : seulement un résumé court (nom de fichier sans contenu, description de la commande,
+  requête de recherche, nom de l'outil MCP) ; les suites ressemblant à une clé ou un mot de passe sont masquées.
+- **API** : `/api/activite?depuis=<n>` (événements du jour, incrémental) et `/api/agents` (état calculé).
+- **Couper** : retirer de `~/.claude/settings.json` les blocs de hooks dont la commande contient
+  `journal_hook.py` (ou supprimer le dossier `activite` pour effacer l'historique). Les hooks ne sont lus
+  qu'au démarrage d'une session Claude Code : les sessions déjà ouvertes ne sont pas suivies.
+- `EQUIPE_PORT` change le port de la page (8766 par défaut), utile pour tester à côté de l'appli ouverte.
+
 ## S'en servir
 
 Dans Claude Code, dans le dossier d'un projet :
@@ -18,7 +37,7 @@ Dans Claude Code, dans le dossier d'un projet :
 - `/equipe appliquer` : applique ce que tu as approuvé, et transforme tes refus en leçons pour les agents.
 - `/equipe installer` : équipe un nouveau projet (rôles, règles, leçons).
 
-La page : `python equipe.py page`, puis http://127.0.0.1:8766. Onglets À valider, Changements demandés,
+La page : `python equipe.py page`, puis http://127.0.0.1:8766. Onglets L'équipe en direct, À valider, Changements demandés,
 Approuvées, Appliquées, Refusées ; une note par proposition (ce qu'il faut changer, pourquoi tu refuses).
 
 ## Où sont les choses

@@ -28,7 +28,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 ICI = Path(__file__).resolve().parent
-PORT = 8766
+PORT = int(os.environ.get("EQUIPE_PORT", "8766"))
 TYPES = ("code", "asset", "idee", "doc")
 ETATS = ("attente", "approuvee", "refusee", "changements", "appliquee")
 CHAMPS_TEXTE = ("pourquoi", "risques", "tests", "branche")
@@ -158,6 +158,105 @@ def marquer(projet: str, ident: str, etat: str, note: str | None = None) -> dict
     return f
 
 
+# ----- Activité des agents (journal écrit par journal_hook.py) -------------------------------------
+
+ATTENTE_APRES = 90      # secondes sans événement : un agent « travaille » passe à « attend »
+DIRECTEUR_FINI_APRES = 3 * 3600
+SOUS_AGENT_FINI_APRES = 600   # un sous-agent silencieux depuis 10 min est considéré fini
+
+
+def lire_activite(depuis: int = 0, jour: str | None = None) -> tuple[list[dict], int]:
+    """Événements du jour à partir de la ligne `depuis` ; renvoie (événements, prochain curseur)."""
+    p = dossier() / "activite" / f"{jour or time.strftime('%Y-%m-%d')}.jsonl"
+    if not p.is_file():
+        return [], 0
+    evs: list[dict] = []
+    n = 0
+    try:
+        with open(p, encoding="utf-8", errors="replace") as fh:
+            for n, brut in enumerate(fh, 1):
+                if n <= depuis:
+                    continue
+                try:
+                    e = json.loads(brut)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(e, dict) and "t" in e:
+                    e["n"] = n
+                    evs.append(e)
+    except OSError:
+        return [], depuis
+    return evs, n
+
+
+def etat_agents(evs: list[dict], maintenant: float | None = None) -> list[dict]:
+    """Un agent par session (directeur) et par sous-agent, avec statut travaille / attend / fini."""
+    now = maintenant if maintenant is not None else time.time()
+    agents: dict[tuple, dict] = {}
+    missions: dict[tuple, list[str]] = {}
+    for e in evs:
+        sid, aid, ev = e.get("sid", ""), e.get("agent", ""), e.get("ev", "")
+        cle = (sid, aid)
+        a = agents.get(cle)
+        if a is None:
+            a = agents[cle] = {
+                "id": f"{sid}:{aid}" if aid else sid, "sid": sid, "projet": e.get("projet", ""),
+                "role": e.get("role") or ("directeur" if not aid else "agent"),
+                "directeur": not aid, "parent": sid if aid else "", "mission": "",
+                "debut": e["t"], "dernier": e["t"], "actions": 0, "action": "", "outil": "",
+                "fini": False, "attend": False, "echecs": 0,
+            }
+            if aid:
+                file = missions.get((sid, a["role"]))
+                if file:
+                    a["mission"] = file.pop(0)
+        if e.get("role") and not a["directeur"]:
+            a["role"] = e["role"]
+        a["dernier"] = e["t"]
+        if e.get("projet"):
+            a["projet"] = e["projet"]
+        if ev in ("PreToolUse", "PostToolUse", "PostToolUseFailure"):
+            if ev == "PreToolUse":
+                a["actions"] += 1
+                a["action"], a["outil"] = e.get("texte", ""), e.get("outil", "")
+                if e.get("cible"):
+                    missions.setdefault((sid, e["cible"]), []).append(e.get("mission", ""))
+            if ev == "PostToolUseFailure":
+                a["echecs"] += 1
+            a["fini"] = a["attend"] = False
+        elif ev in ("UserPromptSubmit", "SubagentStart", "SessionStart"):
+            a["fini"] = a["attend"] = False
+            a["action"] = {"UserPromptSubmit": "reçoit une demande", "SubagentStart": "démarre",
+                           "SessionStart": "session ouverte"}[ev]
+            if ev == "SessionStart":
+                a["attend"] = True
+        elif ev == "Stop":
+            a["attend"], a["action"], a["outil"] = True, "attend la suite", ""
+        elif ev in ("SubagentStop", "SessionEnd"):
+            a["fini"], a["action"], a["outil"] = True, "terminé", ""
+            if ev == "SessionEnd":  # la session finie, ses sous-agents le sont aussi
+                for (s, _), b in agents.items():
+                    if s == sid:
+                        b["fini"] = True
+    res = []
+    for a in agents.values():
+        age = now - a["dernier"]
+        if a["fini"]:
+            statut = "fini"
+        elif age > (DIRECTEUR_FINI_APRES if a["directeur"] else SOUS_AGENT_FINI_APRES):
+            statut = "fini"
+        elif a["attend"] or age > ATTENTE_APRES:
+            statut = "attend"
+        else:
+            statut = "travaille"
+        a["statut"], a["age"] = statut, round(age, 1)
+        a["duree"] = round(a["dernier"] - a["debut"] if statut == "fini" else now - a["debut"], 1)
+        del a["fini"], a["attend"]
+        res.append(a)
+    res.sort(key=lambda a: (not a["directeur"], a["debut"]))
+    return res
+
+
 # ----- Page ----------------------------------------------------------------------------------------
 
 TYPES_PIECES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
@@ -191,6 +290,16 @@ class Page(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path == "/":
             return self._envoyer(200, (ICI / "page.html").read_bytes(), "text/html; charset=utf-8")
+        if u.path == "/api/activite":
+            try:
+                depuis = max(0, int(parse_qs(u.query).get("depuis", ["0"])[0]))
+            except ValueError:
+                depuis = 0
+            evs, suivant = lire_activite(depuis)
+            return self._json({"evenements": evs, "suivant": suivant, "maintenant": time.time()})
+        if u.path == "/api/agents":
+            evs, _ = lire_activite(0)
+            return self._json({"agents": etat_agents(evs), "maintenant": time.time()})
         if u.path == "/api/fiches":
             return self._json(toutes())
         m = re.fullmatch(r"/piece/([a-z0-9-]+)/([a-z0-9-]+)/([A-Za-z0-9._-]+)", u.path)
