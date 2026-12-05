@@ -20,7 +20,7 @@ l'instant, au travail / en attente / terminé, nombre d'actions, durée), avec �
 Les données viennent de **hooks Claude Code** (`~/.claude/settings.json`) qui lancent `journal_hook.py` à
 chaque événement (SessionStart/End, UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure,
 SubagentStart/Stop, Stop), en arrière-plan (`async`), sans jamais bloquer Claude (toujours code 0).
-- **Journal** : `Documents\Rayan's Équipectivite\AAAA-MM-JJ.jsonl`, une ligne par événement.
+- **Journal** : `Documents/Rayan's Équipe/activite/AAAA-MM-JJ.jsonl`, une ligne par événement.
 - **Rien de sensible** : seulement un résumé court (nom de fichier sans contenu, description de la commande,
   requête de recherche, nom de l'outil MCP) ; les suites ressemblant à une clé ou un mot de passe sont masquées.
 - **API** : `/api/activite?depuis=<n>` (événements du jour, incrémental) et `/api/agents` (état calculé).
