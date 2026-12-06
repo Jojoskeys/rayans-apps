@@ -5,116 +5,208 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rayan's Équipe</title>
 <style>
-  :root { --fond:#121218; --carte:#1c1c26; --bord:#2c2c3a; --texte:#ececf2; --doux:#9a9aae;
-          --ok:#3ecf8e; --non:#ef5a6f; --modif:#f0a43a; --accent:#a77bff; }
+  :root {
+    --fond:#0b0a08; --fond2:#100e0b; --surface:#15130f; --surface2:#1b1813; --creux:#0e0d0a;
+    --filet:rgba(232,214,170,.09); --filet2:rgba(232,214,170,.17);
+    --texte:#efe8da; --doux:#a39a88; --pale:#6f685b;
+    --or:#cfae6b; --or-clair:#e6cd94; --or-sombre:#8c7240;
+    --ok:#86c29d; --non:#d98275; --modif:#dcae62;
+    --serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    --sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", sans-serif; background:var(--fond); color:var(--texte); }
-  header { padding:18px 24px 8px; display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
-  h1 { margin:0; font-size:22px; }
-  h1 span { color:var(--accent); }
-  .barre { display:flex; gap:8px; flex-wrap:wrap; padding:0 24px 12px; }
-  .barre button, select { background:var(--carte); color:var(--texte); border:1px solid var(--bord);
-          border-radius:999px; padding:6px 14px; font:inherit; cursor:pointer; }
-  .barre button.actif { background:var(--accent); border-color:var(--accent); color:#fff; }
-  .compte { opacity:.75; margin-left:4px; }
-  main { padding:0 24px 40px; display:grid; gap:14px; grid-template-columns:repeat(auto-fill, minmax(420px, 1fr)); align-items:start; }
-  .carte { background:var(--carte); border:1px solid var(--bord); border-radius:14px; padding:16px; display:flex;
-           flex-direction:column; gap:8px; }
-  .tete { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px; color:var(--doux); }
-  .puce { border-radius:999px; padding:1px 10px; background:#2a2a38; color:var(--texte); }
-  .puce.agent { background:var(--accent); color:#fff; }
-  .puce.attente { background:#3a3a4c; } .puce.approuvee { background:var(--ok); color:#06281a; }
-  .puce.refusee { background:var(--non); color:#fff; } .puce.changements { background:var(--modif); color:#2b1800; }
-  .puce.appliquee { background:#2f6f55; }
-  h2 { margin:0; font-size:17px; }
-  .bloc b { color:var(--doux); font-weight:600; font-size:13px; display:block; }
-  .bloc p { margin:0; white-space:pre-wrap; }
-  code { background:#0e0e14; border-radius:6px; padding:1px 6px; font-size:13px; }
-  .images { display:flex; gap:8px; flex-wrap:wrap; }
-  .images img { max-height:180px; max-width:100%; border-radius:8px; border:1px solid var(--bord); background:#0e0e14; }
-  .images a { color:var(--accent); }
-  textarea { width:100%; min-height:54px; background:#0e0e14; color:var(--texte); border:1px solid var(--bord);
-             border-radius:8px; padding:8px; font:inherit; resize:vertical; }
-  .actions { display:flex; gap:8px; flex-wrap:wrap; }
-  .actions button { border:0; border-radius:8px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; }
-  .b-ok { background:var(--ok); color:#06281a; } .b-modif { background:var(--modif); color:#2b1800; }
-  .b-non { background:var(--non); color:#fff; } .b-attente { background:#3a3a4c; color:var(--texte); }
-  .vide { color:var(--doux); padding:40px 0; }
+  html,body { height:100%; }
+  body { margin:0; font:14.5px/1.55 var(--sans); color:var(--texte); background:var(--fond);
+         background-image:radial-gradient(1200px 600px at 75% -10%, rgba(207,174,107,.07), transparent 60%);
+         display:grid; grid-template-columns:264px minmax(0,1fr); }
+  ::selection { background:rgba(207,174,107,.3); }
+  ::-webkit-scrollbar { width:10px; height:10px; }
+  ::-webkit-scrollbar-thumb { background:#2a261e; border-radius:10px; border:3px solid transparent; background-clip:padding-box; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  button,select,textarea { font:inherit; color:inherit; }
+
+  /* ----- Barre latérale ----- */
+  .nav { position:sticky; top:0; height:100vh; display:flex; flex-direction:column; gap:26px; padding:28px 18px 22px;
+         background:linear-gradient(180deg,#12100c,#0c0b09); border-right:1px solid var(--filet); }
+  .marque { display:flex; gap:12px; align-items:center; padding:0 8px; }
+  .sceau { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; flex:none;
+           border:1px solid var(--or); color:var(--or-clair); font:600 20px/1 var(--serif);
+           background:radial-gradient(circle at 35% 30%, #2a2316, #14110c);
+           box-shadow:0 0 0 4px rgba(207,174,107,.07), inset 0 0 12px rgba(207,174,107,.12); }
+  .marque small { display:block; font-size:10.5px; letter-spacing:.32em; text-transform:uppercase; color:var(--doux); }
+  .marque b { display:block; font:400 24px/1.05 var(--serif); color:var(--texte); letter-spacing:.01em; }
+  .rubrique { font-size:10.5px; letter-spacing:.26em; text-transform:uppercase; color:var(--pale); padding:0 12px 8px; }
+  .menu { display:flex; flex-direction:column; gap:2px; }
+  .menu button { all:unset; cursor:pointer; display:flex; align-items:center; gap:11px; padding:9px 12px; border-radius:10px;
+                 color:var(--doux); transition:background .2s, color .2s; position:relative; }
+  .menu button:hover { background:rgba(232,214,170,.04); color:var(--texte); }
+  .menu button.actif { background:linear-gradient(90deg, rgba(207,174,107,.13), rgba(207,174,107,.02)); color:var(--texte); }
+  .menu button.actif::before { content:""; position:absolute; left:-18px; top:9px; bottom:9px; width:2px; background:var(--or); border-radius:2px; }
+  .menu .ico { width:8px; height:8px; border-radius:50%; flex:none; background:var(--c,var(--pale)); opacity:.9; }
+  .menu .nb { margin-left:auto; font-size:12px; font-variant-numeric:tabular-nums; color:var(--pale); }
+  .menu button.actif .nb, .menu .nb.fort { color:var(--or-clair); }
+  .menu .nb.alerte { background:var(--or); color:#1a140a; border-radius:999px; padding:0 8px; font-weight:700; }
+  .vivant { box-shadow:0 0 0 0 rgba(134,194,157,.6); animation:respire 1.8s infinite; }
+  @keyframes respire { 0%{box-shadow:0 0 0 0 rgba(134,194,157,.55);} 70%{box-shadow:0 0 0 7px rgba(134,194,157,0);} 100%{box-shadow:0 0 0 0 rgba(134,194,157,0);} }
+  .pied-nav { margin-top:auto; display:flex; flex-direction:column; gap:10px; padding:0 4px; }
+  .pied-nav label { font-size:10.5px; letter-spacing:.26em; text-transform:uppercase; color:var(--pale); padding:0 8px; }
+  select { appearance:none; width:100%; background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a39a88' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 12px center;
+           border:1px solid var(--filet2); border-radius:10px; padding:9px 30px 9px 12px; cursor:pointer; }
+  select:focus { outline:1px solid var(--or); }
+  .horloge { font:400 13px var(--serif); color:var(--pale); padding:0 8px; letter-spacing:.04em; }
+
+  /* ----- Contenu ----- */
+  .page { min-width:0; padding:34px 44px 60px; }
+  .page-tete { display:flex; align-items:flex-end; gap:24px; flex-wrap:wrap; margin-bottom:26px; padding-bottom:22px;
+               border-bottom:1px solid var(--filet); }
+  .surtitre { font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:var(--or); margin-bottom:6px; }
+  h1 { margin:0; font:400 38px/1.1 var(--serif); letter-spacing:.005em; }
+  .sous-titre { margin:8px 0 0; color:var(--doux); max-width:62ch; }
+
+  .chiffres { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; margin-bottom:26px; }
+  .chiffre { background:linear-gradient(180deg,var(--surface2),var(--surface)); border:1px solid var(--filet); border-radius:14px; padding:16px 18px; }
+  .chiffre b { display:block; font:400 34px/1 var(--serif); font-variant-numeric:lining-nums tabular-nums; color:var(--texte); }
+  .chiffre span { display:block; margin-top:8px; font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--doux); }
+  .chiffre.or b { color:var(--or-clair); }
+
+  .vide { text-align:center; color:var(--doux); padding:64px 20px; border:1px dashed var(--filet2); border-radius:16px; }
+  .vide b { display:block; font:400 22px var(--serif); color:var(--texte); margin-bottom:6px; }
+
+  /* ----- Propositions ----- */
+  .liste { display:flex; flex-direction:column; gap:18px; max-width:1060px; }
+  .carte { background:linear-gradient(180deg,var(--surface2),var(--surface)); border:1px solid var(--filet); border-radius:18px;
+           padding:24px 26px; display:flex; flex-direction:column; gap:14px; }
+  .meta { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:12.5px; color:var(--doux); }
+  .etiq { border:1px solid var(--filet2); border-radius:999px; padding:2px 11px; font-size:11.5px; letter-spacing:.04em; color:var(--texte); }
+  .etiq.qui { border-color:var(--c,var(--or)); color:var(--c,var(--or-clair)); }
+  .etiq.etat-attente { color:var(--or-clair); border-color:var(--or-sombre); }
+  .etiq.etat-approuvee { color:var(--ok); border-color:rgba(134,194,157,.45); }
+  .etiq.etat-refusee { color:var(--non); border-color:rgba(217,130,117,.45); }
+  .etiq.etat-changements { color:var(--modif); border-color:rgba(220,174,98,.45); }
+  .etiq.etat-appliquee { color:#9fb8c9; border-color:rgba(159,184,201,.4); }
+  .meta .date { margin-left:auto; color:var(--pale); font-variant-numeric:tabular-nums; }
+  .carte h2 { margin:0; font:400 24px/1.25 var(--serif); }
+  .resume { margin:0; white-space:pre-wrap; color:#ddd5c5; }
+  .details { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:0; background:var(--creux);
+             border:1px solid var(--filet); border-radius:12px; overflow:hidden; }
+  .details > div { padding:12px 14px; box-shadow:0 0 0 .5px var(--filet2); }
+  .details b { display:block; font-size:10.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--or); margin-bottom:4px; font-weight:600; }
+  .details p { margin:0; white-space:pre-wrap; font-size:13.5px; color:#d6cebe; }
+  code { font:12.5px Consolas, "Cascadia Mono", monospace; color:var(--or-clair); }
+  .images { display:flex; gap:10px; flex-wrap:wrap; }
+  .images img { height:170px; max-width:100%; object-fit:cover; border-radius:10px; border:1px solid var(--filet2); background:var(--creux); transition:transform .2s; }
+  .images img:hover { transform:scale(1.02); }
+  .images a { color:var(--or-clair); }
+  .decision { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px; align-items:end; padding-top:16px; border-top:1px solid var(--filet); }
+  @media (max-width:1100px) { .decision { grid-template-columns:1fr; } }
+  textarea { width:100%; min-height:46px; background:var(--creux); border:1px solid var(--filet2); border-radius:10px; padding:10px 12px; resize:vertical; }
+  textarea:focus { outline:1px solid var(--or); }
+  textarea::placeholder { color:var(--pale); }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+  .actions button { border-radius:10px; padding:10px 16px; cursor:pointer; font-weight:600; font-size:13.5px; border:1px solid transparent; transition:filter .15s, background .15s; }
+  .actions button:hover { filter:brightness(1.12); }
+  .b-ok { background:linear-gradient(180deg,var(--or-clair),var(--or)); color:#1c150a; }
+  .b-modif { background:transparent; border-color:rgba(220,174,98,.5) !important; color:var(--modif); }
+  .b-non { background:transparent; border-color:rgba(217,130,117,.4) !important; color:var(--non); }
+  .b-attente { background:transparent; border-color:var(--filet2) !important; color:var(--doux); }
+  .note-lue { background:var(--creux); border-left:2px solid var(--or); padding:10px 14px; border-radius:0 10px 10px 0; color:#d6cebe; white-space:pre-wrap; }
   .erreur { color:var(--non); font-size:13px; }
 
-  /* ----- L'équipe en direct ----- */
-  main.direct { display:block; }
-  .live { display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:16px; align-items:start; }
-  @media (max-width:900px) { .live { grid-template-columns:1fr; } }
-  .bureau { display:flex; flex-direction:column; gap:16px; }
-  .session { background:linear-gradient(180deg,#171722,#14141c); border:1px solid var(--bord); border-radius:18px; padding:16px 16px 20px; }
-  .session-tete { display:flex; gap:10px; align-items:center; margin-bottom:12px; color:var(--doux); font-size:13px; }
-  .session-tete b { color:var(--texte); font-size:15px; }
-  .dir-ligne { display:flex; justify-content:center; }
-  .equipe-ligne { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; position:relative; padding-top:26px; margin-top:0; }
-  .equipe-ligne::before { content:""; position:absolute; top:0; left:50%; height:26px; border-left:2px dashed var(--accent); opacity:.55; }
+  /* ----- En direct ----- */
+  .live { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:22px; align-items:start; }
+  @media (max-width:1180px) { .live { grid-template-columns:1fr; } .chiffres { grid-template-columns:repeat(2,1fr); } }
+  .bureau { display:flex; flex-direction:column; gap:18px; min-width:0; }
+  .titre-bloc { font-size:11px; letter-spacing:.26em; text-transform:uppercase; color:var(--doux); margin:0 0 10px; display:flex; align-items:center; gap:10px; }
+  .titre-bloc::after { content:""; flex:1; height:1px; background:var(--filet); }
+  .session { background:linear-gradient(180deg,var(--surface2),var(--surface)); border:1px solid var(--filet); border-radius:18px; padding:18px; }
+  .session-tete { display:flex; gap:10px; align-items:baseline; margin-bottom:14px; }
+  .session-tete b { font:400 20px var(--serif); }
+  .session-tete span { color:var(--doux); font-size:12.5px; }
+  .equipe-ligne { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:12px; margin-top:12px; }
   .equipe-ligne.vide { display:none; }
-  .agent { --c:#a77bff; position:relative; width:230px; background:var(--carte); border:1px solid var(--bord); border-radius:16px;
-           padding:12px 12px 12px; transition:border-color .3s, box-shadow .3s, opacity .3s; }
-  .agent.dir { width:min(420px,100%); }
-  .equipe-ligne .agent::before { content:""; position:absolute; top:-26px; left:50%; height:26px; border-left:2px dashed var(--c); opacity:.45; }
-  .agent.travaille { border-color:var(--c); box-shadow:0 0 0 1px var(--c), 0 0 22px -6px var(--c); }
-  .agent.attend { opacity:.82; }
-  .agent.fini { opacity:.6; }
-  .a-tete { display:flex; gap:10px; align-items:center; }
-  .avatar { width:44px; height:44px; flex:none; border-radius:50%; background:color-mix(in srgb, var(--c) 22%, #101018);
-            border:2px solid var(--c); display:grid; place-items:center; font-size:22px; position:relative; }
-  .travaille .avatar { animation:pouls 1.4s ease-in-out infinite; }
-  @keyframes pouls { 0%,100% { box-shadow:0 0 0 0 color-mix(in srgb, var(--c) 55%, transparent); }
-                     50% { box-shadow:0 0 0 9px transparent; } }
-  .a-nom { font-weight:700; line-height:1.15; }
-  .a-sous { font-size:12px; color:var(--doux); }
-  .statut { margin-left:auto; font-size:11px; font-weight:700; border-radius:999px; padding:2px 9px; background:#2a2a38; white-space:nowrap; }
-  .travaille .statut { background:var(--c); color:#10101a; }
-  .attend .statut { background:#3a3a4c; } .fini .statut { background:#244a3a; color:#a9f0cf; }
-  .bulle { margin-top:10px; background:#0e0e14; border:1px solid var(--bord); border-radius:12px; padding:7px 10px; font-size:13px;
-           min-height:38px; position:relative; overflow-wrap:anywhere; }
-  .bulle::before { content:""; position:absolute; top:-6px; left:20px; width:10px; height:10px; background:#0e0e14;
-                   border-left:1px solid var(--bord); border-top:1px solid var(--bord); transform:rotate(45deg); }
-  .bulle small { display:block; color:var(--doux); font-size:11px; }
+  .agent { --c:var(--or); position:relative; background:var(--creux); border:1px solid var(--filet); border-radius:14px; padding:14px;
+           transition:border-color .3s, box-shadow .3s, opacity .3s; }
+  .agent.travaille { border-color:color-mix(in srgb, var(--c) 55%, transparent); box-shadow:0 0 30px -14px var(--c); }
+  .agent.attend { opacity:.85; } .agent.fini { opacity:.6; }
+  .agent.dir { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:16px; padding:16px 18px; }
+  .agent.dir .bulle { grid-column:2; }
+  .agent.dir .a-pied, .agent.dir .mission { grid-column:2; }
+  .a-tete { display:flex; gap:12px; align-items:center; }
+  .agent.dir .a-tete { display:contents; }
+  .agent.dir .a-id { grid-column:2; grid-row:1; display:flex; align-items:center; gap:12px; }
+  .agent.dir .avatar { grid-row:1 / span 4; width:56px; height:56px; font-size:19px; }
+  .a-id { display:flex; align-items:center; gap:12px; flex:1; min-width:0; }
+  .avatar { width:42px; height:42px; flex:none; border-radius:50%; display:grid; place-items:center;
+            font:600 15px/1 var(--serif); letter-spacing:.04em; color:var(--c);
+            border:1px solid var(--c); background:radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 18%, #17140f), #0f0d0a); }
+  .travaille .avatar { animation:halo 2s ease-in-out infinite; }
+  @keyframes halo { 0%,100% { box-shadow:0 0 0 0 color-mix(in srgb, var(--c) 45%, transparent); } 50% { box-shadow:0 0 0 7px transparent; } }
+  .a-nom { font:400 17px/1.15 var(--serif); }
+  .a-sous { font-size:11.5px; color:var(--pale); }
+  .statut { margin-left:auto; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; display:flex; align-items:center; gap:6px; color:var(--doux); }
+  .statut::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--pale); }
+  .travaille .statut { color:var(--c); } .travaille .statut::before { background:var(--c); }
+  .fini .statut::before { background:var(--ok); }
+  .bulle { margin-top:12px; padding:9px 12px; border-radius:10px; background:var(--surface); border:1px solid var(--filet); font-size:13px; min-height:40px; overflow-wrap:anywhere; }
+  .bulle small { display:block; color:var(--pale); font-size:11px; margin-top:2px; }
   .travaille .bulle .pts::after { content:""; animation:pts 1.2s steps(4,end) infinite; }
   @keyframes pts { 0% { content:""; } 25% { content:"."; } 50% { content:".."; } 75% { content:"..."; } }
-  .a-pied { display:flex; justify-content:space-between; margin-top:8px; font-size:11px; color:var(--doux); }
-  .mission { font-size:12px; color:var(--doux); margin-top:6px; font-style:italic; overflow-wrap:anywhere; }
-  .fils { background:var(--carte); border:1px solid var(--bord); border-radius:18px; padding:14px; position:sticky; top:8px;
-          max-height:calc(100vh - 110px); display:flex; flex-direction:column; }
-  .fils h3 { margin:0 0 8px; font-size:15px; display:flex; align-items:center; gap:8px; }
-  .point-live { width:9px; height:9px; border-radius:50%; background:var(--ok); animation:pouls2 1.6s infinite; }
-  @keyframes pouls2 { 0%,100% { opacity:1; } 50% { opacity:.3; } }
-  #fil { overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; gap:4px; font-size:12.5px; }
-  .ligne { display:grid; grid-template-columns:56px 1fr; gap:6px; padding:4px 6px; border-radius:8px; border-left:3px solid var(--c,#555); background:#16161f; }
-  .ligne .h { color:var(--doux); font-variant-numeric:tabular-nums; }
-  .ligne b { color:var(--c,var(--texte)); }
-  .ligne span.t { overflow-wrap:anywhere; }
-  .ligne.neuve { animation:entre .5s ease-out; }
-  @keyframes entre { from { background:#2c2446; transform:translateX(8px); opacity:0; } }
-  .termines { margin-top:4px; }
-  .termines h3 { font-size:15px; margin:4px 0 8px; color:var(--doux); }
-  .termines .liste { display:flex; flex-wrap:wrap; gap:8px; }
-  .mini { --c:#a77bff; display:flex; gap:8px; align-items:center; background:var(--carte); border:1px solid var(--bord);
-          border-left:3px solid var(--c); border-radius:10px; padding:5px 10px; font-size:12px; opacity:.8; }
-  .filtre-info { color:var(--doux); font-size:13px; align-self:center; margin-left:auto; }
+  .a-pied { display:flex; justify-content:space-between; gap:8px; margin-top:10px; font-size:11.5px; color:var(--pale); font-variant-numeric:tabular-nums; }
+  .mission { font-size:12.5px; color:var(--doux); margin-top:8px; font-style:italic; overflow-wrap:anywhere; }
+
+  .fils { background:linear-gradient(180deg,var(--surface2),var(--surface)); border:1px solid var(--filet); border-radius:18px;
+          position:sticky; top:20px; max-height:calc(100vh - 40px); display:flex; flex-direction:column; overflow:hidden; }
+  .fils h3 { margin:0; padding:16px 18px; font:400 18px var(--serif); display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--filet); }
+  .point-live { width:8px; height:8px; border-radius:50%; background:var(--ok); }
+  #fil { overflow-y:auto; overflow-x:hidden; padding:6px 0; }
+  .ligne { display:grid; grid-template-columns:62px 1fr; gap:10px; padding:7px 18px; font-size:12.5px; border-bottom:1px solid rgba(232,214,170,.04); }
+  .ligne .h { color:var(--pale); font-variant-numeric:tabular-nums; }
+  .ligne b { color:var(--c,var(--texte)); font-weight:600; }
+  .ligne .t { overflow-wrap:anywhere; color:#cfc7b6; }
+  .ligne.echec .t { color:var(--non); }
+  .ligne.neuve { animation:entre .6s ease-out; }
+  @keyframes entre { from { background:rgba(207,174,107,.12); } }
+
+  .termines table { width:100%; border-collapse:collapse; font-size:13px; }
+  .termines td { padding:9px 12px; border-bottom:1px solid var(--filet); color:var(--doux); font-variant-numeric:tabular-nums; }
+  .termines td:first-child { color:var(--texte); }
+  .termines td .pastille { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--c); margin-right:9px; }
+  .termines .tableau { background:var(--surface); border:1px solid var(--filet); border-radius:14px; overflow:hidden; }
+  .termines tr:last-child td { border-bottom:0; }
+  .lien { all:unset; cursor:pointer; color:var(--or); font-size:12.5px; padding:10px 12px; display:inline-block; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Rayan's <span>Équipe</span></h1>
-  <select id="projet" aria-label="Projet"><option value="">Tous les projets</option></select>
-</header>
-<nav class="barre" id="onglets"></nav>
-<main id="liste"></main>
+<aside class="nav">
+  <div class="marque"><div class="sceau">R</div><div><small>Rayan's</small><b>Équipe</b></div></div>
+  <div><div class="rubrique">Supervision</div><nav class="menu" id="menu-direct"></nav></div>
+  <div><div class="rubrique">Validation</div><nav class="menu" id="menu-fiches"></nav></div>
+  <div class="pied-nav">
+    <label for="projet">Projet</label>
+    <select id="projet"><option value="">Tous les projets</option></select>
+    <div class="horloge" id="horloge"></div>
+  </div>
+</aside>
+<div class="page">
+  <header class="page-tete"><div><div class="surtitre" id="surtitre"></div><h1 id="titre"></h1><p class="sous-titre" id="sous-titre"></p></div></header>
+  <main id="liste"></main>
+</div>
 
 <script>
-const ONGLETS = [
-  ["direct", "L'équipe en direct"], ["attente", "À valider"], ["changements", "Changements demandés"],
-  ["approuvee", "Approuvées"], ["appliquee", "Appliquées"], ["refusee", "Refusées"],
-];
-const TYPES = { code: "Code", asset: "Asset", idee: "Idée", doc: "Notes" };
+const ONGLETS = {
+  direct:      { nom: "En direct", c: "var(--ok)", titre: "L'équipe en direct",
+                 sous: "Le directeur et les agents qu'il a lancés, ce qu'ils font en ce moment, et le fil de leur activité." },
+  attente:     { nom: "À valider", c: "var(--or)", titre: "À valider",
+                 sous: "Le travail que les agents te proposent. Rien n'arrive dans le projet tant que tu n'as pas approuvé." },
+  changements: { nom: "Changements demandés", c: "var(--modif)", titre: "Changements demandés",
+                 sous: "Les propositions que tu as renvoyées avec une note : l'agent les reprend." },
+  approuvee:   { nom: "Approuvées", c: "var(--ok)", titre: "Approuvées",
+                 sous: "Prêtes à être appliquées au prochain « /equipe appliquer »." },
+  appliquee:   { nom: "Appliquées", c: "#9fb8c9", titre: "Appliquées", sous: "Déjà intégrées au projet." },
+  refusee:     { nom: "Refusées", c: "var(--non)", titre: "Refusées", sous: "Tes refus deviennent des leçons pour les agents." },
+};
+const TYPES = { code: "Code", asset: "Visuel", idee: "Idée", doc: "Notes" };
+const ETATS = { attente: "À valider", approuvee: "Approuvée", refusee: "Refusée", changements: "À reprendre", appliquee: "Appliquée" };
 let fiches = [], onglet = "direct";
 
 function el(tag, attrs = {}, ...enfants) {
@@ -124,6 +216,10 @@ function el(tag, attrs = {}, ...enfants) {
   }
   for (const c of enfants) if (c != null) e.append(c);
   return e;
+}
+function dateLongue(d = new Date()) {
+  const s = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 async function charger() {
@@ -142,28 +238,40 @@ function majProjets() {
   sel.value = projets.includes(garde) ? garde : "";
 }
 
+function boutonMenu(cle, n) {
+  const o = ONGLETS[cle];
+  const ico = el("span", { class: "ico" + (cle === "direct" && n ? " vivant" : "") });
+  ico.style.setProperty("--c", o.c);
+  const nb = el("span", { class: "nb" + (cle === "attente" && n ? " alerte" : cle === "direct" && n ? " fort" : "") },
+    cle === "direct" ? (n ? `${n} actif${n > 1 ? "s" : ""}` : "calme") : String(n));
+  const b = el("button", { class: cle === onglet ? "actif" : "", onclick: () => { onglet = cle; dessiner(); } }, ico, el("span", {}, o.nom), nb);
+  return b;
+}
+
 function dessiner() {
   const projet = document.getElementById("projet").value;
   const visibles = fiches.filter(f => !projet || f.projet === projet);
   const nbActifs = agents.filter(a => a.statut === "travaille" && (!projet || a.projet === projet)).length;
-  document.getElementById("onglets").replaceChildren(...ONGLETS.map(([cle, nom]) => {
-    const n = cle === "direct" ? nbActifs : visibles.filter(f => f.etat === cle).length;
-    return el("button", { class: cle === onglet ? "actif" : "", onclick: () => { onglet = cle; dessiner(); } },
-      nom, el("span", { class: "compte" }, cle === "direct" ? `(${n} au travail)` : `(${n})`));
-  }));
+  document.getElementById("menu-direct").replaceChildren(boutonMenu("direct", nbActifs));
+  document.getElementById("menu-fiches").replaceChildren(...Object.keys(ONGLETS).filter(k => k !== "direct")
+    .map(k => boutonMenu(k, visibles.filter(f => f.etat === k).length)));
+  const o = ONGLETS[onglet];
+  document.getElementById("surtitre").textContent = onglet === "direct" ? dateLongue() : (projet || "Tous les projets");
+  document.getElementById("titre").textContent = o.titre;
+  document.getElementById("sous-titre").textContent = o.sous;
   const main = document.getElementById("liste");
-  main.classList.toggle("direct", onglet === "direct");
   if (onglet === "direct") { montrerDirect(main); return; }
   const liste = visibles.filter(f => f.etat === onglet);
-  main.replaceChildren(...(liste.length ? liste.map(carte)
-    : [el("p", { class: "vide" }, "Rien ici pour l'instant.")]));
+  main.replaceChildren(liste.length ? el("div", { class: "liste" }, ...liste.map(carte))
+    : el("div", { class: "vide" }, el("b", {}, "Rien ici pour l'instant"), "Les propositions apparaîtront ici dès qu'un agent en dépose une."));
 }
-function bloc(titre, texte) {
-  return texte ? el("div", { class: "bloc" }, el("b", {}, titre), el("p", {}, texte)) : null;
+
+function detail(titre, contenu) {
+  return contenu ? el("div", {}, el("b", {}, titre), typeof contenu === "string" ? el("p", {}, contenu) : contenu) : null;
 }
 
 function carte(f) {
-  const note = el("textarea", { placeholder: "Ta note pour l'agent (ce qu'il faut changer, pourquoi tu refuses…)" });
+  const note = el("textarea", { placeholder: "Ta note pour l'agent : ce qu'il faut changer, ou pourquoi tu refuses…" });
   note.value = f.note || "";
   const erreur = el("div", { class: "erreur" });
   const agir = etat => async () => {
@@ -179,56 +287,66 @@ function carte(f) {
       : el("a", { href: url, target: "_blank" }, nom);
   });
   const boutons = f.etat === "appliquee" ? [] : [
-    el("button", { class: "b-ok", onclick: agir("approuvee") }, "Approuver"),
-    el("button", { class: "b-modif", onclick: agir("changements") }, "Demander des changements"),
     el("button", { class: "b-non", onclick: agir("refusee") }, "Refuser"),
+    el("button", { class: "b-modif", onclick: agir("changements") }, "Demander des changements"),
+    el("button", { class: "b-ok", onclick: agir("approuvee") }, "Approuver"),
   ];
   if (f.etat !== "attente" && f.etat !== "appliquee")
-    boutons.push(el("button", { class: "b-attente", onclick: agir("attente") }, "Remettre à valider"));
+    boutons.unshift(el("button", { class: "b-attente", onclick: agir("attente") }, "Remettre à valider"));
+  const [, couleur, nomRole] = infoRole(f.agent);
+  const tagAgent = el("span", { class: "etiq qui" }, nomRole);
+  tagAgent.style.setProperty("--c", couleur);
+  const details = [
+    detail("Pourquoi", f.pourquoi), detail("Risques", f.risques), detail("Testé", f.tests),
+    detail("Branche locale", f.branche ? el("code", {}, f.branche) : null),
+    detail("Fichiers", (f.fichiers || []).length ? f.fichiers.join("\n") : null),
+  ].filter(Boolean);
   return el("article", { class: "carte" },
-    el("div", { class: "tete" },
-      el("span", { class: "puce agent" }, f.agent), el("span", { class: "puce" }, TYPES[f.type] || f.type),
-      el("span", { class: `puce ${f.etat}` }, f.etat), el("span", {}, `${f.projet} · ${f.cree}`)),
+    el("div", { class: "meta" }, tagAgent, el("span", { class: "etiq" }, TYPES[f.type] || f.type),
+      el("span", { class: `etiq etat-${f.etat}` }, ETATS[f.etat] || f.etat), el("span", {}, f.projet),
+      el("span", { class: "date" }, f.cree)),
     el("h2", {}, f.titre),
-    el("p", { style: "margin:0;white-space:pre-wrap" }, f.resume),
-    bloc("Pourquoi", f.pourquoi), bloc("Risques", f.risques), bloc("Testé", f.tests),
-    f.branche ? el("div", { class: "bloc" }, el("b", {}, "Branche locale"), el("code", {}, f.branche)) : null,
-    (f.fichiers || []).length ? el("div", { class: "bloc" }, el("b", {}, "Fichiers"),
-      el("p", {}, f.fichiers.join("\n"))) : null,
+    el("p", { class: "resume" }, f.resume),
+    details.length ? el("div", { class: "details" }, ...details) : null,
     images.length ? el("div", { class: "images" }, ...images) : null,
-    f.etat === "appliquee" ? bloc("Note", f.note) : note,
-    el("div", { class: "actions" }, ...boutons), erreur);
+    f.etat === "appliquee" ? (f.note ? el("div", { class: "note-lue" }, f.note) : null)
+      : el("div", { class: "decision" }, note, el("div", { class: "actions" }, ...boutons)),
+    erreur);
 }
 
 
 // ----- L'équipe en direct ---------------------------------------------------------------------------
 const ROLES = {
-  directeur: ["✦", "#f5c451", "Directeur"], chercheur: ["🔍", "#4cc9f0", "Chercheur"], eclaireur: ["🔍", "#4cc9f0", "Éclaireur"],
-  explore: ["🔍", "#4cc9f0", "Explorateur"], codeur: ["🔨", "#ff9f43", "Constructeur"], constructeur: ["🔨", "#ff9f43", "Constructeur"],
-  reparateur: ["🔧", "#ee6c4d", "Réparateur"], testeur: ["🧪", "#3ecf8e", "Testeur"], artiste: ["🎨", "#f06bd0", "Directeur artistique"],
-  interface: ["🖥️", "#7aa2ff", "Interface"], gameplay: ["🎮", "#ff6b6b", "Gameplay"], scenariste: ["✍️", "#c0a3ff", "Scénariste"],
-  map: ["🗺️", "#8bd450", "Map"], economie: ["💰", "#ffd166", "Économie"], marche: ["📈", "#06d6a0", "Marché"],
-  produit: ["📋", "#b8a1ff", "Produit"], expert: ["🧠", "#ff7eb6", "Expert"], maitre: ["👑", "#ffb703", "Maître"],
-  plan: ["🧭", "#9ad1ff", "Architecte"], "general-purpose": ["🤖", "#a0a0c0", "Généraliste"], claude: ["🤖", "#a0a0c0", "Claude"],
+  directeur: ["Di", "#cfae6b", "Directeur"], chercheur: ["Ch", "#7fb3d5", "Chercheur"], eclaireur: ["Éc", "#7fb3d5", "Éclaireur"],
+  explore: ["Ex", "#7fb3d5", "Explorateur"], codeur: ["Co", "#d9a066", "Codeur"], constructeur: ["Co", "#d9a066", "Constructeur"],
+  reparateur: ["Ré", "#d98275", "Réparateur"], testeur: ["Te", "#86c29d", "Testeur"], artiste: ["Ar", "#d39cc0", "Artiste"],
+  interface: ["In", "#93a9e0", "Interface"], gameplay: ["Ga", "#e08f8f", "Gameplay"], scenariste: ["Sc", "#b9a3dd", "Scénariste"],
+  map: ["Ma", "#a5c58a", "Map"], economie: ["Éc", "#e2c27a", "Économie"], marche: ["Mc", "#7cc7ae", "Marché"],
+  produit: ["Pr", "#b8a8e0", "Produit"], expert: ["Ex", "#e3a3bd", "Expert"], maitre: ["Mt", "#f0cf7a", "Maître"],
+  plan: ["Ar", "#9ec3e0", "Architecte"], "general-purpose": ["Gé", "#b3ab9a", "Généraliste"], claude: ["Cl", "#b3ab9a", "Claude"],
+  agent: ["Ag", "#b3ab9a", "Agent"], "web-fetch": ["We", "#9ec3e0", "Lecteur web"],
 };
 function infoRole(r) {
   const k = (r || "").toLowerCase();
   if (ROLES[k]) return ROLES[k];
   let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return ["🤖", `hsl(${h} 70% 65%)`, r || "Agent"];
+  const nom = r ? r.charAt(0).toUpperCase() + r.slice(1) : "Agent";
+  return [nom.slice(0, 2), `hsl(${h} 38% 68%)`, nom];
 }
 const STATUTS = { travaille: "Au travail", attend: "En attente", fini: "Terminé" };
-let agents = [], evenements = [], curseur = 0, decalage = 0, nouveaux = new Set();
+let agents = [], evenements = [], curseur = 0, decalage = 0, nouveaux = new Set(), voirTout = false;
 const cartes = new Map(), groupes = new Map();
 
+function hm(t) { return new Date(t * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); }
 function hms(t) { return new Date(t * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
 function duree(s) {
   s = Math.max(0, Math.round(s));
-  return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")}` : `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}`;
+  return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min` : `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}`;
 }
+function nomOutil(o) { return (o || "").replace(/^mcp__/, "").replace(/^[0-9a-f-]{20,}__/, "").replace("__", " · ").replace(/_/g, " "); }
 
 function creerCarte(a) {
-  const [ico, couleur, nom] = infoRole(a.role);
+  const [ini, couleur, nom] = infoRole(a.role);
   const c = el("div", { class: "agent" + (a.directeur ? " dir" : "") });
   c.style.setProperty("--c", couleur);
   c.refs = {
@@ -236,9 +354,9 @@ function creerCarte(a) {
     mission: el("div", { class: "mission" }),
   };
   c.append(
-    el("div", { class: "a-tete" }, el("div", { class: "avatar" }, ico),
-      el("div", {}, el("div", { class: "a-nom" }, a.directeur ? "Directeur" : nom),
-        el("div", { class: "a-sous" }, a.directeur ? `session ${a.sid.slice(0, 6)}` : a.role)), c.refs.statut),
+    el("div", { class: "a-tete" }, el("div", { class: "avatar" }, ini),
+      el("div", { class: "a-id" }, el("div", {}, el("div", { class: "a-nom" }, a.directeur ? "Directeur" : nom),
+        el("div", { class: "a-sous" }, a.directeur ? "session principale" : `agent ${a.role}`)), c.refs.statut)),
     c.refs.mission,
     el("div", { class: "bulle" }, c.refs.action, el("span", { class: "pts" }), c.refs.outil),
     el("div", { class: "a-pied" }, c.refs.pied1, c.refs.pied2));
@@ -248,24 +366,30 @@ function creerCarte(a) {
 function majCarte(c, a, maintenant) {
   c.className = `agent ${a.statut}` + (a.directeur ? " dir" : "");
   c.refs.statut.textContent = STATUTS[a.statut];
-  c.refs.action.textContent = a.action || (a.statut === "attend" ? "Attend la suite" : "…");
-  c.refs.outil.textContent = a.outil ? `outil : ${a.outil.replace(/^mcp__/, "").replace("__", " : ")}` : "";
-  c.refs.mission.textContent = a.mission ? `Mission : ${a.mission}` : "";
+  const brut = /^[\w-]+ : [\w-]+$/.test(a.action || "");  // l'action n'est que le nom de l'outil MCP
+  c.refs.action.textContent = brut ? nomOutil(a.action.replace(" : ", "__")) : a.action || (a.statut === "attend" ? "Attend la suite" : "…");
+  c.refs.outil.textContent = a.outil && !brut ? nomOutil(a.outil) : "";
+  c.refs.mission.textContent = a.mission ? `« ${a.mission} »` : "";
   c.refs.mission.style.display = a.mission ? "" : "none";
-  c.refs.pied1.textContent = `${a.actions} action${a.actions > 1 ? "s" : ""}${a.echecs ? ` · ${a.echecs} échec(s)` : ""}`;
+  c.refs.pied1.textContent = `${a.actions} action${a.actions > 1 ? "s" : ""}${a.echecs ? ` · ${a.echecs} échec${a.echecs > 1 ? "s" : ""}` : ""}`;
   const d = a.statut === "fini" ? a.duree : (maintenant - a.debut);
-  c.refs.pied2.textContent = `dès ${hms(a.debut)} · ${duree(d)}`;
+  c.refs.pied2.textContent = `depuis ${hm(a.debut)} · ${duree(d)}`;
 }
 
 let zoneLive = null;
+const chiffres = { travail: el("b"), attente: el("b"), termines: el("b"), actions: el("b") };
 const zoneSessions = { liste: el("div", { class: "bureau" }), fin: el("div"),
-  vide: el("p", { class: "vide" }, "Personne ne travaille pour l'instant. Dès qu'une session Claude Code démarre, le directeur et ses agents apparaissent ici.") };
-const bureauEl = el("div", { class: "bureau", id: "bureau" }, zoneSessions.liste, zoneSessions.vide, zoneSessions.fin);
+  vide: el("div", { class: "vide" }, el("b", {}, "Tout est calme"), "Dès qu'une session Claude Code démarre, le directeur et ses agents apparaissent ici.") };
+const bureauEl = el("div", { class: "bureau", id: "bureau" },
+  el("div", { class: "titre-bloc" }, "Au travail"), zoneSessions.liste, zoneSessions.vide, zoneSessions.fin);
 function montrerDirect(main) {
   if (!zoneLive) {
-    zoneLive = el("div", { class: "live" },
-      bureauEl,
-      el("aside", { class: "fils" }, el("h3", {}, el("span", { class: "point-live" }), "Activité en direct"), el("div", { id: "fil" })));
+    const tuile = (b, nom, or) => el("div", { class: "chiffre" + (or ? " or" : "") }, b, el("span", {}, nom));
+    zoneLive = el("div", {},
+      el("div", { class: "chiffres" }, tuile(chiffres.travail, "Au travail", true), tuile(chiffres.attente, "En attente"),
+        tuile(chiffres.termines, "Terminés aujourd'hui"), tuile(chiffres.actions, "Actions aujourd'hui")),
+      el("div", { class: "live" }, bureauEl,
+        el("aside", { class: "fils" }, el("h3", {}, el("span", { class: "point-live vivant" }), "Activité"), el("div", { id: "fil" }))));
   }
   main.replaceChildren(zoneLive);
   majBureau(); majFil(true);
@@ -279,20 +403,25 @@ function majBureau() {
   const vus = agents.filter(a => !projet || a.projet === projet);
   const termines = vus.filter(a => a.statut === "fini");
   const actifs = vus.filter(a => a.statut !== "fini");
+  chiffres.travail.textContent = vus.filter(a => a.statut === "travaille").length;
+  chiffres.attente.textContent = vus.filter(a => a.statut === "attend").length;
+  chiffres.termines.textContent = termines.filter(a => a.actions > 0).length;
+  chiffres.actions.textContent = vus.reduce((s, a) => s + (a.actions || 0), 0);
   const sessions = [...new Set(actifs.map(a => a.sid))];
   const enfants = [];
   for (const sid of sessions) {
     let g = groupes.get(sid);
     if (!g) {
       g = { racine: el("section", { class: "session" }), tete: el("div", { class: "session-tete" }),
-            dir: el("div", { class: "dir-ligne" }), ligne: el("div", { class: "equipe-ligne" }) };
+            dir: el("div"), ligne: el("div", { class: "equipe-ligne" }) };
       g.racine.append(g.tete, g.dir, g.ligne);
       groupes.set(sid, g);
     }
     const membres = actifs.filter(a => a.sid === sid);
     const chef = membres.find(a => a.directeur);
-    g.tete.replaceChildren(el("b", {}, membres[0].projet || "projet inconnu"),
-      el("span", {}, `${membres.filter(a => !a.directeur).length} agent(s) lancé(s) par le directeur`));
+    const n = membres.filter(a => !a.directeur).length;
+    g.tete.replaceChildren(el("b", {}, membres[0].projet || "Projet inconnu"),
+      el("span", {}, n ? `${n} agent${n > 1 ? "s" : ""} en mission` : "le directeur travaille seul"));
     for (const a of membres) {
       let c = cartes.get(a.id);
       if (!c) { c = creerCarte(a); cartes.set(a.id, c); }
@@ -304,21 +433,24 @@ function majBureau() {
     g.ligne.classList.toggle("vide", !g.ligne.querySelector(".agent"));
     enfants.push(g.racine);
   }
-  // les cartes des agents devenus « finis » quittent le bureau
   for (const a of termines) { const c = cartes.get(a.id); if (c) { c.remove(); cartes.delete(a.id); } }
   for (const [sid, g] of groupes) if (!sessions.includes(sid)) { g.racine.remove(); groupes.delete(sid); }
-  const fin = el("div", { class: "termines" }, el("h3", {}, `Terminés aujourd'hui (${termines.length})`),
-    el("div", { class: "liste" }, ...termines.slice().reverse().map(a => {
-      const m = el("div", { class: "mini" }, el("span", {}, infoRole(a.role)[0]),
-        el("span", {}, `${a.directeur ? "Directeur" : infoRole(a.role)[2]} · ${a.projet || "?"} · ${a.actions} actions · ${duree(a.duree)}`));
-      m.style.setProperty("--c", infoRole(a.role)[1]);
-      return m;
-    })));
+
+  const utiles = termines.filter(a => a.actions > 0).slice().reverse();
+  const montres = voirTout ? utiles : utiles.slice(0, 6);
+  const fin = el("div", { class: "termines" }, el("div", { class: "titre-bloc", style: "margin-top:10px" }, `Terminés aujourd'hui · ${utiles.length}`),
+    el("div", { class: "tableau" }, el("table", {}, ...montres.map(a => {
+      const [, couleur, nom] = infoRole(a.role);
+      const p = el("span", { class: "pastille" }); p.style.setProperty("--c", couleur);
+      return el("tr", {}, el("td", {}, p, a.directeur ? "Directeur" : nom), el("td", {}, a.projet || "—"),
+        el("td", {}, `${a.actions} actions`), el("td", {}, duree(a.duree)), el("td", { style: "text-align:right" }, `fini à ${hm(a.dernier || a.debut + a.duree)}`));
+    })),
+    utiles.length > 6 ? el("button", { class: "lien", onclick: () => { voirTout = !voirTout; majBureau(); } },
+      voirTout ? "Voir moins" : `Voir les ${utiles.length}`) : null));
   zoneSessions.vide.style.display = actifs.length ? "none" : "";
-  // ne replace les sessions que si la liste change (replaceChildren relancerait les animations)
   const deja = [...zoneSessions.liste.children];
   if (enfants.length !== deja.length || enfants.some((e, i) => e !== deja[i])) zoneSessions.liste.replaceChildren(...enfants);
-  zoneSessions.fin.replaceChildren(...(termines.length ? [fin] : []));
+  zoneSessions.fin.replaceChildren(...(utiles.length ? [fin] : []));
 }
 
 const AFFICHES = new Set(["PreToolUse", "PostToolUseFailure", "SubagentStart", "SubagentStop", "UserPromptSubmit", "Stop", "SessionStart", "SessionEnd"]);
@@ -330,19 +462,20 @@ function lignePhrase(e) {
     case "Stop": return "a fini, attend la suite";
     case "SessionStart": return "ouvre une session";
     case "SessionEnd": return "ferme la session";
-    case "PostToolUseFailure": return `échec : ${e.outil}`;
-    default: { const o = (e.outil || "").replace(/^mcp__/, "").replace("__", " : "); return e.texte && !e.outil.startsWith("mcp__") ? `${o} : ${e.texte}` : o; }
+    case "PostToolUseFailure": return `échec · ${nomOutil(e.outil)}`;
+    default: return e.texte && !(e.outil || "").startsWith("mcp__") ? e.texte : nomOutil(e.outil);
   }
 }
-function majFil(tout) {
+function majFil() {
   const fil = document.getElementById("fil");
   if (!fil) return;
   const projet = document.getElementById("projet").value;
   const lignes = evenements.filter(e => AFFICHES.has(e.ev) && (!projet || e.projet === projet)).slice(-150).reverse();
+  if (!lignes.length) { fil.replaceChildren(el("div", { class: "ligne" }, el("span"), el("span", { class: "t" }, "Aucune activité aujourd'hui."))); return; }
   fil.replaceChildren(...lignes.map(e => {
-    const [ico, couleur, nom] = infoRole(e.role);
-    const l = el("div", { class: "ligne" + (nouveaux.has(e.n) ? " neuve" : "") },
-      el("span", { class: "h" }, hms(e.t)), el("span", { class: "t" }, el("b", {}, `${ico} ${nom} `), lignePhrase(e)));
+    const [, couleur, nom] = infoRole(e.role);
+    const l = el("div", { class: "ligne" + (nouveaux.has(e.n) ? " neuve" : "") + (e.ev === "PostToolUseFailure" ? " echec" : "") },
+      el("span", { class: "h" }, hms(e.t)), el("span", { class: "t" }, el("b", {}, `${nom}  `), lignePhrase(e)));
     l.style.setProperty("--c", couleur);
     return l;
   }));
@@ -355,19 +488,24 @@ async function rafraichirDirect() {
     const ja = await a.json(), jv = await v.json();
     agents = ja.agents;
     decalage = ja.maintenant - Date.now() / 1000;
-    if (jv.suivant < curseur) { curseur = 0; evenements = []; }  // nouveau jour ou journal vidé
+    if (jv.suivant < curseur) { curseur = 0; evenements = []; }
     if (jv.evenements.length) {
       evenements = evenements.concat(jv.evenements).slice(-600);
       nouveaux = new Set(jv.evenements.map(e => e.n));
       curseur = jv.suivant;
     }
     majProjets();
+    const projet = document.getElementById("projet").value;
+    const n = agents.filter(x => x.statut === "travaille" && (!projet || x.projet === projet)).length;
+    document.getElementById("menu-direct").replaceChildren(boutonMenu("direct", n));
     if (onglet === "direct") { majBureau(); if (jv.evenements.length) majFil(); }
-    const n = agents.filter(x => x.statut === "travaille").length;
-    document.querySelector("#onglets button .compte") && (document.querySelector("#onglets button .compte").textContent = `(${n} au travail)`);
   } catch (e) { /* serveur occupé : on réessaie au prochain tour */ }
 }
+function horloge() {
+  document.getElementById("horloge").textContent = `${dateLongue()} · ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+}
 document.getElementById("projet").onchange = () => { dessiner(); };
+horloge(); setInterval(horloge, 20000);
 charger();
 rafraichirDirect();
 setInterval(rafraichirDirect, 1500);
