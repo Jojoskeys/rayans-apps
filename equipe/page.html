@@ -465,7 +465,7 @@ const ETATS = { attente: "À valider", approuvee: "Approuvée", refusee: "Refus�
 const D = { fiches: [], jeux: [], roles: [], demandes: [], reglages: { nom: "Rayan", studios: "1", pause: false, etapes: [] },
   agents: [], evenements: [], curseur: 0, decalage: 0, marche: null, notes: null, stats: {} };
 const V = { page: localStorage.getItem("page") || "accueil", jeu: localStorage.getItem("jeu") || "", review: "attente", reviewSorte: "images",
-  pitch: "attente", sort: "top-playing-now", filtreMarche: "", note: null, nouveaux: new Set() };
+  pitch: "attente", sort: "categorie", filtreMarche: "", note: null, nouveaux: new Set() };
 
 function fichesVues() { return D.fiches.filter(f => !V.jeu || f.projet === V.jeu); }
 function agentsVus() { return D.agents.filter(a => !V.jeu || a.projet === V.jeu); }
@@ -815,6 +815,9 @@ function pageMarket() {
   if (!D.marche && !D.erreurMarche) { chargerMarche(); return el("div", {}, tete("Roblox · en direct", "Market", "Lecture des classements…")); }
   if (!D.marche) return el("div", {}, tete("Roblox", "Market"), el("div", { class: "vide" }, D.erreurMarche));
   const sorts = D.marche.sorts;
+  const jeuxGenre = D.jeux.filter(j => (j.genre || (j.mots || []).length) && (!V.jeu || j.projet === V.jeu));
+  if (V.sort === "categorie" && jeuxGenre.length) return pageCategorie(jeuxGenre[0], sorts, jeuxGenre);
+  if (V.sort === "categorie") V.sort = "top-playing-now";
   const s = sorts.find(x => x.id === V.sort) || sorts[0];
   const q = V.filtreMarche.toLowerCase();
   const lignes = s.jeux.filter(g => !q || g.nom.toLowerCase().includes(q) || (g.genre || "").toLowerCase().includes(q));
@@ -831,10 +834,52 @@ function pageMarket() {
     el("div", { class: "chiffres" },
       el("div", { class: "chiffre" }, el("span", {}, "Joueurs dans ce classement"), el("b", {}, court(tot)), el("small", {}, `${s.jeux.length} jeux`)),
       ...topGenres.map(([g, n]) => el("div", { class: "chiffre" }, el("span", {}, g), el("b", {}, court(n)), el("small", {}, Math.round(100 * n / tot) + " % des joueurs")))),
-    el("div", { class: "filtres" }, ...sorts.map(x => el("button", { class: x.id === s.id ? "actif" : "", onclick: () => { V.sort = x.id; dessinerPage(); } }, traduireSort(x.nom), el("small", {}, String(x.jeux.length))))),
+    ongletsMarche(sorts, s.id),
     el("div", { class: "barre-marche" }, recherche,
       el("span", { style: { color: "var(--pale)", fontSize: "12px" } }, D.marche.depuis ? `Écarts de joueurs depuis ${ilya(Date.now() / 1000 - D.marche.depuis).replace("il y a ", "")}` : "Les écarts de joueurs apparaîtront à la prochaine lecture (30 min)")),
     tableMarche(s, V.filtreMarche));
+}
+function ongletsMarche(sorts, actif) {
+  const jeuxGenre = D.jeux.filter(j => (j.genre || (j.mots || []).length) && (!V.jeu || j.projet === V.jeu));
+  return el("div", { class: "filtres" },
+    ...jeuxGenre.slice(0, 1).map(j => el("button", { class: actif === "categorie" ? "actif" : "", style: { borderColor: "#d946ef88" },
+      onclick: () => { V.sort = "categorie"; dessinerPage(); } }, `◆ Même catégorie que ${j.nom}`, el("small", {}, j.genre || "mots-clés"))),
+    ...sorts.map(x => el("button", { class: x.id === actif ? "actif" : "", onclick: () => { V.sort = x.id; dessinerPage(); } }, traduireSort(x.nom), el("small", {}, String(x.jeux.length)))));
+}
+function pageCategorie(jeu, sorts) {
+  const c = D.categorie && D.categorie.projet === jeu.projet && D.categorie.lu === D.marche.lu ? D.categorie : null;
+  if (!c) {
+    fetch(`/api/concurrents?projet=${jeu.projet}`).then(r => r.json()).then(j => { D.categorie = j; if (V.page === "market") dessinerPage(); });
+    return el("div", {}, tete("Roblox · classements publics", "Market", "Recherche des jeux de la même catégorie…"), ongletsMarche(sorts, "categorie"));
+  }
+  if (c.erreur) return el("div", {}, tete("Roblox", "Market"), ongletsMarche(sorts, "categorie"), el("div", { class: "vide" }, c.erreur));
+  const directs = c.jeux.filter(g => g.proche.length), autres = c.jeux.filter(g => !g.proche.length);
+  const tot = c.jeux.reduce((a, g) => a + g.joueurs, 0);
+  const moyLikes = c.jeux.filter(g => g.likes != null);
+  const table = (gs) => el("div", { class: "tableau" }, el("table", {},
+    el("tr", {}, el("th", {}, "Jeu"), el("th", {}, "Où il est classé"), el("th", { class: "n" }, "Joueurs"), el("th", { class: "n" }, "Écart"), el("th", { class: "n" }, "Likes"), el("th", { class: "n" }, "Votes")),
+    ...gs.map(g => el("tr", {},
+      el("td", {}, el("div", { class: "jeu-cell" }, el("img", { src: g.icone || "", loading: "lazy", alt: "" }),
+        el("div", {}, el("a", { href: `https://www.roblox.com/games/${g.placeId}`, target: "_blank" }, g.nom),
+          el("div", { class: "genre-t" }, g.genre, g.proche.length ? el("span", { style: { color: "#f0abfc" } }, ` · mot-clé « ${g.proche.join(", ")} »`) : null)))),
+      el("td", { style: { fontSize: "12px", color: "var(--doux)" } }, g.classements.map(x => x.replace(/^[^#]+/, n => traduireSort(n.trim()) + " ")).join(" · ")),
+      el("td", { class: "n" }, nf.format(g.joueurs)),
+      el("td", { class: "n " + (g.ecart > 0 ? "plus" : g.ecart < 0 ? "moins" : "") }, g.ecart == null ? "—" : (g.ecart > 0 ? "+" : "") + nf.format(g.ecart)),
+      el("td", { class: "n " + (g.likes >= 90 ? "plus" : g.likes < 75 ? "moins" : "") }, g.likes == null ? "—" : g.likes.toString().replace(".", ",") + " %"),
+      el("td", { class: "n" }, court(g.votes))))));
+  return el("div", {},
+    tete("Roblox · classements publics", "Market", `Les jeux de la même catégorie que ${jeu.nom} : c'est là que l'agent marché cherche ses idées.`,
+      el("span", { class: "vivant-txt" }, el("span", { class: "point vivant" }), `Lu ${ilya(Date.now() / 1000 - c.lu)}`,
+        el("button", { class: "bouton petit", onclick: () => { D.marche = null; D.categorie = null; chargerMarche(true); dessinerPage(); } }, "Actualiser"))),
+    el("div", { class: "chiffres" },
+      el("div", { class: "chiffre" }, el("span", {}, "Catégorie"), el("b", {}, c.genre || "—"), el("small", {}, c.part != null ? `${String(c.part).replace(".", ",")} % des joueurs du classement` : "")),
+      el("div", { class: "chiffre" }, el("span", {}, "Jeux de la catégorie"), el("b", {}, String(c.jeux.length)), el("small", {}, `${court(tot)} joueurs en ce moment`)),
+      el("div", { class: "chiffre" }, el("span", {}, "Concurrents directs"), el("b", { class: "vert" }, String(directs.length)), el("small", {}, c.mots.length ? "mots-clés : " + c.mots.join(", ") : "aucun mot-clé")),
+      el("div", { class: "chiffre" }, el("span", {}, "Likes moyens"), el("b", {}, moyLikes.length ? (moyLikes.reduce((a, g) => a + g.likes, 0) / moyLikes.length).toFixed(1).replace(".", ",") + " %" : "—"), el("small", {}, "dans la catégorie"))),
+    ongletsMarche(sorts, "categorie"),
+    directs.length ? [el("h2", { class: "bloc" }, "◆ Concurrents directs", el("span", { class: "compte" }, String(directs.length))), table(directs)] : null,
+    el("h2", { class: "bloc" }, `Le reste de la catégorie ${c.genre}`), table(autres),
+    el("p", { class: "sous-titre", style: { marginTop: "10px", fontSize: "12.5px" } }, "Catégorie et mots-clés se règlent dans Jeux."));
 }
 function traduireSort(n) {
   return { "Top Trending": "Tendances", "Up-and-Coming": "En pleine montée", "Top Playing Now": "Les plus joués", "Fun with Friends": "Entre amis",
@@ -918,6 +963,7 @@ function pageJeux() {
           el("div", { class: "chiffre" }, el("span", {}, "Visites"), el("b", {}, st.visites != null ? court(st.visites) : "…")),
           el("div", { class: "chiffre" }, el("span", {}, "Favoris"), el("b", {}, st.favoris != null ? court(st.favoris) : "…")),
           el("div", { class: "chiffre" }, el("span", {}, "Likes"), el("b", {}, st.likes != null ? st.likes + " %" : "—"))) : null,
+        reglageCategorie(j),
         msg ? el("div", { class: "dernier" }, "Dernier changement : ", el("b", {}, msg), ` · ${ilya(Date.now() / 1000 - Number(t))}`) : null,
         s ? el("div", {}, el("div", { class: "dernier" }, `${s.titre} · ${s.faites}/${s.stories.length}`),
           el("div", { class: "progres" }, el("i", { style: { width: (s.stories.length ? 100 * s.faites / s.stories.length : 0) + "%" } }))) : null,
@@ -930,6 +976,20 @@ function pageJeux() {
           el("button", { class: "bouton", onclick: () => { choisirJeu(j.projet); aller("bibliotheque"); } }, "Ses notes")));
     })),
     D.jeux.length ? null : el("div", { class: "vide" }, "Aucun jeu configuré."));
+}
+
+const GENRES_ROBLOX = ["Action", "Adventure", "Obby & Platformer", "Party & Casual", "Puzzle", "Roleplay & Avatar Sim", "RPG", "Shooter",
+  "Shopping", "Simulation", "Sports & Racing", "Strategy", "Survival"];
+function reglageCategorie(j) {
+  const sel = el("select", { class: "champ", style: { width: "auto" } }, el("option", { value: "" }, "Catégorie ?"), ...GENRES_ROBLOX.map(g => el("option", { value: g }, g)));
+  sel.value = j.genre || "";
+  const mots = el("input", { class: "champ", placeholder: "mots-clés des concurrents directs : throw, capsule…", value: (j.mots || []).join(", ") });
+  const ok = el("span", { style: { color: "var(--ok)", fontSize: "12px" } });
+  const sauver = async () => { await poster("/api/reglage", { cle: "genre", valeur: { projet: j.projet, genre: sel.value, mots: mots.value } }); j.genre = sel.value;
+    j.mots = mots.value.split(",").map(x => x.trim().toLowerCase()).filter(Boolean); D.categorie = null; ok.textContent = "enregistré"; };
+  sel.onchange = sauver; mots.onchange = sauver;
+  return el("div", { style: { display: "flex", gap: "8px", alignItems: "center", margin: "10px 0 4px" } },
+    el("span", { style: { fontSize: "12px", color: "var(--pale)", whiteSpace: "nowrap" } }, "Catégorie Roblox"), sel, mots, ok);
 }
 
 // ----- Équipe --------------------------------------------------------------------------------------

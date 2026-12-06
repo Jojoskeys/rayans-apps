@@ -87,6 +87,29 @@ class TestControle(unittest.TestCase):
         f = equipe.marquer("jeu-test", ident, "approuvee", "", titre="Gâteaux 2", resume="  ")
         self.assertEqual((f["titre"], f["resume"], f["etat"]), ("Gâteaux 2", "Un jeu.", "approuvee"))
 
+    def test_concurrents(self):
+        faux = {"lu": 1.0, "sorts": [
+            {"nom": "Top", "jeux": [
+                {"rang": 1, "universeId": 1, "nom": "Steal An Egg", "genre": "Simulation", "joueurs": 900},
+                {"rang": 2, "universeId": 2, "nom": "Throw Food", "genre": "Simulation", "joueurs": 100},
+                {"rang": 3, "universeId": 3, "nom": "Rivals", "genre": "Shooter", "joueurs": 1000},
+                {"rang": 4, "universeId": 4, "nom": "Throw Ball Obby", "genre": "Obby & Platformer", "joueurs": 5}]},
+            {"nom": "Trending", "jeux": [{"rang": 7, "universeId": 2, "nom": "Throw Food", "genre": "Simulation", "joueurs": 100}]}]}
+        controle.marche, vrai = (lambda forcer=False: faux), controle.marche
+        try:
+            with self.assertRaises(ValueError):
+                controle.concurrents("jeu-test")  # pas encore de catégorie
+            controle.changer_reglage("genre", {"projet": "jeu-test", "genre": "Simulation", "mots": "Throw, capsule"})
+            c = controle.concurrents("jeu-test")
+        finally:
+            controle.marche = vrai
+        noms = [g["nom"] for g in c["jeux"]]
+        self.assertEqual(noms[:2], ["Throw Food", "Throw Ball Obby"])  # concurrents directs en premier
+        self.assertIn("Steal An Egg", noms)
+        self.assertNotIn("Rivals", noms)
+        self.assertEqual(c["jeux"][0]["classements"], ["Top #2", "Trending #7"])
+        self.assertEqual(c["part"], 49.9)  # 1000 / 2005
+
     def test_jeux(self):
         js = controle.jeux()
         self.assertEqual(js[0]["projet"], "jeu-test")

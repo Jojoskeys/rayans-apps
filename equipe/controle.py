@@ -45,6 +45,17 @@ def changer_reglage(cle: str, valeur) -> dict:
     if cle == "studios":
         if valeur not in STUDIOS:
             raise ValueError(f"studios parmi {list(STUDIOS)}")
+    elif cle == "genre":  # valeur = {"projet": ..., "genre": "Simulation", "mots": ["throw", …]}
+        p = str(valeur.get("projet", ""))
+        if not equipe.NOM_OK.fullmatch(p):
+            raise ValueError("projet invalide")
+        mots = valeur.get("mots", [])
+        if isinstance(mots, str):
+            mots = mots.split(",")
+        jeu = r["jeux"].setdefault(p, {})
+        jeu["genre"] = str(valeur.get("genre", "")).strip()[:60]
+        jeu["mots"] = [m.strip().lower() for m in mots if str(m).strip()][:20]
+        cle, valeur = "jeux", r["jeux"]
     elif cle == "pause":
         valeur = bool(valeur)
     elif cle == "nom":
@@ -166,7 +177,7 @@ def jeux() -> list[dict]:
         cfg = r["jeux"].get(p, {})
         d = Path(cfg["dossier"]) if cfg.get("dossier") else None
         j = {"projet": p, "nom": cfg.get("nom") or p.replace("-", " ").title(), "etape": cfg.get("etape", 1),
-             "placeId": cfg.get("placeId"), "universeId": cfg.get("universeId"), "dossier": str(d) if d else "",
+             "genre": cfg.get("genre", ""), "mots": cfg.get("mots", []), "placeId": cfg.get("placeId"), "universeId": cfg.get("universeId"), "dossier": str(d) if d else "",
              "fiches": {e: sum(1 for f in fiches if f["projet"] == p and f["etat"] == e) for e in equipe.ETATS}}
         if d and d.is_dir():
             j["version"] = _git(d, "rev-list", "--count", "HEAD")
@@ -364,3 +375,36 @@ def stats_jeu(universe_id: int) -> dict:
         pass
     _cache[cle] = (time.time(), out)
     return out
+
+
+def concurrents(projet: str, forcer: bool = False) -> dict:
+    """Les jeux du classement Roblox de la même catégorie que le jeu (genre), et ceux dont le nom contient un de
+    ses mots-clés (concurrents directs, quel que soit leur genre). Un jeu présent dans plusieurs classements
+    n'apparaît qu'une fois, avec la liste des classements où il est."""
+    cfg = reglages()["jeux"].get(projet)
+    if cfg is None:
+        raise ValueError("jeu inconnu")
+    genre, mots = cfg.get("genre", ""), [m.lower() for m in cfg.get("mots", [])]
+    if not genre and not mots:
+        raise ValueError("ce jeu n'a pas encore de catégorie (genre) : choisis-la dans Jeux")
+    m = marche(forcer)
+    vus: dict = {}
+    for s in m["sorts"]:
+        for g in s["jeux"]:
+            nom = g["nom"].lower()
+            proche = [x for x in mots if x and x in nom]
+            if g["genre"] != genre and not proche:
+                continue
+            j = vus.get(g["universeId"])
+            if j is None:
+                j = vus[g["universeId"]] = {**g, "classements": [], "proche": proche}
+            j["classements"].append(f"{s['nom']} #{g['rang']}")
+    jeux_ = sorted(vus.values(), key=lambda g: (not g["proche"], -g["joueurs"]))
+    for g in jeux_:
+        g.pop("rang", None)
+    tous = {g["universeId"]: g for s in m["sorts"] for g in s["jeux"]}
+    total = sum(g["joueurs"] for g in tous.values())
+    du_genre = sum(g["joueurs"] for g in tous.values() if g["genre"] == genre)
+    return {"projet": projet, "genre": genre, "mots": mots, "jeux": jeux_, "lu": m["lu"],
+            "part": round(100 * du_genre / total, 1) if total else None,
+            "genres": sorted({g["genre"] for g in tous.values() if g["genre"]})}

@@ -369,6 +369,7 @@ ROUTES_CONTROLE = {
     "bibliotheque": lambda q: controle.bibliotheque(),
     "note": lambda q: {"texte": controle.lire_note(q.get("projet", ""), q.get("chemin", ""))},
     "marche": lambda q: controle.marche(q.get("forcer") == "1"),
+    "concurrents": lambda q: controle.concurrents(q.get("projet", ""), q.get("forcer") == "1"),
     "stats-jeu": lambda q: controle.stats_jeu(int(q.get("universe", "0"))),
 }
 
@@ -409,6 +410,9 @@ def main(argv=None) -> int:
     a.add_argument("id")
     a.add_argument("etat", choices=("en_file", "en_cours", "fait", "annulee"))
     a.add_argument("--reponse")
+    a = sp.add_parser("marche", help="les jeux Roblox de la même catégorie qu'un de nos jeux (pour l'agent marché)")
+    a.add_argument("projet")
+    a.add_argument("--json", action="store_true")
     a = sp.add_parser("reglage", help="lire un réglage (studios : off, 1, 2, tous)")
     a.add_argument("cle", choices=("studios", "nom", "pause"))
     a = sp.add_parser("page")
@@ -441,6 +445,21 @@ def main(argv=None) -> int:
         elif args.cmd == "demande":
             d = controle.marquer_demande(args.id, args.etat, args.reponse)
             print(f"{d['id']} : {d['etat']}")
+        elif args.cmd == "marche":
+            c = controle.concurrents(args.projet)
+            if args.json:
+                print(json.dumps(c, ensure_ascii=False, indent=2))
+            else:
+                print(f"Catégorie de {args.projet} : {c['genre'] or '?'} ({c['part']} % des joueurs du classement)"
+                      f" · mots-clés : {', '.join(c['mots']) or 'aucun'}")
+                print(f"{len(c['jeux'])} jeux du classement Roblox de la même catégorie (lu le "
+                      f"{time.strftime('%d/%m %H:%M', time.localtime(c['lu']))}) :")
+                for g in c["jeux"]:
+                    likes = f"{g['likes']} %" if g["likes"] is not None else "?"
+                    proche = f"  [concurrent direct : {', '.join(g['proche'])}]" if g["proche"] else ""
+                    print(f"- {g['nom']} : {g['joueurs']} joueurs, {likes} de likes, {g['votes']} votes, "
+                          f"{g['genre']} · {' ; '.join(g['classements'])} · "
+                          f"https://www.roblox.com/games/{g['placeId']}{proche}")
         elif args.cmd == "reglage":
             print(controle.reglages()[args.cle])
         elif args.cmd == "page":
