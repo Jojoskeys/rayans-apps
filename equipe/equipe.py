@@ -31,7 +31,8 @@ ICI = Path(__file__).resolve().parent
 PORT = int(os.environ.get("EQUIPE_PORT", "8766"))
 TYPES = ("code", "asset", "idee", "doc")
 ETATS = ("attente", "approuvee", "refusee", "changements", "appliquee")
-CHAMPS_TEXTE = ("pourquoi", "risques", "tests", "branche")
+CHAMPS_TEXTE = ("pourquoi", "risques", "tests", "branche", "difference")
+CHIFFRES_PITCH = ("rang", "joueurs", "likes", "votes_jour", "comparables")
 MAX_PIECE = 50 * 1024 * 1024
 
 
@@ -117,6 +118,8 @@ def proposer(f: dict, base: Path | None = None) -> str:
         **{k: str(f[k]).strip() for k in CHAMPS_TEXTE if str(f.get(k, "")).strip()},
         "fichiers": f.get("fichiers", []),
         "pieces": pieces,
+        **({"marche": {k: f["marche"][k] for k in CHIFFRES_PITCH if k in f["marche"]}}
+           if isinstance(f.get("marche"), dict) else {}),
         "etat": "attente",
         "note": "",
         "cree": time.strftime("%Y-%m-%d %H:%M"),
@@ -145,12 +148,17 @@ def toutes(projet: str | None = None, etat: str | None = None) -> list[dict]:
     return res
 
 
-def marquer(projet: str, ident: str, etat: str, note: str | None = None) -> dict:
+def marquer(projet: str, ident: str, etat: str, note: str | None = None,
+            titre: str | None = None, resume: str | None = None) -> dict:
     if etat not in ETATS:
         raise ValueError(f"etat parmi {list(ETATS)}")
     p = chemin_fiche(projet, ident)
     f = lire(p)
     f["etat"] = etat
+    if titre and titre.strip():  # « Modifier et approuver »
+        f["titre"] = titre.strip()[:300]
+    if resume and resume.strip():
+        f["resume"] = resume.strip()[:8000]
     if note is not None:
         f["note"] = note.strip()[:4000]
     f["maj"] = time.strftime("%Y-%m-%d %H:%M")
@@ -261,7 +269,8 @@ def etat_agents(evs: list[dict], maintenant: float | None = None) -> list[dict]:
 
 TYPES_PIECES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
                 ".webp": "image/webp", ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8",
-                ".diff": "text/plain; charset=utf-8", ".patch": "text/plain; charset=utf-8"}
+                ".diff": "text/plain; charset=utf-8", ".patch": "text/plain; charset=utf-8",
+                ".mp4": "video/mp4", ".webm": "video/webm"}
 
 
 class Page(BaseHTTPRequestHandler):
@@ -302,6 +311,12 @@ class Page(BaseHTTPRequestHandler):
             return self._json({"agents": etat_agents(evs), "maintenant": time.time()})
         if u.path == "/api/fiches":
             return self._json(toutes())
+        if u.path.startswith("/api/") and u.path[5:] in ROUTES_CONTROLE:
+            q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            try:
+                return self._json(ROUTES_CONTROLE[u.path[5:]](q))
+            except (OSError, ValueError) as e:
+                return self._json({"erreur": str(e)}, 502 if isinstance(e, OSError) else 400)
         m = re.fullmatch(r"/piece/([a-z0-9-]+)/([a-z0-9-]+)/([A-Za-z0-9._-]+)", u.path)
         if m:
             projet, ident, nom = m.groups()
@@ -320,17 +335,42 @@ class Page(BaseHTTPRequestHandler):
         if not self._hote_ok() or self.headers.get("Origin") not in (None, f"http://127.0.0.1:{PORT}",
                                                                       f"http://localhost:{PORT}"):
             return self._envoyer(403, b"", "text/plain")
-        if urlparse(self.path).path != "/api/marquer":
+        chemin = urlparse(self.path).path
+        if chemin not in ("/api/marquer", "/api/lead", "/api/demande", "/api/reglage"):
             return self._envoyer(404, b"", "text/plain")
         n = int(self.headers.get("Content-Length") or 0)
         try:
             d = json.loads(self.rfile.read(min(n, 100_000)) or b"{}")
-            if d.get("etat") not in ("attente", "approuvee", "refusee", "changements"):
-                raise ValueError("état refusé")
-            f = marquer(str(d.get("projet")), str(d.get("id")), d["etat"], str(d.get("note", "")))
-        except (OSError, ValueError, KeyError, json.JSONDecodeError) as e:
+            if chemin == "/api/marquer":
+                if d.get("etat") not in ("attente", "approuvee", "refusee", "changements"):
+                    raise ValueError("état refusé")
+                f = marquer(str(d.get("projet")), str(d.get("id")), d["etat"], str(d.get("note", "")),
+                            d.get("titre"), d.get("resume"))
+            elif chemin == "/api/lead":
+                f = controle.demander(d.get("texte", ""), str(d.get("projet") or ""))
+            elif chemin == "/api/demande":
+                if d.get("etat") not in (None, "annulee", "en_file"):
+                    raise ValueError("état refusé")
+                f = controle.marquer_demande(str(d.get("id")), d.get("etat"), None, d.get("lu"))
+            else:
+                f = controle.changer_reglage(str(d.get("cle")), d.get("valeur"))
+        except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as e:
             return self._json({"erreur": str(e)}, 400)
         self._json(f)
+
+
+import controle  # noqa: E402  (après les fonctions dont il se sert)
+
+ROUTES_CONTROLE = {
+    "jeux": lambda q: controle.jeux(),
+    "roles": lambda q: controle.roles(),
+    "demandes": lambda q: controle.demandes(),
+    "reglages": lambda q: {**controle.reglages(), "etapes": controle.ETAPES},
+    "bibliotheque": lambda q: controle.bibliotheque(),
+    "note": lambda q: {"texte": controle.lire_note(q.get("projet", ""), q.get("chemin", ""))},
+    "marche": lambda q: controle.marche(q.get("forcer") == "1"),
+    "stats-jeu": lambda q: controle.stats_jeu(int(q.get("universe", "0"))),
+}
 
 
 def page(ouvrir: bool = True) -> None:
@@ -363,6 +403,14 @@ def main(argv=None) -> int:
     a.add_argument("id")
     a.add_argument("etat", choices=ETATS)
     a.add_argument("--note")
+    a = sp.add_parser("demandes", help="les demandes faites au Lead depuis la page")
+    a.add_argument("--etat", choices=("en_file", "en_cours", "fait", "annulee"))
+    a = sp.add_parser("demande", help="mettre à jour une demande (le Lead la prend, y répond)")
+    a.add_argument("id")
+    a.add_argument("etat", choices=("en_file", "en_cours", "fait", "annulee"))
+    a.add_argument("--reponse")
+    a = sp.add_parser("reglage", help="lire un réglage (studios : off, 1, 2, tous)")
+    a.add_argument("cle", choices=("studios", "nom", "pause"))
     a = sp.add_parser("page")
     a.add_argument("--sans-navigateur", action="store_true")
     args = ap.parse_args(argv)
@@ -384,6 +432,17 @@ def main(argv=None) -> int:
         elif args.cmd == "marquer":
             f = marquer(args.projet, args.id, args.etat, args.note)
             print(f"{f['id']} : {f['etat']}")
+        elif args.cmd == "demandes":
+            ds = [d for d in controle.demandes() if not args.etat or d["etat"] == args.etat]
+            for d in ds:
+                print(f"[{d['etat']}] {d['id']} ({d['projet'] or 'tous'}) {d['texte']}")
+            if not ds:
+                print("Rien.")
+        elif args.cmd == "demande":
+            d = controle.marquer_demande(args.id, args.etat, args.reponse)
+            print(f"{d['id']} : {d['etat']}")
+        elif args.cmd == "reglage":
+            print(controle.reglages()[args.cle])
         elif args.cmd == "page":
             page(not args.sans_navigateur)
     except (ValueError, OSError, json.JSONDecodeError) as e:

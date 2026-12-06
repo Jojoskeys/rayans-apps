@@ -10,6 +10,26 @@ Outil local (Python, sans dépendance). Les propositions restent sur le PC, dans
 **L'ouvrir** : menu Démarrer → **Rayans Equipe** (icône violette). Elle s'ouvre dans sa propre fenêtre et
 s'arrête quand on la ferme. Pour créer ou recréer le raccourci : `python installer.py` (`--retirer` pour l'enlever).
 
+## La salle de contrôle
+
+La page est une salle de contrôle sombre, avec une barre de gauche (Espace : Accueil, Lead, Équipe, Tâches, Review ;
+Studio : Jeux, Pitches, Market, Bibliothèque ; la grille des agents, allumés quand ils travaillent) et un onglet par jeu
+en haut.
+
+- **Accueil** : ce qui t'attend (fiches à valider, réponses du Lead), la barre « Demander au Lead », et à droite les
+  agents en direct, où en est chaque jeu (version, étape, sprint, bouton pour jouer) et les Studios permis aux agents.
+- **Lead** / **Tâches** : tes demandes au Lead (file `demandes.json`), lues par le skill (`equipe.py demandes`).
+- **Review** : galerie des propositions (images et vidéos, code et notes), filtres par état.
+- **Pitches** : les idées (`type: idee`), avec « en quoi c'est différent » et les chiffres du marché (`marche`).
+- **Market** : classements publics Roblox (Tendances, Les plus joués…), avec l'écart de joueurs depuis la dernière lecture.
+- **Bibliothèque** : les notes de chaque jeu que lisent les agents (règles, DA, leçons, backlog, vault `docs/`). Les
+  fichiers privés (`*.local.*`, « secret ») ne sont jamais montrés.
+- **Jeux** : chiffres Roblox du jeu, dernier commit, sprint, étape (cliquable).
+
+Réglages (`reglages.json` dans le dossier de l'équipe) : ton nom, `studios` (off, 1, 2, tous), `pause`, et pour chaque
+jeu son `dossier`, `placeId`, `universeId` et son `etape`. Réseau : seules les API publiques de Roblox sont lues
+(classements, chiffres du jeu, icônes), par le serveur, avec un cache de 10 min.
+
 ## L'équipe en direct
 
 L'onglet par défaut de la page montre en direct les agents Claude qui travaillent : le **directeur** (la
@@ -53,6 +73,9 @@ Approuvées, Appliquées, Refusées ; une note par proposition (ce qu'il faut ch
 python equipe.py proposer <fiche.json>
 python equipe.py etat [--projet P] [--etat attente|approuvee|refusee|changements|appliquee] [--json]
 python equipe.py marquer <projet> <id> <etat> [--note "…"]
+python equipe.py demandes [--etat en_file|en_cours|fait|annulee]
+python equipe.py demande <id> <etat> [--reponse "…"]
+python equipe.py reglage studios|pause|nom
 python equipe.py page [--sans-navigateur]
 ```
 Réglage : `EQUIPE_DOSSIER` pour un autre dossier que `Documents\Rayan's Équipe`.
