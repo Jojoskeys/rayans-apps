@@ -327,7 +327,7 @@ function renderDetail() {
   }
   box.hidden = false;
   if (e.explored && e.pending) {
-    box.innerHTML = `<h3>Variante explorée : ${esc(frSan(e.san))}</h3><div class="muted">Stockfish calcule ce coup (profondeur ${S.etat && S.etat.settings ? S.etat.settings.depth : 22})…</div>`;
+    box.innerHTML = `<h3>Variante explorée : ${esc(frSan(e.san))}</h3><div class="muted">Stockfish calcule ce coup (profondeur ${S.etat && S.etat.settings ? S.etat.settings.depth : 18})…</div>`;
     return;
   }
   if (e.explored && e.error) { box.innerHTML = `<h3>${esc(frSan(e.san))}</h3><div class="status bad">${esc(e.error)}</div>`; return; }
@@ -425,7 +425,7 @@ function renderExploreBanner() {
   $('explore-text').textContent = `Variante explorée ${from} : ${line || '(aucun coup)'}`;
 }
 
-function settingsDepth() { return S.etat && S.etat.settings ? S.etat.settings.depth : 22; }
+function settingsDepth() { return S.etat && S.etat.settings ? S.etat.settings.depth : 18; }
 
 function renderAnalysisCard(st) {
   const card = $('analysis-card');
@@ -440,7 +440,7 @@ function renderAnalysisCard(st) {
   const done = running ? st.done : (a ? a.analyzedPlies : 0);
   const status = $('analysis-status');
   const depth = settingsDepth();
-  const otherDepth = a && a.settings && a.settings.depth !== depth;
+  const otherDepth = a && a.settings && a.settings.depth < depth; // une analyse plus profonde reste valable
   $('btn-analyse-cancel').hidden = !(running || queued);
   $('btn-analyse-cancel').textContent = running ? 'Annuler' : 'Retirer de la file';
   $('btn-analyse').hidden = running || (a && a.complete && !otherDepth);
@@ -454,7 +454,7 @@ function renderAnalysisCard(st) {
   const err = st && st.errors && st.errors[S.gameId];
   if (running) { status.className = st.warning ? 'status warn' : 'status'; status.textContent = `Analyse en cours : ${done}/${total} demi-coups (${eng}, profondeur ${st.depth})…${st.warning ? ` ${st.warning}` : ''}`; }
   else if (queued) { status.className = 'status'; status.textContent = `En file d’attente (position ${qPos + 1} sur ${qItems.length}, profondeur ${qItems[qPos].depth})${st.queue.paused ? ' — file en pause' : ''}.${a && a.analyzedPlies ? ` Déjà fait : ${a.analyzedPlies}/${total} demi-coups.` : ''}`; }
-  else if (a && a.complete) { status.className = 'status ok'; status.textContent = `Analyse complète enregistrée : ${a.engine.name}, profondeur ${a.settings.depth}, MultiPV ${a.settings.multipv}, ${a.engine.threads} fil(s).${a.engine.fallback ? ` ${a.engine.fallback}` : ''}`; }
+  else if (a && a.complete) { status.className = 'status ok'; status.textContent = `Analyse complète enregistrée : ${a.engine.name}, profondeur ${a.settings.depth}, MultiPV ${a.settings.multipv}, ${a.engine.workers ? `${a.engine.workers} position(s) à la fois` : `${a.engine.threads} fil(s)`}.${a.engine.fallback ? ` ${a.engine.fallback}` : ''}`; }
   else if (a && a.analyzedPlies > 0) { status.className = 'status warn'; status.textContent = `Analyse partielle : ${a.analyzedPlies}/${total} demi-coups (profondeur ${a.settings.depth}). Vous pouvez la reprendre.${err ? ` Erreur : ${err}` : ''}`; }
   else if (total === 0) { status.className = 'status'; status.textContent = 'Partie sans coup : rien à analyser.'; $('btn-analyse').hidden = true; }
   else { status.className = err ? 'status bad' : 'status'; status.textContent = err ? `Échec de l’analyse : ${err}` : 'Partie non analysée.'; }
@@ -537,7 +537,7 @@ async function openGame(id, keepPly) {
     S.orientation = r.game.black.username.toLowerCase() === me ? 'black' : 'white';
   } else if (!keepPly) S.ply = 0;
   renderHead();
-  renderGames();
+  if (changed) renderGames(); // même partie rechargée : la liste (jusqu'à 600 lignes) ne change pas
   renderAll();
 }
 
@@ -558,8 +558,8 @@ function queuedIds() {
 }
 
 /**
- * Suivi permanent de la file : toutes les 0,8 s pendant un calcul, toutes les 5 s sinon.
- * La partie affichée est rechargée à chaque demi-coup calculé ; l'historique et le bilan à chaque partie terminée.
+ * Suivi permanent de la file : toutes les 0,5 s pendant un calcul, toutes les 5 s sinon.
+ * Pendant le calcul, la partie affichée est rechargée au plus toutes les 3 s ; l'historique et le bilan à chaque partie terminée.
  */
 function pollAnalysis() {
   clearTimeout(S.analysisPoll);
@@ -569,13 +569,13 @@ function pollAnalysis() {
       st = await api('/api/analyse');
       const prevQueued = queuedIds();
       lastStatus = st;
-      if (st.gameId === S.gameId && st.status === 'running' && st.done !== S.lastAnalysisDone) {
-        S.lastAnalysisDone = st.done;
+      if (st.gameId === S.gameId && st.status === 'running' && st.done !== S.lastAnalysisDone && Date.now() - (S.lastReload || 0) > 3000) {
+        S.lastAnalysisDone = st.done; S.lastReload = Date.now();
         await openGame(S.gameId, true);
       } else renderAnalysisCard(st);
       const processed = `${st.queue.processed}|${st.status}|${st.gameId}`;
       if (S.lastProcessed !== null && processed !== S.lastProcessed) {
-        if (S.gameId && st.status !== 'running') await openGame(S.gameId, true);
+        if (S.gameId && !(st.status === 'running' && st.gameId === S.gameId)) await openGame(S.gameId, true);
         S.bilanSummaries = null; S.bilanFor = null; exercises.invalidate();
         await loadGames();
         if (S.view === 'bilan') renderBilanView();
@@ -583,7 +583,7 @@ function pollAnalysis() {
       S.lastProcessed = processed;
       renderQueue(st);
     } catch (e) { /* serveur momentanément indisponible : nouvel essai */ }
-    S.analysisPoll = setTimeout(tick, st && st.status === 'running' ? 800 : 5000);
+    S.analysisPoll = setTimeout(tick, st && st.status === 'running' ? 500 : 5000);
   };
   tick();
 }
@@ -770,7 +770,7 @@ function renderSettings() {
   $('set-cloud').checked = s.useCloud; $('set-tb').checked = s.useTablebase;
   const depths = S.etat.depths || [12, 14, 16, 18, 20, 22, 24];
   for (const id of ['set-depth', 'lot-depth']) {
-    $(id).innerHTML = depths.map((d) => `<option value="${d}">${d}${d === 22 ? ' (référence)' : ''}</option>`).join('');
+    $(id).innerHTML = depths.map((d) => `<option value="${d}">${d}${d === 18 ? ' (conseillée)' : d >= 22 ? ' (plus lente)' : ''}</option>`).join('');
     $(id).value = String(s.depth);
   }
   $('set-multipv').textContent = s.multipv;

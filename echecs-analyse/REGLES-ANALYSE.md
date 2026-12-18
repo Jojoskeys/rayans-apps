@@ -6,22 +6,29 @@ inspirées de Chess.com et de Lichess, mais **indépendantes** de leurs résulta
 
 ## 1. Recherche moteur
 
-- Moteur : binaire natif officiel **Stockfish 19** (tag `sf_19`), piloté en UCI. Fils : nombre de cœurs − 1
-  (au moins 1, au plus 16). Table de hachage : 256 Mo.
-- Profondeur : **22 par défaut**, réglable (12, 14, 16, 18, 20, 22 ou 24) ; ci-dessous, « 22 » désigne la profondeur
-  choisie. Chaque analyse enregistre sa profondeur et la garde ; changer le réglage ne modifie pas les analyses
+- Moteur : binaire natif officiel **Stockfish 19** (tag `sf_19`), piloté en UCI. Pour l'analyse d'une partie, plusieurs moteurs
+  d'**un fil** (32 Mo chacun, priorité basse) se partagent les positions : nombre de cœurs logiques − 2, au moins 1, au
+  plus 12, et au plus un par Go de mémoire. Ils sont fermés dès que la file est vide. Les coups explorés à la main
+  utilisent un moteur séparé : cœurs − 1 fils (au plus 16), 256 Mo.
+- Profondeur : **18 par défaut**, réglable (12, 14, 16, 18, 20, 22 ou 24) ; ci-dessous, « 18 » désigne la profondeur
+  choisie. Une analyse déjà faite à une profondeur plus grande reste valable et n'est pas proposée à refaire ;
+  une analyse partielle plus profonde est reprise à sa profondeur. Chaque analyse enregistre sa profondeur et la garde ; changer le réglage ne modifie pas les analyses
   existantes. Une analyse moins profonde est plus rapide mais détecte moins d'erreurs.
 - Pour chaque demi-coup, depuis la position **avant** le coup :
-  1. recherche libre `go depth 22` avec `MultiPV 2` → meilleur coup (ligne 1) et deuxième coup (ligne 2) ;
+  1. une seule recherche libre `go depth 18` avec `MultiPV 2` → meilleur coup (ligne 1) et deuxième coup (ligne 2) ;
   2. si le coup joué est le premier coup de la ligne 1 ou de la ligne 2, son score est réutilisé ;
-  3. sinon, recherche complémentaire `go depth 22 searchmoves <coup joué>` avec `MultiPV 1`.
+  3. sinon, son score est celui de la **position suivante** (meilleure ligne, même profondeur), vu de l'autre camp :
+     `cp → −cp` ; adversaire maté en n → mat en n + 1 ; adversaire qui mate en n → maté en n. La position finale de la
+     partie n'est calculée que si le dernier coup en a besoin.
+- **Coups explorés** et réponses aux exercices : si le coup n'est dans aucune des deux lignes, recherche complémentaire
+  `go depth 18 searchmoves <coup>` avec `MultiPV 1`.
 - Les deux variantes principales et la variante du coup joué sont conservées.
-- Les scores UCI sont donnés du point de vue du **joueur au trait**, c'est-à-dire du joueur qui joue le coup
-  évalué : aucun changement de signe n'est nécessaire, pour les Blancs comme pour les Noirs. La barre
+- Les scores UCI sont donnés du point de vue du **joueur au trait** : le signe ne change que pour un score repris de la
+  position suivante. La barre
   d'évaluation convertit ensuite au point de vue des Blancs.
 - Positions terminales : une position sans coup légal n'est pas envoyée au moteur. Mat → score « maté » (`mate 0`),
   pat → 0. Le coup qui donne mat obtient le score `mate 1`.
-- Chaque demi-coup calculé est enregistré sur disque immédiatement, avec la version du moteur, la profondeur,
+- L'avancement est enregistré sur disque chaque seconde environ et à chaque arrêt (fin, pause, annulation), avec la version du moteur, la profondeur,
   le MultiPV, le nombre de fils et la mémoire. Une analyse interrompue reprend au premier demi-coup manquant
   si le moteur et les réglages sont identiques ; sinon elle est recommencée.
 
@@ -33,8 +40,9 @@ inspirées de Chess.com et de Lichess, mais **indépendantes** de leurs résulta
 - **Table de finales Lichess** (`tablebase.lichess.ovh`) : interrogée à 7 pièces ou moins, sans droit de roque.
   Elle donne le résultat exact (gain, nulle, perte) et les coups qui le préservent ; elle sert aux catégories
   « meilleur », « très bon » et « occasion manquée » (ci-dessous).
-- Classement chiffré : toujours à partir des scores de Stockfish local, comparés entre eux (même position,
-  même profondeur).
+- Classement chiffré : toujours à partir des scores de Stockfish local, calculés à la même profondeur.
+- Ces services sont interrogés à part (deux demandes à la fois au plus). Ils ne font jamais attendre le moteur, et
+  au plus 5 secondes à la fin d'une partie ; une analyse interrompue garde les calculs du moteur sans ces données.
 - Absence de réponse, quota (HTTP 429) ou panne : l'analyse locale continue sans ces données ; après un quota,
   le service est mis en pause 5 minutes.
 
@@ -118,7 +126,7 @@ variante du meilleur coup.
 - Un **lot** ajoute les N parties les plus récentes du joueur (filtres : cadence, couleur) qui ne sont pas déjà
   analysées complètement à cette profondeur ou plus, ni déjà dans la file.
 - **Analyser** sur une partie la place en tête : la partie en cours est interrompue et reprise plus tard au premier
-  demi-coup manquant (rien n'est perdu, sauf le demi-coup en cours de calcul).
+  demi-coup manquant (rien n'est perdu, sauf les positions en cours de calcul).
 - Au redémarrage de l'application, une file non vide est **en pause** (reprise par l'utilisateur).
 - Deux échecs consécutifs mettent la file en pause, avec le message d'erreur.
 - Le temps restant est estimé à partir de la durée moyenne par demi-coup mesurée sur cet ordinateur, à cette

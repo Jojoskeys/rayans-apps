@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Test de bout en bout sur une vraie partie publique Chess.com terminée, dans l'application Electron réelle :
- * import par l'API, analyse native à profondeur 22, classement, précisions, navigation du résumé,
+ * import par l'API, analyse native à profondeur 18, classement, précisions, navigation du résumé,
  * « Demander à Claude », coup exploratoire, retour à la partie, réouverture hors ligne après redémarrage.
  * Usage (Linux sans écran) : xvfb-run -a node test/e2e/run-e2e.js
  */
@@ -88,11 +88,11 @@ async function main() {
   assert.equal(report.analysis.engine.name, 'Stockfish 19');
   for (const p of report.plies) {
     assert.ok(p.analyzed, `demi-coup ${p.ply} analysé`);
-    assert.equal(p.best.depth, 22, `profondeur meilleur coup ${p.ply}`);
-    assert.equal(p.played.depth, 22, `profondeur coup joué ${p.ply}`);
+    assert.equal(p.best.depth, 18, `profondeur meilleur coup ${p.ply}`);
+    assert.equal(p.played.depth, 18, `profondeur coup joué ${p.ply}`);
   }
-  const sm = report.plies.filter((p) => p.played.source.includes('searchmoves')).length;
-  stepOk('analyse native profondeur 22', { demiCoups: report.plies.length, duree_s: Math.round((Date.now() - t1) / 1000), moteur: report.analysis.engine, rechercheSearchmoves: sm, ouverture: report.opening });
+  const sm = report.plies.filter((p) => p.played.source === 'position suivante').length;
+  stepOk('analyse native profondeur 18', { demiCoups: report.plies.length, duree_s: Math.round((Date.now() - t1) / 1000), moteur: report.analysis.engine, deduitsDeLaPositionSuivante: sm, ouverture: report.opening });
   await page.screenshot({ path: path.join(OUT, '1-analyse.png') });
 
   // 3. Classement d'un coup et précisions
@@ -182,7 +182,7 @@ async function main() {
     const c = await fetch('/api/explorer', { method: 'POST', headers: { 'X-Jeton': sessionStorage.getItem('jeton'), 'Content-Type': 'application/json' }, body: JSON.stringify({ fen, uci }) });
     return c.json();
   }, { fen: worst.fenBefore, uci: other });
-  assert.equal(evalAlt.played.depth, 22);
+  assert.equal(evalAlt.played.depth, 18);
   assert.ok(evalAlt.classification && evalAlt.classification.label);
   await page.click('#btn-back-game');
   await page.waitForSelector('#explore-banner[hidden]', { state: 'attached' });

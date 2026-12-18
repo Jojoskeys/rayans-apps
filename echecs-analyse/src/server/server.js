@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { createStore } = require('./store');
-const { Engine } = require('./engine');
+const { Engine, workerCount } = require('./engine');
 const { createExternal } = require('./external');
 const { createImporter } = require('./importer');
 const { createAnalyzer, DEFAULT_SETTINGS, DEPTHS } = require('./analyzer');
@@ -36,9 +36,10 @@ function startServer(opts) {
   const openings = createOpenings(JSON.parse(fs.readFileSync(openingsFile, 'utf8')));
   const external = createExternal(fetchImpl);
   const engine = new Engine(stockfishPath, engineOptions);
+  const createWorkers = () => Array.from({ length: workerCount() }, () => new Engine(stockfishPath, { ...engineOptions, threads: 1, hash: 32, background: true }));
   const getSettings = () => ({ ...DEFAULT_SETTINGS, ...store.loadSettings() });
   const importer = createImporter({ store, fetchImpl });
-  const analyzer = createAnalyzer({ store, engineRef: () => engine, external, getSettings, openings });
+  const analyzer = createAnalyzer({ store, engineRef: () => engine, createWorkers, external, getSettings, openings });
   const summaries = createSummaries({ store, openings, getSettings });
   const token = crypto.randomBytes(24).toString('hex');
   let actualPort = null;
@@ -94,6 +95,21 @@ function startServer(opts) {
     return out;
   }
 
+  // Derniers rapports affichés : rejouer toutes les variantes prend environ 0,2 s par partie.
+  const reports = new Map();
+  function reportOf(game) {
+    const a = store.loadAnalysis(game.id);
+    const s = getSettings();
+    const key = a ? `${a.updatedAt}|${a.createdAt}|${a.plies.length}|${!!a.complete}|${s.leniency}` : 'aucune';
+    const hit = reports.get(game.id);
+    if (hit && hit.key === key && hit.pgn === game.pgn) return hit.report;
+    const report = buildReport(game, a, openings, s);
+    reports.delete(game.id);
+    reports.set(game.id, { key, pgn: game.pgn, report });
+    if (reports.size > 20) reports.delete(reports.keys().next().value);
+    return report;
+  }
+
   function gameList(username) {
     const games = Object.values(store.loadGames(username));
     const analyzed = store.listAnalyses();
@@ -138,8 +154,7 @@ function startServer(opts) {
     if (m === 'GET' && mm) {
       const g = store.findGame(mm[1]);
       if (!g) return send(res, 404, { error: 'Partie introuvable' });
-      const report = buildReport(g, store.loadAnalysis(g.id), openings, getSettings());
-      return send(res, 200, { game: g, report });
+      return send(res, 200, { game: g, report: reportOf(g) });
     }
     mm = p.match(/^\/api\/analyse\/([A-Za-z0-9_.-]+)\/lancer$/);
     if (m === 'POST' && mm) {
