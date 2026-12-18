@@ -2,6 +2,7 @@
 // (fonctionnement hors ligne). Publié sur GitHub Pages par .github/workflows/mobile.yml.
 import { build } from "esbuild";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,6 +58,7 @@ export const PAGES = [
   { id: "langues", title: "Langues", entry: "src/apps/langues.tsx", root: "root", copy: [{ from: "../langues/public/logo.svg", to: "logo.svg" }, ...pictos("langues")] },
   { id: "lecture", title: "Lecture", entry: "src/apps/lecture.tsx", root: "root", copy: [{ from: "../lecture/public/logo.svg", to: "logo.svg" }, ...pictos("lecture")] },
   { id: "culture", title: "Culture", entry: "src/apps/culture.tsx", root: "root", copy: [{ from: "../culture/public/logo.svg", to: "logo.svg" }, ...pictos("culture")] },
+  { id: "mots", title: "Mots", entry: "src/apps/mots.tsx", root: "root", copy: [{ from: "../mots/public/logo.svg", to: "logo.svg" }, ...pictos("mots")] },
   { id: "echecs-vision", title: "Échecs Vision", entry: "src/apps/echecs-vision.tsx", root: "root", copy: [{ from: "../echecs-vision/public/logo.svg", to: "logo.svg" }, ...pictos("echecs-vision")] },
   { id: "papiers", title: "Papiers", entry: "src/apps/papiers.tsx", root: "racine" },
   { id: "favoris", title: "Favoris", entry: "src/apps/favoris.tsx", root: "racine" },
@@ -66,7 +68,8 @@ export const PAGES = [
 ];
 
 const tauriStub = join(root, "src/stubs/tauri.ts");
-const BUILD = new Date().toISOString();
+// Date du dernier commit, pas de la construction : deux constructions du même code donnent les mêmes fichiers.
+const BUILD = execFileSync("git", ["log", "-1", "--format=%cI"], { cwd: root, encoding: "utf8" }).trim();
 for (const p of PAGES) {
   const dir = join(out, p.id);
   mkdirSync(dir, { recursive: true });
@@ -156,38 +159,14 @@ self.addEventListener("notificationclick", (e) => {
 const publieArene = join(root, "../arene/publie");
 if (existsSync(publieArene)) cpSync(publieArene, join(out, "arene"), { recursive: true });
 
-// Service worker : liste de tous les fichiers, mise en cache à l'installation (fichier par fichier : un échec
-// n'empêche pas l'installation, sinon iOS n'active jamais le service et les notifications ne marchent pas), réseau d'abord pour les pages.
+// Service worker (scripts/service-worker.js) : reçoit la liste des fichiers avec l'empreinte de leur contenu, pour ouvrir
+// l'app sans réseau et ne retélécharger que ce qui a changé. Même contenu : même version, aucune mise à jour.
 const files = [];
 const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else files.push(relative(out, p).replaceAll("\\", "/")); } };
 walk(out);
-const hash = createHash("sha256");
-for (const f of files.sort()) hash.update(f);
-const version = hash.digest("hex").slice(0, 12) + "-" + Date.now().toString(36);
-writeFileSync(join(out, "sw.js"), `// Rayan's Mobile, version ${version}
-const CACHE = "rayans-mobile-${version}";
-const FILES = ${JSON.stringify(["./", ...files.map((f) => "./" + f.replace(/index\.html$/, ""))])};
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(FILES.map((f) => c.add(new Request(f, { cache: "reload" }))))).then(() => self.skipWaiting())); });
-self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
-// Notifications envoyées par le veilleur (GitHub Actions) : affichage, et ouverture de l'app au toucher.
-self.addEventListener("push", (e) => {
-  let m = { title: "Rayan", body: "", url: "./", tag: undefined };
-  try { m = { ...m, ...e.data.json() }; } catch { if (e.data) m.body = e.data.text(); }
-  e.waitUntil(self.registration.showNotification(m.title, { body: m.body, tag: m.tag, data: { url: m.url }, icon: "icon.png", badge: "icon.png" }));
-});
-self.addEventListener("notificationclick", (e) => {
-  e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || "./";
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => { for (const c of cs) if ("focus" in c) { c.navigate(url); return c.focus(); } return self.clients.openWindow(url); }));
-});
-self.addEventListener("fetch", (e) => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin) return; // GitHub, ADE… : jamais mis en cache
-  if (e.request.mode === "navigate") {
-    e.respondWith(fetch(e.request).then((r) => { const c = r.clone(); caches.open(CACHE).then((k) => k.put(e.request, c)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true })));
-  } else {
-    e.respondWith(caches.match(e.request).then((m) => m || fetch(e.request)));
-  }
-});
-`);
+const empreintes = {};
+for (const f of files.sort()) empreintes["./" + f.replace(/index\.html$/, "")] = createHash("sha256").update(readFileSync(join(out, f))).digest("hex");
+const serviceWorker = readFileSync(join(root, "scripts/service-worker.js"), "utf8");
+const version = createHash("sha256").update(JSON.stringify(empreintes)).update(serviceWorker).digest("hex").slice(0, 16);
+writeFileSync(join(out, "sw.js"), `const VERSION = ${JSON.stringify(version)};\nconst FICHIERS = ${JSON.stringify(empreintes)};\n${serviceWorker}`);
 console.log(`Rayan's Mobile construit dans dist/ (${PAGES.length} pages, ${files.length} fichiers, version ${version})`);

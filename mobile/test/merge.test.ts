@@ -196,6 +196,15 @@ test("Calme : respirations et « 3 choses bien » du PC et de l'iPhone gardées 
   assert.deepEqual(m.gratitudes.map((g: { id: string }) => g.id), ["g"]);
 });
 
+test("Mots : mots appris et phrases du PC et de l'iPhone gardés tous les deux", () => {
+  const carte = (id: string, maj: number) => ({ id, etape: 1, due: 5, vues: 1, justes: 1, connu: false, ajoutee: 1, maj });
+  const a = { format: "rayans-mots", version: 1, cartes: [carte("corroborer", 2)], phrases: [{ id: "p1", mots: ["corroborer"], texte: "Du PC.", at: 1 }] };
+  const b = { format: "rayans-mots", version: 1, cartes: [carte("nuancer", 3)], phrases: [{ id: "p2", mots: ["nuancer"], texte: "De l'iPhone.", at: 2 }] };
+  const m = JSON.parse(mergeText("mots", null, JSON.stringify(a), JSON.stringify(b))!);
+  assert.deepEqual(m.cartes.map((c: { id: string }) => c.id), ["corroborer", "nuancer"]);
+  assert.equal(m.phrases.length, 2);
+});
+
 test("Culture : cartes et réponses du PC et de l'iPhone gardées toutes les deux", () => {
   const vide = { format: "rayans-culture", version: 1 };
   const a = { ...vide, reponses: [{ id: "r1", at: 1, carte: "q1", juste: true, niveau: 1 }] };

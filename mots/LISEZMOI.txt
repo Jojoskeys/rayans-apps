@@ -1,0 +1,13 @@
+Rayan's Mots
+============
+
+Un nouveau mot par jour, à comprendre, à retenir et à savoir employer (environ 5 minutes) : deviner le sens, lire
+la définition et la nuance, retrouver le mot de mémoire, puis écrire sa propre phrase. Chaque mot revient après 1, 3,
+7, 14, 30 puis 60 jours.
+
+Lancer : double-cliquer sur « Rayans Mots.exe » (ou passer par Rayan's Launcher).
+Nécessite Microsoft Edge WebView2, déjà présent sur Windows 10 et 11 à jour.
+
+Les données restent sur ce PC, dans :
+  %APPDATA%\fr.rayan.mots\mots.json
+avec la version précédente (mots.bak.json) et une copie par jour (dossier « sauvegardes », 14 jours).

@@ -226,7 +226,7 @@ export function Palette({ snap, external, onClose, handlers }: { snap: Snapshot;
               onMouseMove={() => setSel(i)}
               onClick={() => void run(c)}
             >
-              <span className="palette-icon">{c.app ? <AppIcon app={c.app} refresh={snap.catalog.fetchedAt} size={28} /> : <Icon name={c.icon ?? "catalog"} size={16} />}</span>
+              <span className="palette-icon">{c.app ? <AppIcon app={c.app} size={28} /> : <Icon name={c.icon ?? "catalog"} size={16} />}</span>
               <span className="palette-title">{c.title}</span>
               {c.hint && <span className="palette-hint">{c.hint}</span>}
               {c.app && c.icon && <span className="palette-kind"><Icon name={c.icon} size={14} /></span>}

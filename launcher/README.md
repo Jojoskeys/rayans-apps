@@ -487,6 +487,10 @@ reconstruire le launcher.
 
 ## Espaces, logiciels perso, historique, stockage, atelier et migration
 
+- **Rangement** : favoris, 4 dernières applications lancées, puis sections (quotidien, foi, apprendre…), réglables
+  dans les Paramètres. Les sections sont dans `src/groupes.ts`, les mêmes que sur l'iPhone
+  (`mobile/src/shared/apps.ts`) : y ajouter toute nouvelle application, sinon elle va dans « Autres ».
+- **Tuiles** : un clic lance l'application ; clic droit ou bouton « i » pour sa fiche.
 - **Mes logiciels** (page « Installées ») : ajoutez un programme Windows (`.exe` lancé directement, raccourci `.lnk`
   ouvert par Windows), une application portable, un site web ou un dossier. Badge « ajouté à la main ». Rien n'est
   copié : le launcher garde seulement le chemin.

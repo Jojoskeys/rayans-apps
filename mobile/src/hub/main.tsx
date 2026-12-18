@@ -2,7 +2,7 @@
 import { StrictMode, useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { getConfig, onStatus, setConfig, setupKey, syncApp, testConfig, type SyncStatus } from "../shared/sync.ts";
-import { APPS, type MobileApp } from "../shared/apps.ts";
+import { APPS, GROUPES, type MobileApp } from "../shared/apps.ts";
 import { Notifications } from "./Notifications.tsx";
 import { Personnaliser } from "./Personnaliser.tsx";
 import { IconeApp } from "./IconeApp.tsx";
@@ -125,10 +125,18 @@ function Accueil({ a, visibles, st }: { a: ReturnType<typeof lireApparence>; vis
         <>
           <h2 className="section">★ Favoris</h2>
           <ul className={`tuiles favoris taille-${a.tailleTuiles}`}>{favoris.map((x) => <Tuile key={x.id} x={x} />)}</ul>
-          {apps.length > 0 && <h2 className="section">Autres apps</h2>}
+          {apps.length > 0 && !a.sections && <h2 className="section">Autres apps</h2>}
         </>
       )}
-      <ul className={`tuiles ${a.disposition} taille-${a.tailleTuiles}`}>{apps.map((x) => <Tuile key={x.id} x={x} />)}</ul>
+      {a.sections ? GROUPES.map((g) => {
+        const liste = apps.filter((x) => x.groupe === g.id);
+        return liste.length > 0 && (
+          <section key={g.id} aria-label={g.nom}>
+            <h2 className="section">{g.nom}</h2>
+            <ul className={`tuiles ${a.disposition} taille-${a.tailleTuiles}`}>{liste.map((x) => <Tuile key={x.id} x={x} />)}</ul>
+          </section>
+        );
+      }) : <ul className={`tuiles ${a.disposition} taille-${a.tailleTuiles}`}>{apps.map((x) => <Tuile key={x.id} x={x} />)}</ul>}
       {a.afficherEtat && <p className="etat">{st?.configured ? (st.lastSync ? `Synchronisé ${new Date(st.lastSync).toLocaleString("fr-FR", { weekday: "short", hour: "2-digit", minute: "2-digit" })}` : "Pas encore synchronisé") : "Synchronisation non configurée : tes données restent sur ce téléphone."}{st?.state === "erreur" ? ` · ${st.message}` : ""}</p>}
     </>
   );
@@ -232,9 +240,13 @@ appliquerApparence();
 }
 createRoot(document.getElementById("racine")!).render(<StrictMode><Hub /></StrictMode>);
 if ("serviceWorker" in navigator) {
-  // Nouvelle version installée pendant que l'app est ouverte : on recharge une fois pour l'utiliser tout de suite.
+  // Nouvelle version installée pendant que l'app est ouverte : on recharge une fois, tout de suite si rien n'a encore
+  // été touché, sinon quand l'app passe en arrière-plan (jamais au milieu d'une saisie).
   const hadController = !!navigator.serviceWorker.controller;
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+  let touche = false, reloaded = false, attend = false;
+  const recharger = () => { if (!reloaded) { reloaded = true; location.reload(); } };
+  for (const t of ["pointerdown", "keydown"]) addEventListener(t, () => { touche = true; }, { once: true });
+  document.addEventListener("visibilitychange", () => { if (attend && document.hidden) recharger(); });
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!hadController) return; if (touche) attend = true; else recharger(); });
   void navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((r) => r.update()).catch(() => {});
 }

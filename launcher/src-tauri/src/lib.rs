@@ -46,7 +46,8 @@ fn create_local_catalog(app: &tauri::App, core: &Core) -> Result<(), Box<dyn std
 type CoreState = Arc<Core>;
 type CmdResult<T> = Result<T, hangar_core::ErrorInfo>;
 
-#[tauri::command]
+// Lectures du disque hors du fil de la fenêtre : elle ne se fige jamais.
+#[tauri::command(async)]
 fn get_snapshot(core: State<CoreState>) -> Snapshot {
     core.snapshot()
 }
@@ -323,7 +324,7 @@ fn find_launcher_update(app: &tauri::AppHandle, core: &Core) -> Option<local::La
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn launcher_update(app: tauri::AppHandle, core: State<CoreState>) -> Option<local::LauncherUpdate> {
     find_launcher_update(&app, &core)
 }
@@ -387,7 +388,7 @@ fn dismiss_error(core: State<CoreState>, id: String) {
     core.clear_error(&id)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_image(core: State<CoreState>, id: String, kind: String) -> Option<String> {
     core.image_data_url(&id, &kind)
 }

@@ -18,6 +18,8 @@ export interface Apparence {
   masquees: string[];
   disposition: "grille" | "liste";
   afficherEtat: boolean;
+  /** Accueil rangé par sections (Au quotidien, Foi, Apprendre…). */
+  sections: boolean;
   /** Bouton d'accueil flottant dans les apps. */
   boutonAccueil: "gauche" | "droite";
   /** Apps favorites : en grand, en haut de l'accueil. */
@@ -38,7 +40,7 @@ export const COULEURS: { nom: string; valeur: string }[] = [
 
 export const APPARENCE_DEPART: Apparence = {
   theme: "sombre", accent: "#5B8DEF", taille: 1, prenom: "Rayan", afficherDate: true, ordre: [], masquees: [], disposition: "grille",
-  afficherEtat: true, boutonAccueil: "gauche", icone: { modele: "origine" },
+  afficherEtat: true, sections: true, boutonAccueil: "gauche", icone: { modele: "origine" },
   favoris: [], demarrage: "", reprendre: true, tailleTuiles: "normales",
 };
 
@@ -62,7 +64,7 @@ export function lireApparence(): Apparence {
 
 export function nettoyerApparence(r: Partial<Apparence>): Apparence {
   const d = APPARENCE_DEPART;
-  const liste = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 30) : []);
+  const liste = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 100) : []);
   return {
     theme: r.theme === "clair" || r.theme === "auto" ? r.theme : "sombre",
     accent: typeof r.accent === "string" && /^#[0-9a-f]{6}$/i.test(r.accent) ? r.accent : d.accent,
@@ -72,6 +74,7 @@ export function nettoyerApparence(r: Partial<Apparence>): Apparence {
     ordre: liste(r.ordre), masquees: liste(r.masquees),
     disposition: r.disposition === "liste" ? "liste" : "grille",
     afficherEtat: r.afficherEtat !== false,
+    sections: r.sections !== false,
     boutonAccueil: r.boutonAccueil === "droite" ? "droite" : "gauche",
     favoris: liste(r.favoris),
     demarrage: typeof r.demarrage === "string" && /^[a-z0-9-]{0,30}$/.test(r.demarrage) ? r.demarrage : "",

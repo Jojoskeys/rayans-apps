@@ -20,6 +20,8 @@ export interface Prefs {
   showNotes: boolean;
   showStats: boolean;
   sort: "catalogue" | "nom" | "installees" | "maj";
+  /** Catalogue et installées rangés par sections (quotidien, foi, apprendre…). */
+  sections: boolean;
   startPage: "favorites" | "catalog" | "installed";
   /** Affichage des applications : grandes cartes, tuiles compactes ou liste. */
   view: "cartes" | "tuiles" | "liste";
@@ -45,6 +47,7 @@ export const DEFAULT_PREFS: Prefs = {
   showNotes: true,
   showStats: true,
   sort: "catalogue",
+  sections: true,
   startPage: "catalog",
   view: "tuiles",
   iconSize: 56,

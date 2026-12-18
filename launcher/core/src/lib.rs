@@ -21,6 +21,7 @@ pub use catalog::{Catalog, CatalogApp, TrustPolicy};
 pub use error::{Error, ErrorInfo, Result};
 
 use base64::Engine;
+use futures_util::StreamExt;
 use serde::Serialize;
 use state::*;
 use std::collections::{HashMap, HashSet};
@@ -86,6 +87,9 @@ pub struct AppView {
     pub update_rule_custom: bool,
     /// Code de sortie du dernier lancement (None : jamais lancée, ou arrêtée sans code).
     pub last_exit_code: Option<i32>,
+    /// Empreinte du visuel en cache (None : absent) : l'interface ne le redemande que s'il a changé.
+    pub icon_rev: Option<String>,
+    pub image_rev: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -611,14 +615,23 @@ impl Core {
                 .collect()
         };
         let _ = std::fs::create_dir_all(self.paths.images());
-        for (id, kind, url) in list {
-            let Ok(u) = Url::parse(&url) else { continue };
-            if let Ok(Some(bytes)) = net::fetch_bytes(&self.http, &u, MAX_IMAGE_BYTES).await {
-                if sniff_mime(&bytes).is_some() {
-                    let _ = util::write_atomic(&self.paths.images().join(format!("{id}-{kind}")), &bytes);
+        futures_util::stream::iter(list)
+            .for_each_concurrent(6, |(id, kind, url)| async move {
+                let Ok(u) = Url::parse(&url) else { return };
+                let Ok(Some(bytes)) = net::fetch_bytes(&self.http, &u, MAX_IMAGE_BYTES).await else { return };
+                let path = self.paths.images().join(format!("{id}-{kind}"));
+                // Un visuel identique n'est pas réécrit : son empreinte (date, taille) reste la même.
+                if sniff_mime(&bytes).is_some() && std::fs::read(&path).ok().as_deref() != Some(&bytes[..]) {
+                    let _ = util::write_atomic(&path, &bytes);
                 }
-            }
-        }
+            })
+            .await;
+    }
+
+    fn image_rev(&self, id: &str, kind: &str) -> Option<String> {
+        let m = std::fs::metadata(self.paths.images().join(format!("{id}-{kind}"))).ok()?;
+        let t = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?;
+        Some(format!("{}-{}", t.as_millis(), m.len()))
     }
 
     /// Visuel en cache sous forme d'URL `data:` (disponible hors ligne).
@@ -637,11 +650,28 @@ impl Core {
     // ----- Vue ---------------------------------------------------------------------------------
 
     pub fn snapshot(&self) -> Snapshot {
+        // Lectures du disque avant de prendre le verrou : elles ne bloquent ni un lancement ni un téléchargement.
+        let ids: HashMap<String, Option<PathBuf>> = {
+            let inner = self.lock();
+            let installed = inner.installed.apps.keys().map(|id| (id.clone(), None));
+            let cat = inner.catalog.iter().flat_map(|c| &c.catalog.apps);
+            installed.chain(cat.map(|a| (a.id.clone(), Some(self.partial_path(a))))).collect()
+        };
+        let disk: HashMap<String, _> = ids
+            .into_iter()
+            .map(|(id, partial)| {
+                let b = backup::list(&self.paths, &id);
+                let partial = partial.and_then(|p| std::fs::metadata(p).ok()).map(|m| m.len()).filter(|n| *n > 0);
+                let last = b.first().map(|b| b.created_at.clone());
+                let seen = (b.len(), last, self.image_rev(&id, "icon"), self.image_rev(&id, "image"), partial);
+                (id, seen)
+            })
+            .collect();
         let inner = self.lock();
         let mut apps = Vec::new();
         let view = |id: &str, ca: Option<&CatalogApp>, ia: Option<&InstalledApp>| -> AppView {
             let installed_v = ia.map(|a| &a.current.version);
-            let backups = backup::list(&self.paths, id);
+            let (backup_count, last_backup_at, icon_rev, image_rev, partial) = disk.get(id).cloned().unwrap_or_default();
             AppView {
                 id: id.to_string(),
                 name: ca.map(|a| a.name.clone()).or(ia.map(|a| a.name.clone())).unwrap_or_default(),
@@ -673,14 +703,16 @@ impl Core {
                 partial_bytes: if inner.tasks.contains_key(id) {
                     None
                 } else {
-                    ca.and_then(|a| std::fs::metadata(self.partial_path(a)).ok()).map(|m| m.len()).filter(|n| *n > 0)
+                    partial
                 },
                 last_error: inner.errors.get(id).cloned(),
                 data_dir: self.paths.data_dir(id).display().to_string(),
                 previous_version: ia.and_then(|a| a.previous.as_ref()).map(|p| p.version.to_string()),
                 held_version: ia.and_then(|a| a.held_version.as_ref()).map(|v| v.to_string()),
-                backup_count: backups.len(),
-                last_backup_at: backups.first().map(|b| b.created_at.clone()),
+                backup_count,
+                last_backup_at,
+                icon_rev,
+                image_rev,
                 update_rule: inner.profile.updates.rule_for(id).to_string(),
                 update_rule_custom: inner.profile.updates.per_app.contains_key(id),
                 last_exit_code: inner.last_exit.get(id).copied().flatten(),

@@ -31,6 +31,8 @@ export function Icon({ name, size = 18 }: { name: string; size?: number }) {
       return (<svg {...p}><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z" /><path d="m8.8 12 2.2 2.2 4.2-4.4" /></svg>);
     case "close":
       return (<svg {...p}><path d="M6 6l12 12M18 6 6 18" /></svg>);
+    case "info":
+      return (<svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.8v.2" /></svg>);
     case "check":
       return (<svg {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>);
     case "box":
@@ -97,30 +99,31 @@ export function Logo() {
 
 // ----- Visuels ----------------------------------------------------------------------------------
 
-const imageCache = new Map<string, string | null>();
+const imageCache = new Map<string, string>();
 
-export function useImage(id: string, kind: "icon" | "image", version: string | null): string | null {
-  const key = `${id}:${kind}:${version}`;
-  const [src, setSrc] = useState<string | null>(imageCache.get(key) ?? null);
+function useImage(id: string, kind: "icon" | "image", rev: string | null): string | null {
+  const key = `${id}:${kind}`;
+  const [src, setSrc] = useState<string | null>(imageCache.get(`${key}:${rev}`) ?? null);
   useEffect(() => {
-    let alive = true;
-    if (imageCache.has(key)) {
-      setSrc(imageCache.get(key)!);
+    const connue = imageCache.get(`${key}:${rev}`);
+    if (connue || !rev) {
+      setSrc(connue ?? null);
       return;
     }
+    let alive = true;
     api.image(id, kind).then((s) => {
-      imageCache.set(key, s);
+      if (s) imageCache.set(`${key}:${rev}`, s);
       if (alive) setSrc(s);
     }).catch(() => {});
     return () => {
       alive = false;
     };
-  }, [key, id, kind]);
+  }, [key, rev, id, kind]);
   return src;
 }
 
-export function AppIcon({ app, refresh, size = 44 }: { app: AppView; refresh: string | null; size?: number }) {
-  const src = useImage(app.id, "icon", refresh);
+export function AppIcon({ app, size = 44 }: { app: AppView; size?: number }) {
+  const src = useImage(app.id, "icon", app.iconRev);
   return src ? (
     <img className="app-icon" src={src} width={size} height={size} alt="" />
   ) : (
@@ -128,8 +131,8 @@ export function AppIcon({ app, refresh, size = 44 }: { app: AppView; refresh: st
   );
 }
 
-export function Visual({ app, refresh, className }: { app: AppView; refresh: string | null; className: string }) {
-  const src = useImage(app.id, "image", refresh);
+export function Visual({ app, className }: { app: AppView; className: string }) {
+  const src = useImage(app.id, "image", app.imageRev);
   return (
     <div className={`visual ${className}`}>
       {src ? <img src={src} alt="" /> : <div className="visual-fallback"><Icon name="box" size={42} /></div>}

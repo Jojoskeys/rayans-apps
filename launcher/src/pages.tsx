@@ -268,7 +268,7 @@ export function WorkspacesPage({ snap, onToast }: { snap: Snapshot; onToast: Toa
                   const app = i.kind === "app" ? snap.apps.find((a) => a.id === i.target) : undefined;
                   return (
                     <li key={n} className={l.missing ? "missing" : ""}>
-                      {app ? <AppIcon app={app} refresh={snap.catalog.fetchedAt} size={22} /> : <Monogram name={l.name} kind={l.kind} size={22} />}
+                      {app ? <AppIcon app={app} size={22} /> : <Monogram name={l.name} kind={l.kind} size={22} />}
                       <span>{l.name}</span>
                       {l.missing && <span className="muted small">non installée</span>}
                     </li>
@@ -314,7 +314,7 @@ function WorkspaceEditor({ snap, initial, busy, onSave, onCancel }: { snap: Snap
         {installed.map((a) => (
           <label key={a.id} className="pick">
             <input type="checkbox" checked={has({ kind: "app", target: a.id })} onChange={() => toggle({ kind: "app", target: a.id })} />
-            <AppIcon app={a} refresh={snap.catalog.fetchedAt} size={22} /> {a.name}
+            <AppIcon app={a} size={22} /> {a.name}
           </label>
         ))}
       </div>
@@ -999,7 +999,7 @@ export function WorkshopPage({ snap, onToast, onOpenApp }: { snap: Snapshot; onT
                   <div className="card-visual visual"><div className="visual-fallback"><Icon name="box" size={42} /></div></div>
                   <div className="card-body">
                     <div className="card-title">
-                      {snap.apps.some((a) => a.id === m.id) ? <AppIcon app={preview} refresh={snap.catalog.fetchedAt} size={48} /> : <Monogram name={preview.name} kind="program" size={48} />}
+                      {snap.apps.some((a) => a.id === m.id) ? <AppIcon app={preview} size={48} /> : <Monogram name={preview.name} kind="program" size={48} />}
                       <div><h2>{preview.name}</h2></div>
                     </div>
                     <p className="desc">{preview.description || <span className="muted">Description manquante</span>}</p>
