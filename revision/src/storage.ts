@@ -62,6 +62,12 @@ export async function loadDb(): Promise<LoadResult> {
       );
     }
   }
+  // Fichier principal disparu : la copie de secours avant de repartir de zéro (sinon elle serait écrasée).
+  if (raw.backup !== null) {
+    try {
+      return { db: parseDb(raw.backup), notice: "Le fichier de données avait disparu : la copie de secours a été chargée.", firstRun: false, dir: raw.dir };
+    } catch { /* secours illisible lui aussi : nouveau départ */ }
+  }
   const db = sampleDb();
   await saveDb(db);
   return { db, notice: null, firstRun: true, dir: raw.dir };

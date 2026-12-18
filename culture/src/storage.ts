@@ -38,6 +38,12 @@ export async function loadDb(): Promise<LoadResult> {
       throw new Error(`Le fichier de données (${raw.dir}) est illisible : ${(e as Error).message} Il n'a pas été modifié.`);
     }
   }
+  // Fichier principal disparu : la copie de secours avant de repartir de zéro (sinon elle serait écrasée).
+  if (raw.backup !== null) {
+    try {
+      return { db: parseDb(raw.backup), notice: "Le fichier de données avait disparu : la copie de secours a été chargée.", firstRun: false };
+    } catch { /* secours illisible lui aussi : nouveau départ */ }
+  }
   const db = emptyDb();
   await saveDb(db);
   return { db, notice: null, firstRun: true };
