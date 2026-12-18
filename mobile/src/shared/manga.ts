@@ -54,14 +54,25 @@ export function nettoyerManga(brut: unknown): MangaData {
     statut: STATUTS.some((x) => x.id === s.statut) ? s.statut : "en-cours",
     plateforme: plateforme(s.plateforme) ? s.plateforme : "", cree: n(s.cree), maj: n(s.maj),
   }));
-  const ids = new Set(series.map((s) => s.id));
-  const livres = liste("livres").filter((l) => ids.has(l.serie) && n(l.pages) >= 1).map((l): Livre => ({
+  // Même série ajoutée sur le PC et sur le téléphone : réunie sous la plus ancienne des deux.
+  const memeSerie = new Map<string, string>(), gardees: Serie[] = [];
+  for (const s of [...series].sort((a, b) => a.cree - b.cree || (a.id < b.id ? -1 : 1))) {
+    const deja = gardees.find((x) => ordreNaturel(x.nom, s.nom) === 0);
+    if (deja) memeSerie.set(s.id, deja.id); else gardees.push(s);
+  }
+  const ids = new Set(gardees.map((s) => s.id));
+  const suivis = new Map<string, Suivi>();
+  for (const s of liste("suivis")) {
+    const id = memeSerie.get(s.id) ?? s.id;
+    if (ids.has(id) && n(s.maj) >= (suivis.get(id)?.maj ?? 0)) suivis.set(id, { id, tome: nombre(s.tome), chapitre: nombre(s.chapitre), page: nombre(s.page), maj: n(s.maj) });
+  }
+  // Livre déplacé : un peu plus récent, pour que ce rangement l'emporte aussi sur l'autre appareil.
+  const livres = liste("livres").map((l) => (memeSerie.has(l.serie) ? { ...l, serie: memeSerie.get(l.serie), maj: n(l.maj) + 1 } : l)).filter((l) => ids.has(l.serie) && n(l.pages) >= 1).map((l): Livre => ({
     id: l.id, serie: l.serie, titre: propre(l.titre) || "Sans titre", tome: nombre(l.tome), pages: Math.floor(l.pages), ajoute: n(l.ajoute), maj: n(l.maj),
   }));
   const pages = new Map(livres.map((l) => [l.id, l.pages]));
   return {
-    series, livres,
-    suivis: liste("suivis").filter((s) => ids.has(s.id)).map((s): Suivi => ({ id: s.id, tome: nombre(s.tome), chapitre: nombre(s.chapitre), page: nombre(s.page), maj: n(s.maj) })),
+    series: series.filter((s) => ids.has(s.id)), livres, suivis: [...suivis.values()],
     positions: liste("positions").filter((p) => pages.has(p.id)).map((p): Position => ({
       id: p.id, page: borner(Math.floor(n(p.page)), 0, pages.get(p.id)! - 1), part: borner(n(p.part), 0, 1), fini: p.fini === true, maj: n(p.maj),
     })),

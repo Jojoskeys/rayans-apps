@@ -148,6 +148,19 @@ test("Fusion : renommer ici et lire là-bas sont gardés tous les deux ; une sup
   assert.deepEqual(fusion(supprimerSerie(base, "a"), base), MANGA_VIDE);
 });
 
+test("Même série ajoutée sur le PC et le téléphone : une seule, au suivi le plus récent, livres gardés partout", () => {
+  const tel = lu(poserLivre(noterSuivi(ajouterSerie(MANGA_VIDE, "Ma Série", 5, "t"), "t", { chapitre: 100 }, 6), livre("t1", "t", 1)), "t1", 4, 7);
+  const pc = noterSuivi(ajouterSerie(MANGA_VIDE, "ma série", 2, "p"), "p", { chapitre: 108 }, 9);
+  const f = (b: MangaData | null, l: MangaData, r: MangaData) => JSON.parse(mergeText("manga", b && JSON.stringify(b), JSON.stringify(l), JSON.stringify(r))!) as MangaData;
+  // Deuxième passage : le téléphone, déjà synchronisé sous l'ancien rangement, reçoit la version réunie.
+  for (const m of [f(null, pc, tel), f(null, tel, pc), f(tel, tel, f(null, pc, tel))]) {
+    assert.deepEqual(m.series.map((s) => s.id), ["p"]);
+    assert.equal(suiviDe(m, "p").chapitre, 108);
+    assert.equal(m.livres[0].serie, "p");
+    assert.equal(positionDe(m, "t1")?.page, 4);
+  }
+});
+
 test("Tailles lisibles", () => {
   assert.deepEqual([0, 500, 2_400_000, 1_250_000_000].map(tailleLisible), ["0 Ko", "1 Ko", "2 Mo", "1,3 Go"]);
 });

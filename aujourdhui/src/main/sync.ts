@@ -52,6 +52,7 @@ function writeFile(f: string, text: string) {
   fs.renameSync(`${f}.tmp`, f);
 }
 const cultureActu = () => process.env.CULTURE_ACTU_FILE || path.join(process.env.CULTURE_DATA_DIR || path.join(roaming(), "fr.rayan.culture"), "actu.json");
+const mangaFile = () => process.env.MANGA_FICHIER || path.join(os.homedir(), "Documents", "Rayan's Manga", "manga.json");
 const firstExisting = (...files: string[]) => files.find((f) => fs.existsSync(f)) ?? files[0];
 const fileAdapter = (name: string, label: string, exe: string, file: () => string): Adapter => ({ name, label, exe, read: () => readFile(file()), write: (t) => writeFile(file(), t) });
 
@@ -98,6 +99,8 @@ const ADAPTERS: Adapter[] = [
   fileAdapter("culture", "Culture", "Rayans Culture.exe", () => path.join(process.env.CULTURE_DATA_DIR || path.join(roaming(), "fr.rayan.culture"), "culture.json")),
   fileAdapter("mots", "Mots", "Rayans Mots.exe", () => path.join(process.env.MOTS_DATA_DIR || path.join(roaming(), "fr.rayan.mots"), "mots.json")),
   fileAdapter("echecs-vision", "Échecs Vision", "Rayans Echecs Vision.exe", () => path.join(process.env.ECHECS_VISION_DATA_DIR || path.join(roaming(), "fr.rayan.echecs-vision"), "echecs-vision.json")),
+  // Rayan's Manga n'existe que sur l'iPhone : ce fichier sert à ajouter une série depuis le PC (mobile/scripts/manga-suivi.mjs).
+  { name: "manga", label: "Manga", read: () => readFile(mangaFile()), write: (t) => writeFile(mangaFile(), t) },
   // « Ton monde » (écrit par le Veilleur) : seulement récupéré, pour les questions d'actu de Rayan's Culture.
   { name: "actu", label: "Ton monde (pour Culture)", exe: "Rayans Culture.exe", fetchOnly: true, read: () => readFile(cultureActu()), write: (t) => writeFile(cultureActu(), t) },
   fileAdapter("hifz", "Hifz", "Rayans Hifz.exe", () => path.join(process.env.HIFZ_DATA_DIR || path.join(roaming(), "Rayans Hifz"), "hifz-donnees.json")),
