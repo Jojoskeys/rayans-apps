@@ -145,7 +145,7 @@ async function main() {
   const clip = await app.evaluate(({ clipboard }) => clipboard.readText());
   fs.writeFileSync(path.join(OUT, 'question-claude.txt'), clip);
   const { frSan } = require('../../src/core/chessutil');
-  for (const s of [worst.fenBefore, worst.color === 'w' ? 'Camp au trait : Blancs' : 'Camp au trait : Noirs', `Coup joué : `, frSan(worst.san), `UCI ${worst.uci}`, `UCI ${worst.best.uci}`, 'Meilleur coup selon Stockfish', 'profondeur 22', 'Variante Stockfish n° 1', 'Stockfish 19', 'en français']) {
+  for (const s of [worst.fenBefore, worst.color === 'w' ? 'Camp au trait : Blancs' : 'Camp au trait : Noirs', `Coup joué : `, frSan(worst.san), `UCI ${worst.uci}`, `UCI ${worst.best.uci}`, 'Meilleur coup selon Stockfish', 'profondeur 18', 'Variante Stockfish n° 1', 'Stockfish 19', 'en français']) {
     assert.ok(clip.includes(s), `presse-papiers : manque « ${s} »`);
   }
   await page.screenshot({ path: path.join(OUT, '2-coup-rate.png') });
