@@ -30,9 +30,13 @@ function parseInfo(line) {
   return info;
 }
 
+const STOP_TIMEOUT_MS = 1500;
+
 class Engine {
   constructor(binaryPath, opts = {}) {
     this.path = binaryPath;
+    this.args = opts.args || [];
+    this.background = !!opts.background; // priorité basse : l'ordinateur reste fluide
     this.threads = opts.threads || Math.max(1, Math.min(16, os.cpus().length - 1));
     this.hash = opts.hash || 256;
     this.proc = null;
@@ -51,11 +55,12 @@ class Engine {
     this.starting = new Promise((resolve, reject) => {
       let proc;
       try {
-        proc = spawn(this.path, [], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+        proc = spawn(this.path, this.args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
       } catch (e) { this.starting = null; reject(e); return; }
       const fail = (err) => { this.starting = null; this.proc = null; reject(err); };
       proc.once('error', fail);
       this.proc = proc;
+      if (this.background && proc.pid) { try { os.setPriority(proc.pid, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch (e) { /* facultatif */ } }
       const rl = readline.createInterface({ input: proc.stdout });
       rl.on('line', (l) => { for (const f of this.listeners.slice()) f(l); });
       this.stderr = '';
@@ -112,13 +117,20 @@ class Engine {
           const i = this.queue.indexOf(job);
           if (i >= 0) { this.queue.splice(i, 1); reject(new CancelledError()); } else if (this.current === job) {
             job.cancelled = true;
-            if (job.searching) this._send('stop');
+            if (job.searching) this._stopSearch(job);
           }
         }, { once: true });
       }
       if (options.priority) this.queue.unshift(job); else this.queue.push(job);
       this._next();
     });
+  }
+
+  /** Demande l'arrêt ; un moteur qui ne répond plus est fermé (relancé à la recherche suivante). */
+  _stopSearch(job) {
+    this._send('stop');
+    const p = this.proc;
+    setTimeout(() => { if (p && this.current === job && this.proc === p) { try { p.kill('SIGKILL'); } catch (e) { /* */ } } }, STOP_TIMEOUT_MS).unref();
   }
 
   async _next() {
@@ -172,7 +184,7 @@ class Engine {
       this._send(go);
       job.searching = true;
       // Annulation demandée pendant la préparation : on arrête tout de suite la recherche lancée.
-      if (job.cancelled) this._send('stop');
+      if (job.cancelled) this._stopSearch(job);
     });
   }
 
@@ -188,9 +200,15 @@ class Engine {
     if (this.proc) {
       try { this._send('stop'); this._send('quit'); } catch (e) { /* */ }
       const p = this.proc;
-      setTimeout(() => { try { p.kill(); } catch (e) { /* */ } }, 1000);
+      if (this.background) { try { p.kill(); } catch (e) { /* */ } } // rien à enregistrer côté moteur
+      else setTimeout(() => { try { p.kill(); } catch (e) { /* */ } }, 1000);
     }
   }
 }
 
-module.exports = { Engine, CancelledError, parseInfo };
+/** Nombre de moteurs d'un fil pour l'analyse de fond : deux cœurs restent libres, au plus un moteur par Go de mémoire. */
+function workerCount(cpus = os.cpus().length, memory = os.totalmem()) {
+  return Math.max(1, Math.min(12, cpus - 2, Math.floor(memory / 2 ** 30)));
+}
+
+module.exports = { workerCount, Engine, CancelledError, parseInfo };

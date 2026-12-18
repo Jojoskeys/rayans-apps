@@ -6,13 +6,14 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { Engine } = require('../../src/server/engine');
-const { createAnalyzer } = require('../../src/server/analyzer');
+const { createAnalyzer, analyzePlies, playedFromNext } = require('../../src/server/analyzer');
+const { gamePositions } = require('../../src/core/games');
 const { createStore } = require('../../src/server/store');
 const { createSummaries } = require('../../src/server/summaries');
 const { createOpenings } = require('../../src/core/openings');
 
 const FAKE = path.join(__dirname, '..', 'fixtures', 'faux-moteur.js');
-const skip = process.platform === 'win32' && 'script shebang';
+const skip = false;
 const PGN = '[Result "1-0"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 1-0';
 
 function setup(delay) {
@@ -26,7 +27,7 @@ function setup(delay) {
     white: { username: 'Moi', rating: 1500 }, black: { username: 'Autre', rating: 1500 },
   }));
   store.saveMonth('moi', '2023-11', games);
-  const engine = new Engine(FAKE, { threads: 1, hash: 16 });
+  const engine = new Engine(process.execPath, { args: [FAKE], threads: 1, hash: 16 });
   const settings = { depth: 22, multipv: 2, leniency: 0.15, useCloud: false, useTablebase: false };
   const mk = () => createAnalyzer({ store, engineRef: () => engine, external: null, getSettings: () => settings });
   return { dir, store, engine, mk, settings };
@@ -106,4 +107,83 @@ test('file d’attente : priorité, pause, reprise après redémarrage, retrait,
   const cleared = await an.clear();
   assert.equal(cleared.queue.length, 0);
   assert.notEqual(cleared.status, 'running');
+});
+
+test('analyse à plusieurs moteurs : coup absent des deux lignes noté par la position suivante, reprise', { timeout: 30000 }, async () => {
+  const uci = ['a2a3', 'e7e5', 'a1a2']; // seul le 2e est dans les lignes du moteur
+  const positions = gamePositions('1. a3 e5 2. Ra2 *').plies;
+  assert.deepEqual(positions.map((p) => p.uci), uci);
+  const scores = [{ cp: 40 }, { cp: -25 }, { mate: -2 }, { mate: 3 }]; // par position, joueur au trait
+  const fens = [...positions.map((p) => p.fenBefore), positions[2].fenAfter];
+  const seen = [];
+  const engine = () => ({
+    async search({ fen }) {
+      const i = fens.indexOf(fen);
+      seen.push(i);
+      await new Promise((r) => setTimeout(r, (4 - i) * 5)); // les dernières positions répondent d'abord
+      const mv = i === 1 ? 'e7e5' : 'h2h3';
+      return { bestmove: mv, lines: [{ depth: 18, score: scores[i], pv: [mv] }, { depth: 18, score: scores[i], pv: ['h2h4'] }] };
+    },
+  });
+  const run = async (known) => {
+    const out = [...known];
+    seen.length = 0;
+    await analyzePlies({ engines: [engine(), engine(), engine()], positions, known, depth: 18, signal: new AbortController().signal, enrich: async () => ({ cloud: null, tablebase: null }), onPly: (e) => out.push(e) });
+    return out.sort((a, b) => a.ply - b.ply);
+  };
+  const all = await run([]);
+  assert.deepEqual(all.map((p) => p.ply), [1, 2, 3]);
+  assert.deepEqual(all[0].played, { uci: 'a2a3', score: { cp: 25 }, pv: ['a2a3', 'e7e5'], depth: 18, source: 'position suivante' });
+  assert.equal(all[1].played.source, 'ligne 1 (MultiPV)');
+  assert.deepEqual(all[2].played.score, { mate: -3 });
+  assert.deepEqual([...seen].sort(), [0, 1, 2, 3], 'une seule recherche par position');
+  // Reprise : seule la position manquante est calculée, la suivante est déjà connue.
+  assert.deepEqual(await run([all[1], all[2]]), all);
+  assert.deepEqual(seen, [0]);
+});
+
+test('score repris de la position suivante : mats et pat', () => {
+  assert.deepEqual(playedFromNext('a1a8', { terminal: 'mat', best: null, finalScore: { mate: 0 } }, 18).score, { mate: 1 });
+  assert.equal(playedFromNext('a1a8', { terminal: 'pat', best: null, finalScore: { cp: 0 } }, 18).score.cp, -0);
+  assert.deepEqual(playedFromNext('a1a8', { best: { score: { mate: -2 }, pv: ['g8h8'], depth: 18 } }, 18).score, { mate: 3 });
+});
+
+test('services en ligne muets : la pause garde les calculs du moteur, la fin n’attend pas', { timeout: 30000 }, async () => {
+  const positions = gamePositions(PGN).plies;
+  const engine = { async search() { return { bestmove: 'a2a3', lines: [{ depth: 18, score: { cp: 10 }, pv: ['a2a3'] }] }; } };
+  const run = (signal, onlineGraceMs) => {
+    const out = [];
+    return analyzePlies({ engines: [engine], positions, depth: 18, signal, enrich: () => new Promise(() => {}), onPly: (e) => out.push(e), onlineGraceMs }).then(() => out, (e) => { assert.equal(e.cancelled, true); return out; });
+  };
+  const ctrl = new AbortController();
+  setTimeout(() => ctrl.abort(), 100);
+  assert.equal((await run(ctrl.signal, 20000)).length, 8, 'pause');
+  assert.equal((await run(new AbortController().signal, 50)).length, 8, 'fin');
+});
+
+test('analyse partielle plus profonde : reprise à sa profondeur, jamais écrasée', { skip, timeout: 30000 }, async (t) => {
+  const { store, engine, mk } = setup(30);
+  t.after(() => engine.stop());
+  const an = mk();
+  an.enqueue(['a'], 22);
+  await waitFor(() => an.status().done >= 2);
+  await an.pause();
+  const before = store.loadAnalysis('a');
+  assert.ok(before.plies.length >= 1 && before.plies.length < 8);
+  await an.start('a', 18);
+  await an.idle();
+  const after = store.loadAnalysis('a');
+  assert.equal(after.complete, true);
+  assert.equal(after.settings.depth, 22);
+  assert.equal(after.createdAt, before.createdAt);
+});
+
+test('moteur bloqué qui ignore « stop » : la pause se termine quand même', { timeout: 15000 }, async (t) => {
+  const code = "require('readline').createInterface({input:process.stdin}).on('line',l=>{if(l==='uci')console.log('id name Muet\\nuciok');if(l==='isready')console.log('readyok')})";
+  const e = new Engine(process.execPath, { args: ['-e', code], threads: 1, hash: 16 });
+  t.after(() => e.stop());
+  const ctrl = new AbortController();
+  const p = e.search({ fen: '8/8/8/8/8/8/8/K1k5 w - - 0 1', depth: 5, signal: ctrl.signal });
+  setTimeout(() => ctrl.abort(), 500);
+  await assert.rejects(p);
 });

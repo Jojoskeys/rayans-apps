@@ -87,7 +87,7 @@ test('annulation d’une recherche en cours', { skip, timeout: 60000 }, async (t
   e.stop();
 });
 
-test('plantage du moteur : relance automatique puis mode prudent', { skip: process.platform === 'win32' && 'script shebang', timeout: 30000 }, async (t) => {
+test('plantage du moteur : relance automatique puis mode prudent', { timeout: 30000 }, async (t) => {
   const os = require('os');
   const { withRecovery } = require('../../src/server/analyzer');
   const fake = path.join(__dirname, '..', 'fixtures', 'faux-moteur.js');
@@ -95,7 +95,7 @@ test('plantage du moteur : relance automatique puis mode prudent', { skip: proce
   const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
   // 1 plantage : la relance suffit.
   process.env.FAUX_MOTEUR_COMPTEUR = counter; process.env.FAUX_MOTEUR_PLANTAGES = '1';
-  let e = new Engine(fake, { threads: 4, hash: 256 });
+  let e = new Engine(process.execPath, { args: [fake], threads: 4, hash: 256 });
   t.after(() => e.stop());
   let fallback = null;
   const r = await withRecovery(e, () => analyzePosition(e, fen, 'e2e4', { depth: 22 }), (err) => { fallback = err; });
@@ -104,7 +104,7 @@ test('plantage du moteur : relance automatique puis mode prudent', { skip: proce
   assert.equal(e.threads, 4);
   // 2 plantages : passage en mode prudent (1 fil, 64 Mo) avec le code de sortie dans le message.
   fs.writeFileSync(counter, '0'); process.env.FAUX_MOTEUR_PLANTAGES = '2';
-  e.stop(); e = new Engine(fake, { threads: 4, hash: 256 });
+  e.stop(); e = new Engine(process.execPath, { args: [fake], threads: 4, hash: 256 });
   const r2 = await withRecovery(e, () => analyzePosition(e, fen, 'd2d4', { depth: 22 }), (err) => { fallback = err; });
   assert.equal(r2.played.source, 'ligne 2 (MultiPV)');
   assert.match(fallback.message, /code 3.*Illegal instruction/s);

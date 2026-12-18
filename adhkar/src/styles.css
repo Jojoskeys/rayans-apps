@@ -114,16 +114,20 @@ select { width: auto; }
 .vertu { background: var(--bg-2); border-left: 3px solid var(--accent); padding: 7px 11px; border-radius: 6px; margin: 6px 0 0; }
 .source { margin: 8px 0 0; }
 
-.zone-compteur { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; position: sticky; bottom: 10px; z-index: 5;
-  background: rgb(14 18 16 / 0.9); backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: 20px; padding: 10px 14px; }
-.zone-compteur > :first-child { justify-self: start; }
-.zone-compteur > :last-child { justify-self: end; text-align: right; }
-.compteur { width: 132px; height: 132px; border-radius: 50%; border: 3px solid var(--accent); background: radial-gradient(circle at 35% 30%, #2a4a3e, #16241e);
+.nav-dhikr { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.total-jour { text-align: right; }
+/* Toute la largeur et près d'un tiers de l'écran : on le trouve les yeux fermés. */
+.zone-compteur { position: sticky; bottom: 10px; z-index: 5; background: var(--bg); border-radius: 26px; margin-top: auto; }
+/* Texte court ou long, le compteur se pose toujours à la même hauteur, en bas de l'écran. */
+.contenu:has(.zone-compteur) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-bottom: 10px; }
+.contenu > div:has(.zone-compteur) { flex: 1; display: flex; flex-direction: column; }
+.contenu > div > .pile:has(.zone-compteur) { flex: 1; }
+.compteur { width: 100%; height: clamp(170px, 31vh, 320px); border-radius: 26px; border: 3px solid var(--accent); background: radial-gradient(circle at 35% 30%, #2a4a3e, #16241e);
   color: var(--text); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   font: inherit; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform 0.08s, border-color 0.2s, background 0.2s; }
-.compteur:active { transform: scale(0.95); }
-.compteur b { font-size: 2.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.compteur span { font-size: 0.75rem; color: var(--muted); max-width: 100px; text-align: center; }
+.compteur:active { transform: scale(0.985); border-color: var(--accent-2); }
+.compteur b { font-size: 4.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.compteur span { font-size: 1rem; color: var(--muted); text-align: center; }
 .compteur.flash, .compteur.zero, .compteur.atteint { border-color: var(--accent-2); background: radial-gradient(circle at 35% 30%, #4d4424, #241f12); }
 .compteur.flash b, .compteur.zero b { color: var(--accent-2); }
 .aide-clavier { margin: 0; }
@@ -198,10 +202,8 @@ select { width: auto; }
   .menu button { flex-direction: column; gap: 1px; font-size: 0.68rem; padding: 6px 8px; min-width: 62px; align-items: center; white-space: nowrap; }
   .contenu { padding: 14px 12px 90px; }
   .carte { padding: 14px; }
-  .zone-compteur { bottom: calc(66px + env(safe-area-inset-bottom)); padding: 8px 10px; gap: 8px; }
-  .zone-compteur .btn { padding: 8px 10px; font-size: 0.9rem; }
-  .compteur { width: 112px; height: 112px; }
-  .compteur b { font-size: 2.4rem; }
+  .zone-compteur { bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .contenu:has(.zone-compteur) { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
   .aide-clavier { display: none; }
   .arabe.taille-0 { font-size: 1.4rem; }
   .arabe.taille-1 { font-size: 1.7rem; }

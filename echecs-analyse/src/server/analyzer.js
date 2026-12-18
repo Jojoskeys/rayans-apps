@@ -1,17 +1,19 @@
 'use strict';
 /**
- * Analyse d'une partie en arrière-plan : pour chaque demi-coup, recherche libre MultiPV 2 à la profondeur
- * cible depuis la position AVANT le coup ; si le coup joué n'est dans aucune des deux lignes, recherche
- * complémentaire « searchmoves <coup joué> » à la même profondeur en MultiPV 1.
- * Chaque demi-coup est enregistré dès qu'il est calculé (reprise possible après interruption).
+ * Analyse d'une partie en arrière-plan : une seule recherche libre MultiPV 2 par position, à la profondeur cible,
+ * avec plusieurs moteurs d'un fil chacun qui se partagent les positions. Si le coup joué n'est dans aucune des
+ * deux lignes, son score est celui de la position suivante (déjà calculée), vu de l'autre camp.
+ * Les coups explorés à la main gardent la recherche complémentaire « searchmoves ».
+ * L'avancement est enregistré régulièrement et à chaque arrêt (reprise possible après interruption).
  */
 const { Chess } = require('../core/chessutil');
 const { gamePositions } = require('../core/games');
 const { classifyPly, CATEGORIES } = require('../core/classify');
 const { explainMove } = require('../core/motifs');
+const { negateScore } = require('../core/scoring');
 const { CancelledError } = require('./engine');
 
-const DEFAULT_SETTINGS = { depth: 22, multipv: 2, leniency: 0.15, useCloud: true, useTablebase: true };
+const DEFAULT_SETTINGS = { depth: 18, multipv: 2, leniency: 0.15, useCloud: true, useTablebase: true };
 
 function lineOut(l) {
   return l ? { uci: l.pv && l.pv[0], score: l.score, pv: l.pv || [], depth: l.depth } : null;
@@ -57,6 +59,92 @@ async function withRecovery(engine, fn, onFallback) {
   }
 }
 
+/** Score du coup joué, déduit de l'évaluation de la position suivante (vue par l'adversaire). */
+function playedFromNext(uci, next, depth) {
+  const line = next.best;
+  const raw = next.terminal ? next.finalScore : line && line.score;
+  if (!raw) return null;
+  // Adversaire maté en n → le joueur mate en n + 1 (son coup compris).
+  const score = typeof raw.mate === 'number' && raw.mate <= 0 ? { mate: 1 - raw.mate } : negateScore(raw);
+  return { uci, score, pv: [uci, ...((line && line.pv) || [])], depth: line ? line.depth : depth, source: 'position suivante' };
+}
+
+const ONLINE_GRACE_MS = 5000; // attente maximale des services en ligne une fois le moteur fini
+
+/**
+ * Analyse les demi-coups absents de `known`. Chaque moteur prend la position suivante de la liste dès qu'il est libre.
+ * `onPly` reçoit chaque demi-coup complet (l'ordre n'est pas garanti). La première panne arrête tout.
+ */
+async function analyzePlies({ engines, positions, known = [], depth, signal, enrich, onFallback, onPly, onlineGraceMs = ONLINE_GRACE_MS }) {
+  const evals = new Map(known.map((p) => [p.ply - 1, p])); // position n° i = avant le demi-coup i + 1
+  const missing = positions.map((_, i) => i).filter((i) => !evals.has(i));
+  if (!missing.length) return;
+  const todo = missing.slice();
+  const requested = new Set(todo);
+  const waiting = new Map(); // position attendue → demi-coups qui ont besoin de son score
+  const extras = new Map();
+  const ready = new Map();
+  const inner = new AbortController();
+  let failure = null;
+  const fail = (e) => { if (!failure) failure = e; inner.abort(); };
+  const onAbort = () => fail(new CancelledError());
+  if (signal.aborted) throw new CancelledError();
+  signal.addEventListener('abort', onAbort, { once: true });
+
+  const emit = (i) => {
+    if (failure || !ready.has(i) || !extras.has(i)) return;
+    onPly({ ply: i + 1, ...ready.get(i), ...extras.get(i) });
+    ready.delete(i);
+  };
+  const settle = (i, res, played) => { ready.set(i, { ...res, played }); emit(i); };
+  const onEval = (i, res) => {
+    evals.set(i, res);
+    for (const w of waiting.get(i) || []) settle(w.i, w.res, playedFromNext(positions[w.i].uci, res, depth));
+    waiting.delete(i);
+    if (i >= positions.length) return;
+    const { uci } = positions[i];
+    if (res.best && res.best.uci === uci) return settle(i, res, { ...res.best, source: 'ligne 1 (MultiPV)' });
+    if (res.second && res.second.uci === uci) return settle(i, res, { ...res.second, source: 'ligne 2 (MultiPV)' });
+    if (evals.has(i + 1)) return settle(i, res, playedFromNext(uci, evals.get(i + 1), depth));
+    waiting.set(i + 1, [...(waiting.get(i + 1) || []), { i, res }]);
+    if (!requested.has(i + 1)) { requested.add(i + 1); todo.unshift(i + 1); }
+  };
+
+  const work = async (engine) => {
+    while (!failure && todo.length) {
+      const i = todo.shift();
+      const fen = i < positions.length ? positions[i].fenBefore : positions[i - 1].fenAfter;
+      const { played, ...res } = await withRecovery(engine, () => analyzePosition(engine, fen, null, { depth, signal: inner.signal }), onFallback);
+      if (!failure) onEval(i, res);
+    }
+  };
+  // Services en ligne : à part, pour ne jamais faire attendre les moteurs ; deux demandes à la fois au plus.
+  const online = missing.slice();
+  const state = {};
+  const ask = async () => {
+    while (!failure && online.length) {
+      const i = online.shift();
+      const ext = await enrich(positions[i], state, inner.signal);
+      if (!failure) { extras.set(i, ext); emit(i); }
+    }
+  };
+  const stopped = new Promise((r) => { inner.signal.addEventListener('abort', r, { once: true }); });
+  const search = Promise.all(engines.map((e) => work(e).catch(fail)));
+  const services = Promise.all([ask(), ask()].map((p) => p.catch(fail)));
+  await search;
+  // Une pause n'attend pas les services en ligne, et une partie finie ne les attend que quelques secondes.
+  let timer;
+  await Promise.race([services, stopped, new Promise((r) => { timer = setTimeout(r, onlineGraceMs); })]);
+  clearTimeout(timer);
+  signal.removeEventListener('abort', onAbort);
+  const result = failure;
+  // Les calculs du moteur sont toujours gardés, même sans réponse en ligne.
+  for (const [i, r] of ready) onPly({ ply: i + 1, ...r, cloud: null, tablebase: null });
+  if (!result) fail(new CancelledError()); // arrête les demandes en ligne restantes
+  if (result) throw result;
+}
+
+const SAVE_EVERY_MS = 1000;
 const DEPTHS = [12, 14, 16, 18, 20, 22, 24];
 const MAX_CONSECUTIVE_ERRORS = 2;
 
@@ -67,7 +155,7 @@ const MAX_CONSECUTIVE_ERRORS = 2;
  *   enregistré demi-coup par demi-coup, reprend plus tard).
  * - Chaque élément garde sa profondeur. Deux échecs consécutifs mettent la file en pause.
  */
-function createAnalyzer({ store, engineRef, external, getSettings, openings }) {
+function createAnalyzer({ store, engineRef, createWorkers, external, getSettings, openings }) {
   const saved = store.loadQueue ? store.loadQueue() : { items: [] };
   const q = { items: Array.isArray(saved.items) ? saved.items.filter((i) => i && i.gameId) : [], paused: false, message: null };
   if (q.items.length) { q.paused = true; q.message = 'File d’attente reprise après redémarrage : en pause.'; }
@@ -77,6 +165,10 @@ function createAnalyzer({ store, engineRef, external, getSettings, openings }) {
   let processed = 0; let failed = 0; let consecutiveErrors = 0;
   const speed = {}; // profondeur → { ms, plies } mesurés pendant cette session
   let pumping = null;
+  let workers = null; // moteurs d'un fil de l'analyse de fond, ouverts pendant le travail de la file seulement
+
+  const stopWorkers = () => { if (createWorkers && workers) for (const w of workers) w.stop(); workers = null; };
+  const save = (a) => { a.plies.sort((x, y) => x.ply - y.ply); store.saveAnalysis(a.gameId, a); };
 
   const persist = () => { if (store.saveQueue) store.saveQueue({ items: q.items }); };
 
@@ -105,10 +197,14 @@ function createAnalyzer({ store, engineRef, external, getSettings, openings }) {
     if (!game) throw new Error('Partie introuvable');
     const pos = gamePositions(game.pgn);
     const s = { ...DEFAULT_SETTINGS, ...getSettings() };
-    const depth = item.depth || s.depth;
-    const engine = engineRef();
-    await engine.start();
+    let depth = item.depth || s.depth;
+    if (!workers) workers = createWorkers ? createWorkers() : [engineRef()];
+    const engines = workers;
+    await Promise.all(engines.map((e) => e.start()));
+    const engine = engines[0];
     let analysis = store.loadAnalysis(gameId);
+    // Une analyse plus profonde, même partielle, est reprise telle quelle : jamais remplacée par une moins bonne.
+    if (analysis && analysis.settings && analysis.plies.length && analysis.settings.depth > depth) { depth = analysis.settings.depth; cur.depth = depth; }
     if (!analysis || !analysis.settings || analysis.settings.depth !== depth || analysis.settings.multipv !== s.multipv
       || !analysis.engine || analysis.engine.name !== engine.name) {
       analysis = {
@@ -120,33 +216,32 @@ function createAnalyzer({ store, engineRef, external, getSettings, openings }) {
         createdAt: Date.now(),
       };
     }
-    const done = new Set(analysis.plies.map((p) => p.ply));
     cur.total = pos.plies.length;
-    cur.done = done.size;
-    const state = {};
-    let first = true;
+    cur.done = analysis.plies.length;
+    analysis.engine.workers = engines.length;
     const sp = speed[depth] || (speed[depth] = { ms: 0, plies: 0 });
-    for (const p of pos.plies) {
-      if (done.has(p.ply)) continue;
-      if (signal.aborted) throw new CancelledError();
-      cur.currentPly = p.ply;
-      const t0 = Date.now();
-      const [res, ext] = await Promise.all([
-        withRecovery(engine, () => analyzePosition(engine, p.fenBefore, p.uci, { depth, signal, newGame: first }), (err) => {
+    let mark = Date.now();
+    let savedAt = Date.now();
+    try {
+      await analyzePlies({
+        engines, positions: pos.plies, known: analysis.plies, depth, signal,
+        enrich: (p, state, sig) => enrich(p.fenBefore, p.uci, s, state, sig),
+        onFallback: (err) => {
           cur.warning = `Le moteur s’est arrêté (${err.message}) : analyse poursuivie en mode prudent (1 fil, 64 Mo).`;
           analysis.engine.fallback = cur.warning;
-        }),
-        enrich(p.fenBefore, p.uci, s, state, signal),
-      ]);
-      first = false;
-      sp.ms += Date.now() - t0; sp.plies += 1;
-      analysis.plies.push({ ply: p.ply, ...res, ...ext });
-      analysis.plies.sort((a, b) => a.ply - b.ply);
-      analysis.engine.threads = engine.threads;
-      analysis.engine.hash = engine.hash;
-      analysis.updatedAt = Date.now();
-      store.saveAnalysis(gameId, analysis);
-      cur.done = analysis.plies.length;
+        },
+        onPly: (entry) => {
+          const now = Date.now();
+          sp.ms += now - mark; sp.plies += 1; mark = now;
+          analysis.plies.push(entry);
+          analysis.updatedAt = now;
+          cur.done = analysis.plies.length;
+          if (now - savedAt >= SAVE_EVERY_MS) { savedAt = now; save(analysis); }
+        },
+      });
+    } finally {
+      // Fin, pause ou panne : tout ce qui est calculé est gardé.
+      if (analysis.plies.length) save(analysis);
     }
     analysis.complete = analysis.plies.length >= pos.plies.length;
     analysis.finishedAt = Date.now();
@@ -189,7 +284,10 @@ function createAnalyzer({ store, engineRef, external, getSettings, openings }) {
         } else if (outcome.status === 'done') { consecutiveErrors = 0; delete errors[item.gameId]; }
         persist();
       }
-    })().finally(() => { pumping = null; });
+    })().finally(() => {
+      pumping = null;
+      stopWorkers(); // mémoire rendue dès que la file est finie
+    });
     return pumping;
   }
 
@@ -303,7 +401,8 @@ function createAnalyzer({ store, engineRef, external, getSettings, openings }) {
     /** Arrêt de l'application : la partie en cours reste dans la file enregistrée. */
     async close() {
       if (current) current.controller.abort('close');
-      if (pumping) await pumping;
+      if (pumping) await Promise.race([pumping, new Promise((r) => setTimeout(r, 2000))]);
+      stopWorkers(); // aucun moteur ne survit à l'application, même bloqué
     },
     /** Compatibilité : arrête le calcul en cours sans toucher à la file (fermeture). */
     async cancel() { return this.close(); },
@@ -345,4 +444,4 @@ function createAnalyzer({ store, engineRef, external, getSettings, openings }) {
   };
 }
 
-module.exports = { createAnalyzer, analyzePosition, withRecovery, DEFAULT_SETTINGS, DEPTHS };
+module.exports = { createAnalyzer, analyzePosition, analyzePlies, playedFromNext, withRecovery, DEFAULT_SETTINGS, DEPTHS };

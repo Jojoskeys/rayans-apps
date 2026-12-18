@@ -45,6 +45,11 @@ export default function PageTasbih() {
           <button key={x.id} className={x.id === t.id ? "actif" : ""} onClick={() => { setId(x.id); setSeance(0); }} lang="ar" dir="rtl">{x.arabe}</button>
         ))}
       </div>
+      <div className="nav-dhikr">
+        <button className="btn" disabled={seance === 0} onClick={() => setSeance(0)}>Remettre à zéro</button>
+        <span className="muted petit total-jour">Aujourd'hui : <b>{duJour}</b><br />toutes formules : {tasbihDuJour(db, jour)}</span>
+      </div>
+      <Barre part={seance / t.objectif} />
       <Carte className="dhikr centre">
         <p className={`arabe taille-${db.reglages.taille}`} lang="ar" dir="rtl">{t.arabe}</p>
         {db.reglages.phonetique && <p className="phonetique">{t.phonetique}</p>}
@@ -52,14 +57,11 @@ export default function PageTasbih() {
         <p className="source petit muted">{t.source}</p>
       </Carte>
       <div className="zone-compteur">
-        <button className="btn" disabled={seance === 0} onClick={() => setSeance(0)}>Remettre à zéro</button>
         <button className={`compteur ${atteint ? "atteint" : ""}`} onClick={appui} aria-label={`Compter : ${seance}`}>
           <b>{seance}</b>
           <span>{atteint ? "Objectif atteint" : `objectif ${t.objectif}`}</span>
         </button>
-        <span className="muted petit total-jour">Aujourd'hui : <b>{duJour}</b><br />toutes formules : {tasbihDuJour(db, jour)}</span>
       </div>
-      <Barre part={seance / t.objectif} />
     </div>
   );
 }

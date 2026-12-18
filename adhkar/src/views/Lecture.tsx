@@ -110,6 +110,13 @@ function Lecture({ cat }: { cat: Categorie }) {
           </Carte>
         ) : d && (
           <>
+            {/* Loin du compteur : un appui à côté, les yeux fermés, ne doit jamais changer de dhikr. */}
+            <div className="nav-dhikr">
+              <button className="btn" disabled={enCours.index === 0} onClick={() => enregistrer(allerA(cat, enCours, enCours.index - 1, Date.now()))} aria-label="Dhikr précédent">‹ Précédent</button>
+              {enCours.restant === 0 && !flash
+                ? <button className="btn primary" onClick={() => suivant(enCours)}>Suivant ›</button>
+                : <button className="btn" onClick={() => suivant(enCours)} aria-label="Passer ce dhikr">Passer ›</button>}
+            </div>
             <Carte className="dhikr">
               <div className="dhikr-tete">
                 <h2>{d.titre}</h2>
@@ -123,16 +130,6 @@ function Lecture({ cat }: { cat: Categorie }) {
               <p className="source petit muted"><EtiquetteDegre degre={d.degre} /> {d.source} · Citadelle du musulman, p. {d.page}</p>
             </Carte>
 
-            <div className="zone-compteur">
-              <button className="btn" disabled={enCours.index === 0} onClick={() => enregistrer(allerA(cat, enCours, enCours.index - 1, Date.now()))} aria-label="Dhikr précédent">‹ Précédent</button>
-              <button className={`compteur ${flash ? "flash" : ""} ${enCours.restant === 0 ? "zero" : ""}`} onClick={appui} aria-label={`Compter : il reste ${enCours.restant}`}>
-                <b>{flash || enCours.restant === 0 ? "✓" : enCours.restant}</b>
-                <span>{d.fois > 1 ? `${e.faites} / ${d.fois}` : "Appuie une fois lu"}</span>
-              </button>
-              {enCours.restant === 0 && !flash
-                ? <button className="btn primary" onClick={() => suivant(enCours)}>Suivant ›</button>
-                : <button className="btn" onClick={() => suivant(enCours)} aria-label="Passer ce dhikr">Passer ›</button>}
-            </div>
             <p className="muted petit centre aide-clavier">Espace ou Entrée pour compter, flèches pour changer.</p>
           </>
         )}
@@ -154,6 +151,15 @@ function Lecture({ cat }: { cat: Categorie }) {
               ))}
             </ol>
           </Carte>
+        )}
+        {/* Toujours en dernier : il reste exactement au même endroit d'un dhikr à l'autre. */}
+        {!e.fini && d && (
+          <div className="zone-compteur">
+            <button className={`compteur ${flash ? "flash" : ""} ${enCours.restant === 0 ? "zero" : ""}`} onClick={appui} aria-label={`Compter : il reste ${enCours.restant}`}>
+              <b>{flash || enCours.restant === 0 ? "✓" : enCours.restant}</b>
+              <span>{d.fois > 1 ? `${e.faites} / ${d.fois}` : "Appuie une fois lu"}</span>
+            </button>
+          </div>
         )}
       </div>
     );
