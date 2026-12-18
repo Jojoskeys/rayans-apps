@@ -165,7 +165,9 @@ export async function syncApp(app: string): Promise<string | null> {
       } else {
         try {
           const sha = await push(cfg, app, merged, remote?.sha ?? null);
-          ls.set(K.base(app), merged); ls.set(K.sha(app), sha); ls.del(K.dirty(app));
+          ls.set(K.base(app), merged); ls.set(K.sha(app), sha);
+          // Changement enregistré pendant l'envoi : il reste à envoyer.
+          if (ls.get(K.data(app)) === merged) ls.del(K.dirty(app));
         } catch (e) {
           if (e instanceof Conflict) continue; // quelqu'un a écrit entre-temps : on recommence
           throw e;
