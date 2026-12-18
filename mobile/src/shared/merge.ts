@@ -4,6 +4,7 @@
 // Fonctions pures, partagées par la web app et par le pont de synchronisation du PC.
 
 import { mergeCourses, mergeMemos } from "./petites.ts";
+import { mergeManga } from "./manga.ts";
 import { fusionnerTexte } from "../../../memoire/src/core/model.ts";
 import { fusionnerTexte as fusionnerSommeil } from "../../../sommeil/src/core/model.ts";
 import { fusionnerTexte as fusionnerFocus } from "../../../focus/src/core/model.ts";
@@ -273,6 +274,7 @@ export const MERGERS: Record<string, (base: Obj | undefined, local: Obj, remote:
   fac: mergeFac,
   courses: (b, l, r) => mergeCourses(b as never, l as never, r as never),
   memos: (b, l, r) => mergeMemos(b as never, l as never, r as never),
+  manga: (b, l, r) => mergeManga(b as never, l as never, r as never),
   // Rayan's Mémoire : sa propre fusion (résultats et séances additionnés, palais et listes au plus récent).
   memoire: (_b, local, remote) => fusionnerTexte(local, remote) as unknown as Obj,
   // Les apps « pour progresser » : leur propre fusion, sur le texte JSON.

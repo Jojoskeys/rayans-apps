@@ -48,6 +48,7 @@ export const PAGES = [
     copy: ["arene", "couronne", ...["croisement", "rebond", "momentum", "tendance", "acheter-et-garder"].map((f) => `robot-${f}`)]
       .map((m) => ({ from: `../blender/arene/sorties/${m}.glb`, to: `modeles/${m}.glb` })) },
   { id: "courses", title: "Courses", entry: "src/apps/courses.tsx", root: "racine" },
+  { id: "manga", title: "Manga", entry: "src/apps/manga.tsx", root: "racine" },
   { id: "memo", title: "Mémo", entry: "src/apps/memo.tsx", root: "racine" },
   { id: "memoire", title: "Mémoire", entry: "src/apps/memoire.tsx", root: "root", copy: [{ from: "../memoire/public/logo.svg", to: "logo.svg" }, ...pictos("memoire")] },
   { id: "adhkar", title: "Adhkar", entry: "src/apps/adhkar.tsx", root: "root", copy: [{ from: "../adhkar/public/logo.svg", to: "logo.svg" }, { from: "../adhkar/public/fonts/AmiriQuran.ttf", to: "fonts/AmiriQuran.ttf" }, ...pictos("adhkar")] },

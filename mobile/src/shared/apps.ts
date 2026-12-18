@@ -45,6 +45,7 @@ export const APPS: MobileApp[] = [
   { id: "culture", groupe: "apprendre", name: "Culture", tagline: "Quiz du jour, culture et actu", icon: "✦", color: "#C9A227", files: ["culture"] },
   { id: "echecs-vision", groupe: "echecs", name: "Échecs Vision", tagline: "Voir l'échiquier de tête", icon: "♞", color: "#8E7CC3", files: ["echecs-vision"] },
   { id: "memo", groupe: "quotidien", name: "Mémo", tagline: "Idées et notes rapides", icon: "✎", color: "#C77DDB", files: ["memos"] },
+  { id: "manga", groupe: "quotidien", name: "Manga", tagline: "Mes séries, lecture hors ligne", icon: "▥", color: "#C8704F", files: ["manga"] },
   { id: "papiers", groupe: "outils", name: "Papiers", tagline: "Documents retrouvables", icon: "▤", color: "#7A8BA6", files: [] },
   { id: "recettes", groupe: "quotidien", name: "Recettes", tagline: "Plan du jour, courses", icon: "✿", color: "#F472B6", files: [] },
   { id: "favoris", groupe: "outils", name: "Favoris", tagline: "Vidéos à analyser", icon: "★", color: "#C95B7F", files: [] },
