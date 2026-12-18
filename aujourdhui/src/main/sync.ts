@@ -96,6 +96,7 @@ const ADAPTERS: Adapter[] = [
   fileAdapter("langues", "Langues", "Rayans Langues.exe", () => path.join(process.env.LANGUES_DATA_DIR || path.join(roaming(), "fr.rayan.langues"), "langues.json")),
   fileAdapter("lecture", "Lecture", "Rayans Lecture.exe", () => path.join(process.env.LECTURE_DATA_DIR || path.join(roaming(), "fr.rayan.lecture"), "lecture.json")),
   fileAdapter("culture", "Culture", "Rayans Culture.exe", () => path.join(process.env.CULTURE_DATA_DIR || path.join(roaming(), "fr.rayan.culture"), "culture.json")),
+  fileAdapter("mots", "Mots", "Rayans Mots.exe", () => path.join(process.env.MOTS_DATA_DIR || path.join(roaming(), "fr.rayan.mots"), "mots.json")),
   fileAdapter("echecs-vision", "Échecs Vision", "Rayans Echecs Vision.exe", () => path.join(process.env.ECHECS_VISION_DATA_DIR || path.join(roaming(), "fr.rayan.echecs-vision"), "echecs-vision.json")),
   // « Ton monde » (écrit par le Veilleur) : seulement récupéré, pour les questions d'actu de Rayan's Culture.
   { name: "actu", label: "Ton monde (pour Culture)", exe: "Rayans Culture.exe", fetchOnly: true, read: () => readFile(cultureActu()), write: (t) => writeFile(cultureActu(), t) },

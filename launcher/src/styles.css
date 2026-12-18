@@ -110,7 +110,7 @@ code { font-family: "Cascadia Code", Consolas, ui-monospace, monospace; font-siz
   display: flex; flex-direction: column;
   padding: 20px 14px 16px;
   backdrop-filter: blur(18px);
-  animation: slide-in-left 0.6s var(--ease-out) backwards;
+  animation: slide-in-left 0.25s var(--ease-out) backwards;
 }
 @keyframes slide-in-left { from { opacity: 0; transform: translateX(-14px); } }
 .brand { display: flex; gap: 12px; align-items: center; padding: 2px 8px 26px; }
@@ -194,7 +194,7 @@ nav { display: flex; flex-direction: column; gap: 4px; position: relative; }
 .main { overflow-y: auto; overflow-x: hidden; padding: 30px 38px 56px; position: relative; }
 
 /* Transition entre les vues : chaque vue entre en fondu, légèrement relevée. */
-.view { animation: view-in 0.5s var(--ease-out) backwards; }
+.view { animation: view-in 0.2s var(--ease-out) backwards; }
 @keyframes view-in { from { opacity: 0; transform: translateY(10px); } }
 
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px; gap: 16px; }
@@ -281,8 +281,8 @@ nav { display: flex; flex-direction: column; gap: 4px; position: relative; }
   display: flex; flex-direction: column;
   box-shadow: var(--shadow);
   transition: transform 0.35s var(--ease-out), border-color 0.25s, box-shadow 0.35s var(--ease-out);
-  animation: card-in 0.6s var(--ease-out) backwards;
-  animation-delay: calc(var(--i, 0) * 0.06s + 0.05s);
+  animation: card-in 0.25s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 0.015s);
 }
 @keyframes card-in { from { opacity: 0; transform: translateY(18px) scale(0.97); } }
 .card:hover { transform: translateY(-4px); border-color: #3b4350; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 26px 50px -22px rgba(0, 0, 0, 0.85); }
@@ -900,7 +900,7 @@ kbd {
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
   padding: 14px 10px 12px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); cursor: pointer;
   transition: transform 0.25s var(--ease-out), border-color 0.2s, background 0.2s;
-  animation: card-in 0.45s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 0.03s);
+  animation: card-in 0.2s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 0.008s);
 }
 .tile:hover { transform: translateY(-2px); border-color: var(--line-2); background: var(--surface-2); }
 .tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -921,23 +921,21 @@ kbd {
 .fav-star.on svg { fill: currentColor; }
 .tile-star { position: absolute; top: 4px; right: 4px; }
 .tile:not(:hover):not(:focus-within) .tile-star:not(.on) { opacity: 0; }
+.tile-info { position: absolute; top: 4px; left: 4px; }
+.tile:not(:hover):not(:focus-within) .tile-info { opacity: 0; }
+.app-list .tile .tile-info { position: static; opacity: 0.55; order: 1; }
 .card-star { position: absolute; top: 10px; left: 10px; z-index: 3; background: rgba(0, 0, 0, 0.45); }
 .hero-star { display: inline-grid; vertical-align: middle; width: 34px; height: 34px; }
-.tile-play {
-  position: absolute; bottom: 8px; right: 8px; width: 28px; height: 28px; border-radius: 99px; border: 0; display: grid; place-items: center;
-  background: var(--accent-grad, var(--accent)); color: var(--accent-ink); cursor: pointer; opacity: 0; transform: scale(0.8); transition: opacity 0.2s, transform 0.2s var(--ease-spring);
-}
-.tile:hover .tile-play, .tile:focus-within .tile-play { opacity: 1; transform: none; }
 /* Liste : une ligne par application. */
-.app-list .tile { flex-direction: row; text-align: left; padding: 8px 12px; gap: 14px; animation-delay: calc(var(--i, 0) * 0.02s); }
+.app-list .tile { flex-direction: row; text-align: left; padding: 8px 12px; gap: 14px; }
 .app-list .tile:hover { transform: none; }
 .app-list .tile-text { flex: 1; }
 .app-list .tile-text .muted { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-list .tile-star { position: static; opacity: 0.55; }
 .app-list .tile-actions { width: 260px; flex: none; }
 .app-list .tile-actions .actions { margin: 0; }
-.recent-launches { margin-top: 28px; }
-.recent-launches h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 10px; }
+.lib-section + .lib-section, .recent-launches, .recent-launches + .lib-section { margin-top: 24px; }
+.section-titre { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 10px; }
 .tile-dot.error { background: #ef4444; }
-.tile-btn { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 99px; border: 0; cursor: pointer; font: 600 12px/1 inherit; background: var(--accent-grad, var(--accent)); color: var(--accent-ink); }
+.tile-btn { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; white-space: nowrap; border-radius: 99px; border: 0; cursor: pointer; font: 600 12px/1 inherit; background: var(--accent-grad, var(--accent)); color: var(--accent-ink); }
 .tile-btn:hover { filter: brightness(1.1); }

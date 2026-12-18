@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, onPaletteRequest, subscribe, toErrorInfo, type AppView, type ErrorInfo, type Features, type LauncherUpdate, type Snapshot, type ZipEntry, type ZipProposal } from "./api";
 import { Actions, AppIcon, ErrorBox, Icon, Logo, VersionLine, Visual } from "./components";
 import { bytes, date, dateTime } from "./format";
+import { ranger } from "./groupes";
 import { Palette, type PaletteHandlers } from "./palette";
 import { BackupsPanel, useBackups, VersionsPanel } from "./safety";
 import { AppDiagnostics, HistoryPage, MyApps, PaletteShortcutPanel, RecentHistory, StoragePage, TransferPanel, UpdateRulePicker, UpdateRulesPanel, WorkshopPage, WorkspacesPage } from "./pages";
@@ -46,7 +47,7 @@ function Launcher() {
   const pending = useRef(false);
 
   // Un changement signalé pendant un rechargement en relance un autre juste après (sinon il serait perdu
-  // jusqu'au filet de sécurité de 4 s).
+  // jusqu'au filet de sécurité).
   const again = useRef(false);
   const reload = useCallback(async () => {
     if (pending.current) {
@@ -77,11 +78,13 @@ function Launcher() {
         if (e.type === "exited") void reload();
       }
     }).then((f) => (off = f));
-    // Filet de sécurité si un événement est manqué.
-    const t = setInterval(reload, 4000);
+    // Filet de sécurité si un événement est manqué : au retour sur la fenêtre, et une fois par minute.
+    const t = setInterval(() => !document.hidden && void reload(), 60_000);
+    window.addEventListener("focus", reload);
     return () => {
       off?.();
       clearInterval(t);
+      window.removeEventListener("focus", reload);
     };
   }, [reload]);
 
@@ -305,6 +308,8 @@ function Library({ snap, page, onOpen, onRefresh, goCatalog, goSettings, onToast
     return list;
   }, [snap, page, prefs.sort, prefs.favorites, favoris]);
   const q = filtre.trim().toLocaleLowerCase("fr");
+  const accueil = page === "catalog" && c.status === "ready" && !q && prefs.sections;
+  const mesFavoris = accueil ? prefs.favorites.map((id) => snap.apps.find((a) => a.id === id)).filter((a): a is AppView => !!a) : [];
   const apps = q ? tous.filter((a) => `${a.name} ${a.description}`.toLocaleLowerCase("fr").includes(q)) : tous;
   const title = favoris ? "Favoris" : page === "installed" ? "Installées" : c.title ?? "Catalogue";
   const subtitle =
@@ -442,16 +447,28 @@ function Library({ snap, page, onOpen, onRefresh, goCatalog, goSettings, onToast
         />
       )}
 
-      {apps.length > 0 && (prefs.view === "cartes" ? (
-        <div className="grid">
-          {apps.map((a, i) => (
-            <AppCard key={a.id} index={i} app={a} refresh={c.fetchedAt} onOpen={() => onOpen(a.id)} />
-          ))}
-        </div>
-      ) : (
-        <AppTiles apps={apps} refresh={c.fetchedAt} onOpen={onOpen} onToast={onToast} reorder={favoris && !q} />
+      {mesFavoris.length > 0 && (
+        <section className="lib-section">
+          <h3 className="section-titre">Favoris</h3>
+          <AppTiles apps={mesFavoris} onOpen={onOpen} onToast={onToast} reorder />
+        </section>
+      )}
+      {accueil && <RecentLaunches snap={snap} max={4} onOpen={onOpen} onToast={onToast} />}
+      {(favoris || q || !prefs.sections ? [{ nom: "", apps }] : ranger(apps)).filter((g) => g.apps.length > 0).map((g) => (
+        <section key={g.nom} className={g.nom ? "lib-section" : undefined}>
+          {g.nom && <h3 className="section-titre">{g.nom}</h3>}
+          {prefs.view === "cartes" ? (
+            <div className="grid">
+              {g.apps.map((a, i) => (
+                <AppCard key={a.id} index={i} app={a} onOpen={() => onOpen(a.id)} />
+              ))}
+            </div>
+          ) : (
+            <AppTiles apps={g.apps} onOpen={onOpen} onToast={onToast} reorder={favoris && !q} />
+          )}
+        </section>
       ))}
-      {favoris && <RecentLaunches snap={snap} onOpen={onOpen} onToast={onToast} />}
+      {favoris && <RecentLaunches snap={snap} max={8} onOpen={onOpen} onToast={onToast} />}
       {page === "installed" && <MyApps snap={snap} onToast={onToast} />}
     </>
   );
@@ -600,7 +617,7 @@ function AddZip({ snap, onClose, onAdded }: { snap: Snapshot; onClose: () => voi
   );
 }
 
-function AppCard({ app, index, refresh, onOpen }: { app: AppView; index: number; refresh: string | null; onOpen: () => void }) {
+function AppCard({ app, index, onOpen }: { app: AppView; index: number; onOpen: () => void }) {
   const done = useJustDone(app);
   // Halo qui suit le curseur : seules deux variables CSS changent, le halo se déplace par transform.
   const glow = (e: React.MouseEvent<HTMLElement>) => {
@@ -619,7 +636,7 @@ function AppCard({ app, index, refresh, onOpen }: { app: AppView; index: number;
       aria-label={app.name}
     >
       <span className="card-glow" aria-hidden />
-      <Visual app={app} refresh={refresh} className="card-visual" />
+      <Visual app={app} className="card-visual" />
       <FavStar app={app} className="card-star" />
       {app.updateAvailable && <span className="ribbon">Mise à jour {app.availableVersion}</span>}
       {done && (
@@ -629,7 +646,7 @@ function AppCard({ app, index, refresh, onOpen }: { app: AppView; index: number;
       )}
       <div className="card-body">
         <div className="card-title">
-          <AppIcon app={app} refresh={refresh} size={48} />
+          <AppIcon app={app} size={48} />
           <div>
             <h2>{app.name}</h2>
             {!app.inCatalog && <span className="tag">retirée du catalogue</span>}
@@ -684,7 +701,7 @@ function FavStar({ app, className = "" }: { app: AppView; className?: string }) 
 }
 
 /** Tuiles compactes ou liste : icône à la taille choisie, lancement en un clic, favoris réordonnables par glisser. */
-function AppTiles({ apps, refresh, onOpen, onToast, reorder }: { apps: AppView[]; refresh: string | null; onOpen: (id: string) => void; onToast: (s: string) => void; reorder: boolean }) {
+function AppTiles({ apps, onOpen, onToast, reorder }: { apps: AppView[]; onOpen: (id: string) => void; onToast: (s: string) => void; reorder: boolean }) {
   const { prefs, setPrefs } = usePrefs();
   const [drag, setDrag] = useState<string | null>(null);
   const liste = prefs.view === "liste";
@@ -694,8 +711,9 @@ function AppTiles({ apps, refresh, onOpen, onToast, reorder }: { apps: AppView[]
     ids.splice(ids.indexOf(cible), 0, drag);
     setPrefs({ favorites: ids });
   };
-  const lancer = (a: AppView) => (e: React.MouseEvent) => {
-    e.stopPropagation();
+  // Un clic lance l'application ; la fiche s'ouvre par le bouton « i », un clic droit, ou si rien n'est à lancer.
+  const activer = (a: AppView) => {
+    if (!a.installedVersion || a.running || a.task) return onOpen(a.id);
     api.launch(a.id).then(() => onToast(`${a.name} se lance…`)).catch((err) => onToast(toErrorInfo(err).message));
   };
   // Installation ou mise à jour : l'erreur éventuelle est rapportée par le cœur (point rouge, détail dans la fiche).
@@ -710,10 +728,12 @@ function AppTiles({ apps, refresh, onOpen, onToast, reorder }: { apps: AppView[]
           key={a.id}
           className={`tile ${a.updateAvailable ? "has-update" : ""} ${drag === a.id ? "dragging" : ""}`}
           style={{ "--i": Math.min(i, 12) } as React.CSSProperties}
-          onClick={() => onOpen(a.id)}
-          onKeyDown={(e) => e.key === "Enter" && onOpen(a.id)}
+          onClick={() => activer(a)}
+          onContextMenu={(e) => { e.preventDefault(); onOpen(a.id); }}
+          onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && activer(a)}
           tabIndex={0}
-          aria-label={a.name}
+          title={a.installedVersion && !a.running ? `Lancer ${a.name} (clic droit : fiche)` : `Ouvrir la fiche de ${a.name}`}
+          aria-label={a.installedVersion && !a.running ? `Lancer ${a.name}` : a.name}
           draggable={reorder}
           onDragStart={() => setDrag(a.id)}
           onDragEnd={() => setDrag(null)}
@@ -721,7 +741,7 @@ function AppTiles({ apps, refresh, onOpen, onToast, reorder }: { apps: AppView[]
           onDrop={() => deposer(a.id)}
         >
           <div className="tile-icon">
-            <AppIcon app={a} refresh={refresh} size={liste ? Math.round(prefs.iconSize * 0.75) : prefs.iconSize} />
+            <AppIcon app={a} size={liste ? Math.round(prefs.iconSize * 0.75) : prefs.iconSize} />
             {a.running && <span className="tile-dot running" title="En cours d'exécution" />}
             {!a.running && a.lastError && <span className="tile-dot error" title={`${a.lastError.message} (détail dans la fiche)`} />}
             {!a.running && !a.lastError && a.updateAvailable && <span className="tile-dot" title={`Mise à jour ${a.availableVersion}`} />}
@@ -732,14 +752,13 @@ function AppTiles({ apps, refresh, onOpen, onToast, reorder }: { apps: AppView[]
             <span className="tile-meta">{a.task ? (a.task.phase === "downloading" && a.task.total ? `Téléchargement ${Math.round((a.task.received / a.task.total) * 100)} % · ${bytes(a.task.received)} / ${bytes(a.task.total)}` : "En cours…") : a.installedVersion ? `v${a.installedVersion}${a.updateAvailable ? ` → ${a.availableVersion}` : ""}` : `Non installée${a.size ? ` · ${bytes(a.size)}` : ""}`}</span>
           </div>
           <FavStar app={a} className="tile-star" />
+          <button className="fav-star tile-info" title="Fiche, versions et sauvegardes" aria-label={`Fiche de ${a.name}`} onClick={(e) => { e.stopPropagation(); onOpen(a.id); }}><Icon name="info" size={16} /></button>
           {liste ? (
             <div className="tile-actions" onClick={(e) => e.stopPropagation()}><Actions app={a} compact /></div>
           ) : a.task ? null : !a.installedVersion && a.inCatalog ? (
             <button className="tile-btn" onClick={installer(a)} title={`Installer ${a.name}`}><Icon name="download" size={13} /> Installer</button>
           ) : a.updateAvailable && !a.running ? (
             <button className="tile-btn" onClick={installer(a)} title={`Mettre à jour vers ${a.availableVersion}`}><Icon name="update" size={13} /> Mettre à jour</button>
-          ) : a.installedVersion && !a.running ? (
-            <button className="tile-play" onClick={lancer(a)} title={`Lancer ${a.name}`} aria-label={`Lancer ${a.name}`}><Icon name="play" size={14} /></button>
           ) : null}
         </article>
       ))}
@@ -748,7 +767,7 @@ function AppTiles({ apps, refresh, onOpen, onToast, reorder }: { apps: AppView[]
 }
 
 /** Dernières applications lancées (journal du launcher), pour y revenir vite. */
-function RecentLaunches({ snap, onOpen, onToast }: { snap: Snapshot; onOpen: (id: string) => void; onToast: (s: string) => void }) {
+function RecentLaunches({ snap, max, onOpen, onToast }: { snap: Snapshot; max: number; onOpen: (id: string) => void; onToast: (s: string) => void }) {
   const [ids, setIds] = useState<string[]>([]);
   useEffect(() => {
     let gone = false;
@@ -760,12 +779,12 @@ function RecentLaunches({ snap, onOpen, onToast }: { snap: Snapshot; onOpen: (id
     }).catch(() => {});
     return () => { gone = true; };
   }, [snap]);
-  const apps = ids.map((id) => snap.apps.find((a) => a.id === id && a.installedVersion)).filter((a): a is AppView => !!a).slice(0, 8);
+  const apps = ids.map((id) => snap.apps.find((a) => a.id === id && a.installedVersion)).filter((a): a is AppView => !!a).slice(0, max);
   if (!apps.length) return null;
   return (
     <section className="recent-launches">
-      <h3>Récemment lancées</h3>
-      <AppTiles apps={apps} refresh={snap.catalog.fetchedAt} onOpen={onOpen} onToast={onToast} reorder={false} />
+      <h3 className="section-titre">Récemment lancées</h3>
+      <AppTiles apps={apps} onOpen={onOpen} onToast={onToast} reorder={false} />
     </section>
   );
 }
@@ -811,7 +830,6 @@ function Detail({ app, snap, features, section, onBack, onToast }: { app: AppVie
   const backups = useBackups(app);
   const [removeData, setRemoveData] = useState(false);
   const [err, setErr] = useState<ErrorInfo | null>(null);
-  const refresh = snap.catalog.fetchedAt;
 
   const tool = (f: () => Promise<unknown>, ok?: string) => async () => {
     setErr(null);
@@ -837,10 +855,10 @@ function Detail({ app, snap, features, section, onBack, onToast }: { app: AppVie
     <div className="detail">
       <button className="link back" onClick={onBack}><Icon name="back" size={16} /> Retour</button>
       <div className="hero">
-        <Visual app={app} refresh={refresh} className="hero-visual" />
+        <Visual app={app} className="hero-visual" />
         <div className="hero-shade" />
         <div className="hero-content">
-          <AppIcon app={app} refresh={refresh} size={72} />
+          <AppIcon app={app} size={72} />
           <div>
             <h1>{app.name} <FavStar app={app} className="hero-star" /></h1>
             <p>{app.description}</p>
@@ -1050,6 +1068,9 @@ function Personalize() {
               <option value="installees">Installées d'abord</option>
               <option value="maj">Mises à jour d'abord</option>
             </select>
+          </Pref>
+          <Pref title="Ranger par sections (quotidien, foi, apprendre…)">
+            <Seg label="Ranger par sections" value={p.sections ? "oui" : "non"} onChange={(v) => set({ sections: v === "oui" })} options={[["oui", "Oui"], ["non", "Non"]]} />
           </Pref>
           <Pref title="Page à l'ouverture">
             <Seg label="Page à l'ouverture" value={p.startPage} onChange={(v) => set({ startPage: v })} options={[["favorites", "Favoris"], ["catalog", "Catalogue"], ["installed", "Installées"]]} />

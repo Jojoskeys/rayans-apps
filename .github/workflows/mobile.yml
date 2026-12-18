@@ -26,6 +26,8 @@ on:
       - 'lecture/public/**'
       - 'culture/src/**'
       - 'culture/public/**'
+      - 'mots/src/**'
+      - 'mots/public/**'
       - 'echecs-vision/src/**'
       - 'echecs-vision/public/**'
       - 'adhkar/src/**'

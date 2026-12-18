@@ -54,6 +54,7 @@ export function Personnaliser({ a, onChange, onDone }: { a: Apparence; onChange:
       <label>Prénom affiché<input value={a.prenom} onChange={(e) => maj({ prenom: e.target.value })} placeholder="Rayan" /></label>
       <label className="case"><input type="checkbox" checked={a.afficherDate} onChange={(e) => maj({ afficherDate: e.target.checked })} />Afficher la date</label>
       <label className="case"><input type="checkbox" checked={a.afficherEtat} onChange={(e) => maj({ afficherEtat: e.target.checked })} />Afficher l'état de la synchro</label>
+      <label className="case"><input type="checkbox" checked={a.sections} onChange={(e) => maj({ sections: e.target.checked })} />Ranger par sections (Au quotidien, Foi, Apprendre…)</label>
       <div className="segments" role="radiogroup" aria-label="Disposition des tuiles">
         {(["grille", "liste"] as const).map((d) => (
           <button key={d} role="radio" aria-checked={a.disposition === d} className={a.disposition === d ? "actif" : ""} onClick={() => maj({ disposition: d })}>{d === "grille" ? "Grille" : "Liste"}</button>

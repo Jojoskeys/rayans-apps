@@ -43,6 +43,9 @@ export interface AppView {
   heldVersion: string | null;
   backupCount: number;
   lastBackupAt: string | null;
+  /** Empreinte du visuel en cache ; null : pas encore reçu. */
+  iconRev: string | null;
+  imageRev: string | null;
   /** Règle de mise à jour effective. */
   updateRule: "ask" | "auto";
   /** La règle est une exception propre à cette application. */

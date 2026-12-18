@@ -39,6 +39,8 @@ function app(p: Partial<AppView> & { id: string; name: string }): AppView {
     heldVersion: null,
     backupCount: 0,
     lastBackupAt: null,
+    iconRev: "1",
+    imageRev: "1",
     updateRule: "ask",
     updateRuleCustom: false,
     lastExitCode: null,
