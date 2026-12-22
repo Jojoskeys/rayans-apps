@@ -688,6 +688,9 @@ fn theme_lu_dans_la_premiere_page_du_pdf() {
     let it = item(&plan, &scan);
     assert_eq!(it.theme.as_deref(), Some("Factures"));
     assert!(it.theme_reason.as_deref().unwrap().contains("1re page"), "{:?}", it.theme_reason);
+    assert!(it.named_from_content);
+    assert_eq!(it.destination.file_name().unwrap(), "Facture.pdf");
+    assert!(!item(&plan, &sans_mot).named_from_content, "rien de sûr : nom gardé");
     assert_eq!(item(&plan, &nom_gagne).theme.as_deref(), Some("Santé"), "le nom passe avant le contenu");
     assert_eq!(item(&plan, &sans_mot).theme.as_deref(), Some("Autres"));
     assert_eq!(item(&plan, &abime).theme.as_deref(), Some("Autres"), "PDF illisible : pas d'erreur, « Autres »");
@@ -699,6 +702,35 @@ fn theme_lu_dans_la_premiere_page_du_pdf() {
     assert_eq!(item(&plan, &scan).theme.as_deref(), Some("Autres"));
     // Lire le PDF ne le modifie pas.
     assert!(scan.exists());
+}
+
+#[test]
+fn nom_precis_d_apres_la_premiere_page() {
+    let b = bac();
+    let mut cfg = b.cfg();
+    cfg.people = vec!["Camille".into(), "Alix".into()];
+    let texte = "Certificat de scolarite - Universite de Rennes - Camille Exemple - Annee 2026-2027";
+    let a = pdf(&b.dl, "certificat (1).pdf", texte);
+    let c = pdf(&b.dl, "scan.pdf", &format!("{texte} - exemplaire 2"));
+    let clair = pdf(&b.dl, "Dossier inscription master Lyon.pdf", &format!("{texte} - copie du dossier"));
+    let plan = build_plan(&cfg, now()).unwrap();
+    let dir = b.dl.join("Documents").join("PDF").join("Cours - École");
+    let nom = "Certificat de scolarité - Université de Rennes - Camille - 2026-2027";
+    assert_eq!(item(&plan, &a).destination, dir.join(format!("{nom}.pdf")));
+    assert_eq!(item(&plan, &c).destination, dir.join(format!("{nom} (2).pdf")), "jamais deux fois le même nom");
+    assert_eq!(item(&plan, &clair).destination, dir.join("Dossier inscription master Lyon.pdf"), "un nom clair est gardé");
+
+    // Application puis annulation : les anciens noms reviennent.
+    let r = apply_plan(&plan, &all_ids(&plan), &b.journal, "manuel").unwrap();
+    assert!(r.failed.is_empty(), "{:?}", r.failed);
+    assert!(!a.exists());
+    undo(&b.journal, r.batch.as_deref().unwrap(), None).unwrap();
+    assert!(a.exists() && c.exists() && clair.exists());
+
+    // Option coupée : le nom ne change pas.
+    cfg.rename_from_content = false;
+    let plan = build_plan(&cfg, now()).unwrap();
+    assert_eq!(item(&plan, &a).destination, dir.join("certificat (1).pdf"));
 }
 
 #[test]

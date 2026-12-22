@@ -26,6 +26,10 @@ pub struct Config {
     pub themes: Vec<Theme>,
     /// Si le nom d'un PDF ne donne aucun thème, lire le texte de sa première page (localement).
     pub read_pdf_text: bool,
+    /// Donner un nom précis aux PDF dont le nom ne dit rien (« scan_0042.pdf »), d'après leur première page.
+    pub rename_from_content: bool,
+    /// Prénoms à écrire dans les noms proposés quand le document en cite un seul.
+    pub people: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -104,6 +108,8 @@ impl Default for Config {
             auto: AutoConfig::default(),
             themes: default_themes(),
             read_pdf_text: true,
+            rename_from_content: true,
+            people: Vec::new(),
         }
     }
 }

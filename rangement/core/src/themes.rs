@@ -1,10 +1,11 @@
 //! Classement par thème, 100 % local : mots-clés cherchés dans le nom du fichier, puis (pour un PDF dont
 //! le nom ne suffit pas) dans le texte de la première page. Comparaison sans accents ni majuscules.
 //!
-//! Un mot-clé correspond au début d'un mot du nom : « facture » trouve « Factures_2026.pdf », « rib » trouve
-//! « RIB-banque.pdf » mais pas « tribunal.pdf ». Un mot-clé de plusieurs mots (« fiche de paie ») doit
+//! Un mot-clé correspond au début d'un mot : « facture » trouve « Factures_2026.pdf ». Un mot-clé de quatre lettres
+//! ou moins doit être le mot entier (« rib » ne trouve ni « tribunal » ni « ribosome »). Un mot-clé de plusieurs mots (« fiche de paie ») doit
 //! apparaître dans cet ordre.
 
+use crate::noms::{type_du_nom, Reconnu};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 use std::time::Duration;
@@ -108,8 +109,11 @@ fn contains_keyword(words: &[String], kw: &[String]) -> bool {
     (0..=words.len() - kw.len()).any(|i| {
         kw.iter().enumerate().all(|(j, k)| {
             let w = &words[i + j];
-            // Dernier mot du mot-clé : début de mot (pluriels, suffixes) ; mots précédents : identiques.
-            if j + 1 == kw.len() {
+            // Dernier mot du mot-clé : début de mot (pluriels, suffixes) s'il est assez long pour ne pas
+            // tomber dans un autre mot ; sinon, et pour les mots précédents : identiques.
+            if j + 1 == kw.len() && k.len() <= 4 {
+                w == k || w.strip_suffix('s') == Some(k.as_str())
+            } else if j + 1 == kw.len() {
                 w.starts_with(k.as_str())
             } else {
                 w == k
@@ -130,6 +134,9 @@ pub struct ThemeMatch {
 pub enum MatchSource {
     Name,
     PdfText,
+    /// Type de document reconnu dans le nom / dans la première page (voir `noms`).
+    TypeInName,
+    TypeInText,
 }
 
 impl ThemeMatch {
@@ -137,11 +144,14 @@ impl ThemeMatch {
         match self.source {
             MatchSource::Name => format!("mot « {} » dans le nom", self.keyword),
             MatchSource::PdfText => format!("mot « {} » dans la 1re page", self.keyword),
+            MatchSource::TypeInName => format!("« {} » reconnu dans le nom", self.keyword),
+            MatchSource::TypeInText => format!("« {} » reconnu dans la 1re page", self.keyword),
         }
     }
 }
 
 /// Meilleur thème pour un texte : le plus de mots-clés différents trouvés, puis l'ordre de la liste.
+/// Dans une page entière, un seul mot-clé ne prouve rien (« facture » dans un exercice) : il en faut deux.
 pub fn best_theme(themes: &[Theme], text: &str, source: MatchSource) -> Option<ThemeMatch> {
     let words = tokens(text);
     let mut best: Option<(usize, ThemeMatch)> = None;
@@ -150,7 +160,8 @@ pub fn best_theme(themes: &[Theme], text: &str, source: MatchSource) -> Option<T
             continue;
         }
         let found: Vec<&String> = t.keywords.iter().filter(|k| contains_keyword(&words, &tokens(k))).collect();
-        if let Some(first) = found.first() {
+        let minimum = if source == MatchSource::PdfText { 2 } else { 1 };
+        if let Some(first) = found.first().filter(|_| found.len() >= minimum) {
             if best.as_ref().map(|(n, _)| found.len() > *n).unwrap_or(true) {
                 best = Some((
                     found.len(),
@@ -162,21 +173,34 @@ pub fn best_theme(themes: &[Theme], text: &str, source: MatchSource) -> Option<T
     best.map(|(_, m)| m)
 }
 
-/// Thème d'un fichier : d'abord le nom, puis la 1re page si c'est un PDF et que la lecture est permise.
-pub fn classify(themes: &[Theme], path: &Path, file_name: &str, read_pdf: bool) -> Option<ThemeMatch> {
-    let stem = match file_name.rfind('.') {
+/// Nom du fichier sans son extension.
+pub fn stem(file_name: &str) -> &str {
+    match file_name.rfind('.') {
         Some(i) if i > 0 => &file_name[..i],
         _ => file_name,
-    };
-    if let Some(m) = best_theme(themes, stem, MatchSource::Name) {
-        return Some(m);
     }
-    if read_pdf && file_name.to_lowercase().ends_with(".pdf") {
-        if let Some(text) = pdf_first_page_text(path) {
-            return best_theme(themes, &text, MatchSource::PdfText);
+}
+
+/// Thème d'un fichier : d'abord son nom, puis ce que dit sa 1re page (`text`, et le document reconnu dedans).
+/// Un type de document plus précis que le mot-clé l'emporte : « relevé de notes » va dans les cours, pas en banque.
+pub fn classify(themes: &[Theme], file_name: &str, text: Option<&str>, reconnu: Option<&Reconnu>) -> Option<ThemeMatch> {
+    let existing = |name: &str| themes.iter().find(|t| tokens(&t.name) == tokens(name)).map(|t| t.name.trim().to_string());
+    let by_name = best_theme(themes, stem(file_name), MatchSource::Name);
+    if let Some((doc, theme, words)) = type_du_nom(stem(file_name)) {
+        if let Some(theme) = existing(theme) {
+            let more_precise = by_name.as_ref().map(|m| m.theme != theme && words > tokens(&m.keyword).len()).unwrap_or(true);
+            if more_precise {
+                return Some(ThemeMatch { theme, keyword: doc.to_string(), source: MatchSource::TypeInName });
+            }
         }
     }
-    None
+    if by_name.is_some() {
+        return by_name;
+    }
+    if let Some((r, theme)) = reconnu.and_then(|r| Some((r, existing(r.theme?)?))) {
+        return Some(ThemeMatch { theme, keyword: r.nom.clone(), source: MatchSource::TypeInText });
+    }
+    best_theme(themes, text?, MatchSource::PdfText)
 }
 
 /// Nom de dossier sûr pour un thème (caractères interdits par Windows retirés).
@@ -261,6 +285,18 @@ mod tests {
         // Égalité : l'ordre de la liste décide (Factures avant Logement).
         let m = best_theme(&t, "facture edf", MatchSource::Name).unwrap();
         assert_eq!(m.theme, "Factures");
+    }
+
+    #[test]
+    fn type_de_document_plus_precis_que_le_mot_cle() {
+        let t = default_themes();
+        let nom = |s: &str| classify(&t, s, None, None).map(|m| m.theme);
+        assert_eq!(nom("releve_de_notes.pdf").as_deref(), Some("Cours - École"));
+        assert_eq!(nom("Relevé bancaire.pdf").as_deref(), Some("Banque"));
+        assert_eq!(nom("ribosomes.pdf"), None);
+        // Un mot isolé au milieu d'un exercice ne suffit pas ; deux indices, si.
+        assert_eq!(classify(&t, "x.pdf", Some("une facture dans un exemple"), None), None);
+        assert_eq!(classify(&t, "x.pdf", Some("virement vers cet iban"), None).unwrap().theme, "Banque");
     }
 
     #[test]

@@ -34,6 +34,8 @@ export interface Config {
   auto: { enabled: boolean; mode: "surveillance" | "intervalle"; intervalMinutes: number };
   themes: Theme[];
   readPdfText: boolean;
+  renameFromContent: boolean;
+  people: string[];
 }
 
 export interface Theme {
@@ -55,6 +57,7 @@ export interface PlanItem {
   duplicateOf: string | null;
   theme: string | null;
   themeReason: string | null;
+  namedFromContent: boolean;
 }
 
 export interface Plan {

@@ -66,6 +66,22 @@ export function SettingsView(p: { draft: Config; setDraft: (c: Config) => void; 
       </div>
 
       <div className="card">
+        <h3>Noms des documents</h3>
+        <label className="check">
+          <input type="checkbox" checked={draft.renameFromContent} onChange={(e) => set({ renameFromContent: e.target.checked })} />
+          Donner un nom précis aux PDF dont le nom ne dit rien (« scan_0042.pdf »)
+        </label>
+        <p className="muted small">
+          Le nom vient de la première page, lue sur ce PC : « Attestation de paiement - CAF - 2026-11-03 ». Un nom déjà
+          clair est gardé, et le nouveau nom est montré dans l’aperçu avant tout changement. Pour une photo ou un scan
+          sans texte, utilisez « Renommer d’après le contenu » dans Rayan’s Outils.
+        </p>
+        <Field label="Prénoms à écrire dans les noms" hint="séparés par des virgules">
+          <input defaultValue={draft.people.join(", ")} onChange={(e) => set({ people: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} />
+        </Field>
+      </div>
+
+      <div className="card">
         <h3>Prudence</h3>
         <Field label="Ignorer les fichiers modifiés depuis moins de (minutes)" hint="évite de toucher un téléchargement en cours">
           <input

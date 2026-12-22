@@ -94,11 +94,12 @@ export function OutilNomme({ notify }: Props) {
   const [coches, setCoches] = useState<Record<string, boolean>>({});
   const [lecture, setLecture] = useState(false);
   const [annulable, setAnnulable] = useState(false);
+  const [prenoms, setPrenoms] = useState(() => localStorage.getItem("nomme-prenoms") ?? "");
   const lire = async (fichiers: string[]) => {
     if (!fichiers.length) return;
     setLecture(true); setProps(null);
     try {
-      const p = await api.proposeNames(fichiers);
+      const p = await api.proposeNames(fichiers, prenoms.split(",").map((x) => x.trim()).filter(Boolean));
       setProps(p);
       setNoms(Object.fromEntries(p.map((x) => [x.chemin, x.propose ?? ""])));
       setCoches(Object.fromEntries(p.map((x) => [x.chemin, !!x.propose])));
@@ -107,7 +108,8 @@ export function OutilNomme({ notify }: Props) {
   const choix = (props ?? []).filter((p) => coches[p.chemin] && noms[p.chemin]?.trim()).map((p) => ({ chemin: p.chemin, nom: noms[p.chemin] }));
   return (
     <section className="outil">
-      <header><h1>Renommer d'après le contenu</h1><p className="aide">Windows lit le texte de chaque scan, photo ou PDF (première page) et propose un nom clair. Rien n'est renommé avant que tu valides, et tu peux annuler.</p></header>
+      <header><h1>Renommer d'après le contenu</h1><p className="aide">Windows lit le texte de chaque scan, photo ou PDF (première page) et propose un nom précis : type, organisme, personne et date. Rien n'est renommé avant que tu valides, et tu peux annuler.</p></header>
+      <label className="aide">Prénoms à écrire dans les noms (séparés par des virgules) <input value={prenoms} onChange={(e) => { setPrenoms(e.target.value); localStorage.setItem("nomme-prenoms", e.target.value); }} /></label>
       <DropZone label={lecture ? "Lecture du texte…" : "Dépose des scans, photos ou PDF"} accept={["jpg", "jpeg", "png", "bmp", "tif", "tiff", "heic", "gif", "pdf"]} onFiles={(f) => void lire(f)} onPick={async () => void lire(await api.pickFiles("pdf", true))} />
       {annulable && <div className="barre"><button className="bouton secondaire" onClick={async () => { const n = await api.undoRename(); setAnnulable(false); notify(`${n} fichier(s) remis à leur ancien nom.`); }}>Annuler le dernier renommage</button></div>}
       {props && (

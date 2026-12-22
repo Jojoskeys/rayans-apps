@@ -1,0 +1,18 @@
+[
+  { "fichier": "scan0042", "texte": "CAISSE D'ALLOCATIONS FAMILIALES\nAttestation de paiement\nRennes, le 03/11/2026\nMontant : 210 €", "attendu": "Attestation de paiement - CAF - 2026-11-03" },
+  { "fichier": "IMG_1", "texte": "FACTURE n° 4521\nEDF\nDate : 15 octobre 2026", "attendu": "Facture - EDF - 2026-10-15" },
+  { "fichier": "document(3)", "texte": "Université de Rennes\nCertificat de scolarité\nAnnée universitaire 2026/2027\nCamille Exemple, né le 12/03/2005\nFait le 04/09/2026", "personnes": ["Camille", "Alix"], "attendu": "Certificat de scolarité - Université de Rennes - Camille - 2026-2027" },
+  { "fichier": "a", "texte": "Attestation\nCamille Exemple née le 12/03/2005\nFait à Rennes, le 1er octobre 2026", "attendu": "Attestation - 2026-10-01" },
+  { "fichier": "a", "texte": "Attestation\nCamille Exemple née le 12/03/2005", "attendu": "Attestation" },
+  { "fichier": "q", "texte": "Quittance de loyer\nPériode : mars 2026", "attendu": "Quittance de loyer - mars 2026" },
+  { "fichier": "avis", "texte": "Direction générale des finances publiques\nAvis d'impôt établi en 2026\nImpôt sur les revenus de 2025", "attendu": "Avis d'impôt - revenus 2025" },
+  { "fichier": "lm", "texte": "Camille Exemple\nBoulanger\nRennes, le 05/01/2026\nMadame, Monsieur,\nJe vous adresse ma candidature. Vous trouverez mon certificat de scolarité.", "attendu": "Lettre de motivation - Boulanger - 2026-01-05" },
+  { "fichier": "td4_sujet", "texte": "Université de Rennes\nTravaux dirigés n° 4\nBases de données\nLes jointures externes\nExercice 1. Une facture contient des lignes. Une commande est liée au client.", "attendu": "Bases de données - TD4 - Les jointures externes" },
+  { "fichier": "lm2", "texte": "Camille Exemple\nUniversité de Rennes\nle 05/01/2026\nMadame, Monsieur,\nJe souhaite postuler.", "personnes": ["Camille"], "attendu": "Lettre de motivation - Camille - 2026-01-05" },
+  { "fichier": "bon", "texte": "Notification conditionnelle de bourse\nCROUS\nAnnée 2026-2027\nPensez à payer la contribution de vie étudiante et de campus", "attendu": "Notification de bourse - CROUS - 2026-2027" },
+  { "fichier": "TD3-sujet", "texte": "Portail ISTN - L2 Calculabilité\n1. Fonctions récursives primitives\nExercice 1 Montrer que", "attendu": "TD3 - Fonctions récursives primitives" },
+  { "fichier": "TP2", "texte": "Compte rendu\nMise en place du serveur\nServeur DNS et configuration du réseau", "attendu": "Réseaux - TP2 - Mise en place du serveur" },
+  { "fichier": "x", "texte": "Statistiques : exercices corrigés\nOn relève la taille de 40 personnes, puis bien d'autres choses encore dans la population étudiée. On suppose que les mesures sont indépendantes et que leur loi est la même pour tous. On calcule alors la moyenne, la variance, puis un intervalle de confiance pour la moyenne. On recommence ensuite avec un second groupe pour comparer les deux populations entre elles. Le service comptable a perdu une facture.", "attendu": null },
+  { "fichier": "x", "texte": "", "attendu": null },
+  { "fichier": "x", "texte": "Téléphone 06 12 20 26 11\nDevis\nle 5/2/26", "attendu": "Devis - 2026-02-05" }
+]

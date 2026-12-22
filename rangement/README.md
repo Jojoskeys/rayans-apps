@@ -15,7 +15,12 @@ tout annuler. Tauri 2 + React + TypeScript ; toute la logique de fichiers est en
 - **Thèmes** (jeton `{theme}`) : mots-clés cherchés au début des mots du nom du fichier, sans accents ni
   majuscules (Factures, Banque, Impôts, Travail, Cours - École, Santé, Logement, Identité, Voyages, modifiables
   dans l'onglet Règles). Si le nom d'un PDF ne suffit pas, le texte de sa première page est lu localement
-  (option). Sans mot-clé reconnu : « Autres ». L'aperçu indique le thème et le mot-clé trouvé. Aucun appel en ligne.
+  (option) : il faut alors un type de document reconnu ou deux mots-clés. Sans thème reconnu : « Autres ». L'aperçu
+  indique le thème et la raison. Aucun appel en ligne.
+- **Noms précis** (option, activée) : un PDF dont le nom ne dit rien (`scan_0042.pdf`) reçoit un nom tiré de sa
+  première page, montré dans l'aperçu : `Attestation de paiement - CAF - 2026-11-03.pdf`,
+  `Bases de données - TD4 - Les jointures externes.pdf`. Les règles (`commun/noms-documents.json`) sont partagées avec
+  Rayan's Outils, qui s'occupe aussi des photos et des scans sans texte.
 - **Doublons** : même taille puis même empreinte SHA-256 ; le plus ancien reste en place, les copies vont en
   **quarantaine** (`Documents\Rayan's Rangement\Quarantaine\<date>`), jamais à la poubelle.
 - **Aperçu obligatoire** : l'analyse liste chaque déplacement ; rien ne bouge avant validation, et chaque

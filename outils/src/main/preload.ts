@@ -41,7 +41,7 @@ const api: OutilsApi = {
   onMeasureProgress: on("disque-progres"),
   pickFolder: () => ipcRenderer.invoke("choisir-dossier"),
   plainClipboard: () => ipcRenderer.invoke("brut"),
-  proposeNames: (f) => ipcRenderer.invoke("nommer-proposer", f),
+  proposeNames: (f, p) => ipcRenderer.invoke("nommer-proposer", f, p),
   renameFiles: (c) => ipcRenderer.invoke("nommer", c),
   undoRename: () => ipcRenderer.invoke("nommer-annuler"),
   onCaptureImage: on("capture-image"),

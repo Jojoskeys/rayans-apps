@@ -91,7 +91,12 @@ export function PlanView(p: { plan: Plan; onApplied: (r: ApplyReport) => void; o
                               thème : {it.theme}
                             </span>
                           )}
-                          {it.renamed && (
+                          {it.namedFromContent && (
+                            <span className="tag theme" title="Le nom actuel ne disait rien : nouveau nom d’après la première page">
+                              nouveau nom : « {baseName(it.destination)} »
+                            </span>
+                          )}
+                          {it.renamed && !it.namedFromContent && (
                             <span className="tag warn" title="Un fichier du même nom existe déjà : rien n’est écrasé">
                               renommé en « {baseName(it.destination)} »
                             </span>

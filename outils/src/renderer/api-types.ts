@@ -78,7 +78,7 @@ export interface OutilsApi {
   // Coller en texte brut
   plainClipboard(): Promise<boolean>;
   // Renommer d'après le contenu
-  proposeNames(files: string[]): Promise<PropositionNom[]>;
+  proposeNames(files: string[], personnes: string[]): Promise<PropositionNom[]>;
   renameFiles(choices: { chemin: string; nom: string }[]): Promise<{ avant: string; apres: string }[]>;
   undoRename(): Promise<number>;
   // Fenêtre de sélection (capture d'écran pour l'OCR)

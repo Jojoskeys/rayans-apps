@@ -249,7 +249,7 @@ export function runLaunchTest(reportPath: string, h: Hooks) {
       const scan = path.join(dir, "scan0042.pdf");
       fs.writeFileSync(scan, await scanPdf.save());
       const [prop] = await proposerNoms([scan]);
-      if (prop.propose !== "Attestation CAF novembre 2026.pdf") throw new Error(`nom proposé : ${prop.propose} (${prop.erreur ?? prop.extrait})`);
+      if (prop.propose !== "Attestation de paiement - CAF - 2026-11-03.pdf") throw new Error(`nom proposé : ${prop.propose} (${prop.erreur ?? prop.extrait})`);
       const [fait] = renommer([{ chemin: scan, nom: prop.propose }]);
       if (!fs.existsSync(fait.apres) || fs.existsSync(scan)) throw new Error("renommage non fait");
       if (annulerDernier() !== 1 || !fs.existsSync(scan)) throw new Error("annulation du renommage ratée");

@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'rangement/**'
+      - 'commun/noms-documents*.json'
       - '.github/workflows/rangement.yml'
   workflow_dispatch:
 

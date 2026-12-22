@@ -10,7 +10,7 @@ export interface Renommage { avant: string; apres: string }
 
 let dernierLot: Renommage[] = [];
 
-export async function proposer(fichiers: string[]): Promise<Proposition[]> {
+export async function proposer(fichiers: string[], personnes: string[] = []): Promise<Proposition[]> {
   const out: Proposition[] = [];
   for (const chemin of fichiers) {
     const actuel = path.basename(chemin);
@@ -18,8 +18,8 @@ export async function proposer(fichiers: string[]): Promise<Proposition[]> {
     if (!EXTENSIONS_LISIBLES.includes(ext.toLowerCase())) { out.push({ chemin, actuel, propose: null, extrait: "", erreur: "type de fichier non pris en charge (PDF ou image seulement)" }); continue; }
     try {
       const { texte } = await lireTexte(chemin);
-      const p = proposerNom(texte, ext, fs.statSync(chemin).mtimeMs);
-      out.push({ chemin, actuel, propose: p?.nom ?? null, extrait: texte.replace(/\s+/g, " ").trim().slice(0, 160), erreur: p ? null : texte.trim() ? "rien de reconnaissable : choisis un nom" : "aucun texte lu (photo floue ?)" });
+      const p = proposerNom(texte, ext, path.basename(chemin, ext), personnes);
+      out.push({ chemin, actuel, propose: p, extrait: texte.replace(/\s+/g, " ").trim().slice(0, 160), erreur: p ? null : texte.trim() ? "rien de reconnaissable : choisis un nom" : "aucun texte lu (photo floue ?)" });
     } catch (e) {
       out.push({ chemin, actuel, propose: null, extrait: "", erreur: String((e as Error).message ?? e) });
     }

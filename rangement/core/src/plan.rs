@@ -6,7 +6,8 @@ use crate::error::Result;
 use crate::fsops::{free_destination, hash_file, is_in_use, millis, path_key, same_path};
 use crate::rules::first_match;
 use crate::scan::{is_inside, scan, Candidate};
-use crate::themes::{classify, folder_name, OTHER};
+use crate::noms::{nom_flou, reconnaitre};
+use crate::themes::{classify, folder_name, pdf_first_page_text, stem, OTHER};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -40,6 +41,9 @@ pub struct PlanItem {
     /// Thème choisi (destination avec {theme}) et pourquoi.
     pub theme: Option<String>,
     pub theme_reason: Option<String>,
+    /// Le nom d'origine ne disait rien : nom proposé d'après la première page.
+    #[serde(default)]
+    pub named_from_content: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -160,6 +164,7 @@ pub fn build_plan(cfg: &Config, now: SystemTime) -> Result<Plan> {
                         duplicate_of: Some(keep.path.clone()),
                         theme: None,
                         theme_reason: None,
+                        named_from_content: false,
                     });
                 }
             }
@@ -172,8 +177,18 @@ pub fn build_plan(cfg: &Config, now: SystemTime) -> Result<Plan> {
             continue;
         }
         let Some(rule) = first_match(&cfg.rules, &c.facts, &c.folder, now) else { continue };
-        let (theme, theme_reason) = if rule.target.contains("{theme}") {
-            match classify(&cfg.themes, &c.path, &c.facts.name, cfg.read_pdf_text) {
+        // La première page n'est lue que si elle peut servir : thème inconnu ou nom qui ne dit rien.
+        let wants_theme = rule.target.contains("{theme}");
+        let base = stem(&c.facts.name);
+        let rename = cfg.rename_from_content && nom_flou(base);
+        let text = (cfg.read_pdf_text
+            && c.facts.name.to_lowercase().ends_with(".pdf")
+            && (rename || (wants_theme && classify(&cfg.themes, &c.facts.name, None, None).is_none())))
+        .then(|| pdf_first_page_text(&c.path))
+        .flatten();
+        let reconnu = text.as_deref().and_then(|t| reconnaitre(t, base, &cfg.people));
+        let (theme, theme_reason) = if wants_theme {
+            match classify(&cfg.themes, &c.facts.name, text.as_deref(), reconnu.as_ref()) {
                 Some(m) => (m.theme.clone(), m.explain()),
                 None => (OTHER.to_string(), "aucun mot-clé de thème trouvé".to_string()),
             }
@@ -185,7 +200,11 @@ pub fn build_plan(cfg: &Config, now: SystemTime) -> Result<Plan> {
         if c.path.parent().is_some_and(|p| same_path(p, &dir)) {
             continue; // déjà au bon endroit
         }
-        let (dest, renamed) = free_destination(&dir, &c.facts.name, &reserved);
+        let better_name = reconnu
+            .filter(|r| rename && !r.nom.is_empty())
+            .map(|r| format!("{}{}", r.nom, &c.facts.name[base.len()..]))
+            .filter(|n| n.to_lowercase() != c.facts.name.to_lowercase());
+        let (dest, renamed) = free_destination(&dir, better_name.as_deref().unwrap_or(&c.facts.name), &reserved);
         reserved.insert(path_key(&dest));
         items.push(PlanItem {
             id: 0,
@@ -199,6 +218,7 @@ pub fn build_plan(cfg: &Config, now: SystemTime) -> Result<Plan> {
             duplicate_of: None,
             theme,
             theme_reason: (!theme_reason.is_empty()).then_some(theme_reason),
+            named_from_content: better_name.is_some(),
         });
     }
 

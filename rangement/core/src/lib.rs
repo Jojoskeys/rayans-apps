@@ -11,6 +11,7 @@ pub mod engine;
 mod error;
 pub mod fsops;
 pub mod journal;
+pub mod noms;
 pub mod plan;
 pub mod rules;
 pub mod scan;

@@ -198,7 +198,7 @@ async function start() {
     return r.canceled ? null : r.filePaths[0] ?? null;
   });
   ipcMain.handle("brut", () => texteBrut());
-  ipcMain.handle("nommer-proposer", (_e, files: string[]) => proposerNoms(files));
+  ipcMain.handle("nommer-proposer", (_e, files: string[], personnes: string[]) => proposerNoms(files, personnes));
   ipcMain.handle("nommer", (_e, choix: { chemin: string; nom: string }[]) => renommer(choix));
   ipcMain.handle("nommer-annuler", () => annulerDernier());
   ipcMain.handle("ouvrir-lien", (_e, url: string) => { const u = normalizeUrl(url); if (u) void shell.openExternal(u); });

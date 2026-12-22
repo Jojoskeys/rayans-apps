@@ -19,7 +19,7 @@ export const TOOLS: Tool[] = [
   { id: "texte", command: "texte", title: "Copier le texte de l'écran", hint: "Sélectionnez une zone, le texte est copié", aliases: ["ocr", "copier", "lire"], group: "outil" },
   { id: "disque", command: "disque", title: "Place sur le disque", hint: "Les dossiers qui prennent le plus de place", aliases: ["place", "espace", "stockage", "taille"], group: "outil" },
   { id: "brut", command: "brut", title: "Coller en texte brut", hint: "Ctrl+Alt+V colle sans police ni couleurs · brut : nettoie le presse-papiers", aliases: ["coller-brut", "sans-forme", "nettoyer"], group: "outil" },
-  { id: "nomme", command: "nomme", title: "Renommer d'après le contenu", hint: "Scans, photos, PDF : « scan0042.pdf » → « Attestation CAF novembre 2026.pdf »", aliases: ["renommer", "nommer", "rename"], group: "outil" },
+  { id: "nomme", command: "nomme", title: "Renommer d'après le contenu", hint: "Scans, photos, PDF : « scan0042.pdf » → « Attestation de paiement - CAF - 2026-11-03.pdf »", aliases: ["renommer", "nommer", "rename"], group: "outil" },
   { id: "eteins", command: "eteins 45", title: "Éteindre plus tard", hint: "eteins 45 · eteins 1h30 · veille 20 · redemarre 10 · eteins annuler", aliases: ["eteindre", "arret", "veille", "redemarre", "redemarrer", "shutdown"], group: "outil" },
   { id: "echeance", command: "echeance", title: "Échéances et abonnements", hint: "echeance Netflix 15/12 · rappel 3 jours avant, export pour l'agenda", aliases: ["echeances", "abonnement", "abonnements", "deadline", "resilier"], group: "suivi" },
   { id: "garde", command: "garde", title: "À lire plus tard", hint: "garde exemple.fr/article pour le mémoire · effacé après 30 jours", aliases: ["lire", "lien", "liens", "plustard"], group: "suivi" },
