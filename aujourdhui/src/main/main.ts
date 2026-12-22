@@ -18,7 +18,7 @@ import { courrierView, setupCourrier, verifierCourrier } from "./courrier.ts";
 import { checkSport, seancePour, setupSport, sportDuJour, view as sportView } from "./sport.ts";
 import { setupGarmin } from "./garmin.ts";
 import { occupations } from "./fac.ts";
-import { checkJournee, journeeView, setupJournee } from "./journee.ts";
+import { ajustementDu, checkJournee, journeeView, setupJournee } from "./journee.ts";
 
 const APP_NAME = "Rayan's Aujourd'hui";
 const arg = (name: string) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? null;
@@ -123,7 +123,7 @@ function start() {
   });
   if (!testReport) setupSync({ dataDir, changed: () => broadcast() });
   setupFac({ dataDir, clock: () => testHooks.clock(), fetchText: (u) => testHooks.fetchText(u), changed: () => broadcast() });
-  setupSport({ dataDir, clock: () => testHooks.clock(), notify: (t, b) => { notify(t, b); }, changed: () => { checkObjectifs(); broadcast(); }, cours: () => occupations() });
+  setupSport({ dataDir, clock: () => testHooks.clock(), notify: (t, b) => { notify(t, b); }, changed: () => { checkObjectifs(); broadcast(); }, cours: () => occupations(), ajustement: ajustementDu });
   setupCourrier({ dataDir, clock: () => testHooks.clock(), notify: (t, b) => { notify(t, b); }, changed: () => broadcast() });
   setupJournee({
     dataDir, clock: () => testHooks.clock(), notify: (t, b) => { notify(t, b); }, changed: () => broadcast(),

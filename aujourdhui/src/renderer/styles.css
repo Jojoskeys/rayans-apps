@@ -262,3 +262,9 @@ blockquote { margin: 0; border-left: 3px solid var(--accent); padding: 6px 12px;
 .journee-gestion { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .journee-gestion li { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 8px; align-items: center; }
 .journee-gestion li.fait input:not([type="checkbox"]) { text-decoration: line-through; opacity: .6; }
+.journee-assistant { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.journee-assistant .large { flex: 1; }
+.journee-retour { background: color-mix(in srgb, var(--accent) 12%, var(--panneau-2)); border-radius: 10px; padding: 8px 12px; }
+.journee-retour p { margin: 0; }
+.journee-retour ul { margin: 6px 0 0; padding-left: 4px; list-style: none; color: var(--texte-2); }
+.journee-changements { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

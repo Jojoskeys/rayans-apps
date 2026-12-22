@@ -7,7 +7,7 @@ import type { JourneeView } from "./api-types.ts";
 const api = window.aujourdhui;
 const errText = (e: unknown) => String((e as Error)?.message ?? e).replace(/^Error invoking remote method '[^']+': (Error: )?/, "");
 const pad = (n: number) => String(n).padStart(2, "0");
-const ICONES: Record<TypeBloc, string> = { cours: "🎓", priere: "🕌", repas: "🍽️", sport: "🏋️", revision: "📚", tache: "💼", preparation: "🥣" };
+const ICONES: Record<TypeBloc, string> = { cours: "🎓", occupe: "📌", priere: "🕌", repas: "🍽️", sport: "🏋️", revision: "📚", tache: "💼", preparation: "🥣" };
 const dureeTexte = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${pad(m % 60)}` : ""}`);
 const dateCourte = (j: string) => { const [a, m, d] = j.split("-").map(Number); return new Date(a, m - 1, d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }); };
 
@@ -20,6 +20,13 @@ export function JourneeDemain({ j, notify }: { j: JourneeView; notify: (t: strin
         <h2>Demain · {dateCourte(p.jour)} {p.travailMin > 0 && <span className="aide">· {dureeTexte(p.travailMin)} de travail</span>}</h2>
         <button className={`lien ${taches ? "actif" : ""}`} data-testid="gerer-taches" onClick={() => setTaches(!taches)}>{taches ? "Terminé" : `Tâches (${j.taches.filter((t) => !t.fait).length})`}</button>
       </div>
+      <Assistant notify={notify} />
+      {j.changements.length > 0 && (
+        <div className="journee-changements" data-testid="changements">
+          {j.changements.map((c) => <span key={c} className="badge">{c}</span>)}
+          <button className="lien" onClick={() => api.journee.resetChanges().then(() => notify("Plan de demain remis comme calculé.")).catch((e) => notify(errText(e)))}>Annuler les changements</button>
+        </div>
+      )}
       {(j.ceSoir.length > 0 || j.aAcheter.length > 0) && (
         <div className="journee-soir">
           {j.ceSoir.length > 0 && <p><b>Ce soir, préparer :</b> {j.ceSoir.join(", ")}</p>}
@@ -84,6 +91,38 @@ function Taches({ j, notify }: { j: JourneeView; notify: (t: string) => void }) 
         <input type="time" value={`${pad(r.heureH)}:${pad(r.heureM)}`} disabled={!r.actif}
           onChange={(e) => { const [h, m] = e.target.value.split(":").map(Number); if (Number.isInteger(h) && Number.isInteger(m)) void api.journee.settings({ heureH: h, heureM: m }); }} />
       </label>
+    </div>
+  );
+}
+
+/** Zone où Rayan parle à l'IA locale : une phrase, l'IA la traduit en actions, le plan se refait. */
+function Assistant({ notify }: { notify: (t: string) => void }) {
+  const [phrase, setPhrase] = useState("");
+  const [enCours, setEnCours] = useState(false);
+  const [retour, setRetour] = useState<{ reponse: string; faits: string[]; sautees: string[] } | null>(null);
+  const envoyer = () => {
+    if (!phrase.trim() || enCours) return;
+    setEnCours(true);
+    setRetour(null);
+    api.journee.ask(phrase)
+      .then((r) => { setRetour(r); setPhrase(""); })
+      .catch((e) => notify(errText(e)))
+      .finally(() => setEnCours(false));
+  };
+  return (
+    <div className="journee-assistant" data-testid="assistant">
+      <div className="ligne">
+        <input className="large" data-testid="phrase-assistant" placeholder="Ex. je suis crevé, décale la salle à 19 h · projet de stats pour vendredi"
+          value={phrase} disabled={enCours} onChange={(e) => setPhrase(e.target.value)} onKeyDown={(e) => e.key === "Enter" && envoyer()} />
+        <button className="bouton" onClick={envoyer} disabled={!phrase.trim() || enCours}>{enCours ? "Je réfléchis…" : "Envoyer"}</button>
+      </div>
+      {retour && (
+        <div className="journee-retour" data-testid="retour-assistant">
+          <p>{retour.reponse}</p>
+          {retour.faits.length > 0 && <ul>{retour.faits.map((f) => <li key={f}>✓ {f}</li>)}</ul>}
+          {retour.sautees.length > 0 && <p className="aide">Pas fait : {retour.sautees.join(", ")}.</p>}
+        </div>
+      )}
     </div>
   );
 }

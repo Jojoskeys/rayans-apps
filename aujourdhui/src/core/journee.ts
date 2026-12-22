@@ -25,15 +25,27 @@ export interface ReglagesJournee {
   heureM: number;
 }
 
+/** Changements demandés pour un jour précis (à l'IA ou à la main) : salle déplacée ou annulée, moments pris, journée allégée. */
+export interface Ajustement {
+  /** Heure de début de la séance (ms), ou « annule ». Absent : le créneau calculé. */
+  sport?: number | "annule";
+  /** Moments où Rayan n'est pas libre (rendez-vous, fin de journée plus tard…). */
+  occupe: { start: number; end: number; titre: string }[];
+  /** Plafond de travail (minutes) pour ce jour-là, plus bas que d'habitude. */
+  travailMaxMin?: number;
+}
+
 export interface JourneeData {
   taches: Tache[];
   /** Jours (AAAA-MM-JJ) où la notification du plan est déjà partie. */
   envoyes: string[];
   reglages: ReglagesJournee;
+  /** Par jour (AAAA-MM-JJ). Les jours passés sont oubliés. */
+  ajustements: Record<string, Ajustement>;
 }
 
 export const REGLAGES_JOURNEE: ReglagesJournee = { actif: true, heureH: 21, heureM: 0 };
-export const JOURNEE_VIDE: JourneeData = { taches: [], envoyes: [], reglages: { ...REGLAGES_JOURNEE } };
+export const JOURNEE_VIDE: JourneeData = { taches: [], envoyes: [], reglages: { ...REGLAGES_JOURNEE }, ajustements: {} };
 export const DUREES = [15, 30, 45, 60, 90, 120, 180, 240];
 
 const JOUR_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -54,7 +66,18 @@ export function nettoyerJournee(raw: unknown): JourneeData {
     }];
   });
   const g = (r.reglages ?? {}) as Partial<ReglagesJournee>;
+  const ajustements: Record<string, Ajustement> = {};
+  for (const [jour, a] of Object.entries(r.ajustements && typeof r.ajustements === "object" ? r.ajustements : {})) {
+    if (!JOUR_RE.test(jour) || !a || typeof a !== "object") continue;
+    const x = a as Partial<Ajustement>;
+    ajustements[jour] = {
+      ...(x.sport === "annule" || Number.isFinite(x.sport) ? { sport: x.sport } : {}),
+      occupe: (Array.isArray(x.occupe) ? x.occupe : []).filter((o) => o && Number.isFinite(o.start) && Number.isFinite(o.end) && o.end > o.start && typeof o.titre === "string").map((o) => ({ start: o.start, end: o.end, titre: o.titre.slice(0, 120) })),
+      ...(Number.isInteger(x.travailMaxMin) && x.travailMaxMin! >= 0 ? { travailMaxMin: Math.min(x.travailMaxMin!, 600) } : {}),
+    };
+  }
   return {
+    ajustements,
     taches,
     envoyes: (Array.isArray(r.envoyes) ? r.envoyes : []).filter((j): j is string => typeof j === "string" && JOUR_RE.test(j)).slice(-30),
     reglages: { actif: g.actif !== false, heureH: entier(g.heureH, 0, 23, REGLAGES_JOURNEE.heureH), heureM: entier(g.heureM, 0, 59, REGLAGES_JOURNEE.heureM) },
@@ -87,10 +110,19 @@ export function supprimerTache(d: JourneeData, id: string): JourneeData {
   return { ...d, taches: d.taches.filter((t) => t.id !== id) };
 }
 
-/** Oublie les tâches faites depuis plus de 14 jours. */
-export function rangerTaches(d: JourneeData, now: number): JourneeData {
+/** Oublie les tâches faites depuis plus de 14 jours, et les ajustements des jours passés. */
+export function rangerTaches(d: JourneeData, now: number, aujourdhui: string): JourneeData {
   const garder = d.taches.filter((t) => !t.fait || (t.faitLe ?? now) > now - 14 * 86_400_000);
-  return garder.length === d.taches.length ? d : { ...d, taches: garder };
+  const vieux = Object.keys(d.ajustements).filter((j) => j < aujourdhui);
+  if (garder.length === d.taches.length && !vieux.length) return d;
+  return { ...d, taches: garder, ajustements: Object.fromEntries(Object.entries(d.ajustements).filter(([j]) => j >= aujourdhui)) };
+}
+
+/** Annule les changements demandés pour un jour. */
+export function effacerAjustement(d: JourneeData, jour: string): JourneeData {
+  if (!d.ajustements[jour]) return d;
+  const { [jour]: _, ...reste } = d.ajustements;
+  return { ...d, ajustements: reste };
 }
 
 export function reglerJournee(d: JourneeData, r: Partial<ReglagesJournee>): JourneeData {
@@ -99,7 +131,7 @@ export function reglerJournee(d: JourneeData, r: Partial<ReglagesJournee>): Jour
 
 // ----- Plan d'une journée ------------------------------------------------------------------------------------
 
-export type TypeBloc = "cours" | "priere" | "repas" | "sport" | "revision" | "tache" | "preparation";
+export type TypeBloc = "cours" | "occupe" | "priere" | "repas" | "sport" | "revision" | "tache" | "preparation";
 export interface BlocPlan { debut: number; fin: number; type: TypeBloc; titre: string; detail?: string }
 
 export type Repas = "petitDej" | "dejeuner" | "collation" | "diner";
@@ -122,6 +154,9 @@ export interface EntreesPlan {
   repas: { repas: Repas; titre: string }[];
   /** À préparer le soir du jour planifié, pour le lendemain. */
   preparerLeSoir: string[];
+  /** Moments pris (rendez-vous…) et plafond de travail plus bas, demandés pour ce jour. */
+  occupe?: { start: number; end: number; titre: string }[];
+  travailMaxMin?: number;
 }
 
 export interface PlanJournee {
@@ -217,6 +252,7 @@ export function planDuJour(e: EntreesPlan): PlanJournee {
 
   const cours = e.cours.filter((c) => c.end > heure(e.jour, 0) && c.start < heure(e.jour, 24)).sort((a, b) => a.start - b.start);
   for (const c of cours) fixe({ debut: c.start, fin: c.end, type: "cours", titre: c.title, detail: c.room || undefined }, 15, 15);
+  for (const o of e.occupe ?? []) fixe({ debut: o.start, fin: o.end, type: "occupe", titre: o.titre });
 
   // La séance garde le créneau de son rappel ; les prières se placent autour.
   if (e.sport) fixe({ debut: e.sport.debut, fin: e.sport.debut + e.sport.dureeMin * MIN, type: "sport", titre: `Salle : ${e.sport.titre}`, detail: e.sport.detail }, 0, 15);
@@ -250,6 +286,7 @@ export function planDuJour(e: EntreesPlan): PlanJournee {
   // Plafond de travail : 5 h un jour sans cours, moins quand il y a cours (au moins 2 h).
   const coursMin = cours.reduce((n, c) => n + (c.end - c.start) / MIN, 0);
   let reste = Math.max(120, 300 - Math.round(coursMin / 2));
+  if (e.travailMaxMin !== undefined) reste = Math.min(reste, e.travailMaxMin);
   let travailMin = 0;
   const nonPlace: string[] = [];
   for (const w of travaux(e)) {

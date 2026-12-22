@@ -14,6 +14,8 @@ interface Ctx {
   notify: (title: string, body: string) => void;
   changed: () => void;
   cours: () => Occupation[];
+  /** Changements demandés pour ce jour (salle déplacée ou annulée, moments pris). */
+  ajustement: (jour: string) => { sport?: number | "annule"; occupe: Occupation[] } | undefined;
 }
 
 let ctx: Ctx;
@@ -51,16 +53,23 @@ function commit(next: SportData) {
 export const view = (): SportView => sportView(data, ctx.cours(), ctx.clock());
 export const sportDuJour = () => ligneSport(data, todayISO(ctx.clock()), ctx.cours(), ctx.clock());
 
+/** Début de la séance : l'heure demandée, sinon le premier créneau libre (moments pris compris) ; null si annulée ou sans place. */
+function debutSeance(jour: string, dureeMin: number): number | null {
+  const a = ctx.ajustement(jour);
+  if (a?.sport === "annule") return null;
+  return a?.sport ?? creneau(jour, dureeMin, [...ctx.cours(), ...(a?.occupe ?? [])])?.debut ?? null;
+}
+
 /** Chaque minute : rappel 30 minutes avant le créneau de la séance du jour (une fois). */
 export function checkSport() {
   const now = ctx.clock();
   const jour = todayISO(now);
   const s = seanceDuJour(data, jour, now);
   if (s.type === "repos" || s.faite || envoyes.has(jour)) return;
-  const c = creneau(jour, s.dureeMin, ctx.cours());
-  if (!c || now < c.debut - 30 * 60_000 || now > c.debut + 30 * 60_000) return;
+  const debut = debutSeance(jour, s.dureeMin);
+  if (debut === null || now < debut - 30 * 60_000 || now > debut + 30 * 60_000) return;
   envoyes.add(jour);
-  const hm = new Date(c.debut).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const hm = new Date(debut).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
   ctx.notify(`Séance à ${hm} : ${s.titre}`, s.course ? s.course.etapes.slice(0, 2).join("\n") : s.blocs.filter((b) => b.ex !== "echauffement-epaule").slice(0, 3).map((b) => `${b.nom} : ${b.series} × ${b.mode === "plage" ? `${b.plage![0]}-${b.plage![1]}` : b.prescription.reps}${b.prescription.charge ? ` à ${b.prescription.charge} kg` : ""}`).join("\n"));
 }
 
@@ -76,14 +85,12 @@ export function setupSport(c: Ctx) {
   h("sport-semaine", (s) => reglerSemaine(data, (s ?? null) as TypeSeance[] | null));
 }
 
-/** Séance prévue un jour donné et son créneau (le même que celui de son rappel), pour le plan de demain. */
-export function seancePour(jour: string): { titre: string; debut: number; dureeMin: number; detail?: string } | null {
+/** Séance prévue un jour donné et son créneau (le même que celui de son rappel ; null s'il n'y en a pas), pour le plan de demain. */
+export function seancePour(jour: string): { titre: string; debut: number | null; dureeMin: number; detail?: string } | null {
   const s = seanceDuJour(data, jour, ctx.clock());
   if (s.type === "repos" || s.faite) return null;
-  const c = creneau(jour, s.dureeMin, ctx.cours());
-  if (!c) return null;
   const detail = s.course ? undefined : s.blocs.filter((b) => b.ex !== "echauffement-epaule").map((b) => b.nom).join(", ");
-  return { titre: s.titre, debut: c.debut, dureeMin: s.dureeMin, detail: detail || undefined };
+  return { titre: s.titre, debut: debutSeance(jour, s.dureeMin), dureeMin: s.dureeMin, detail: detail || undefined };
 }
 
 /** Données actuelles et modification (import des activités de la montre). */

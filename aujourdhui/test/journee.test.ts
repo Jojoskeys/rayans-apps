@@ -96,7 +96,7 @@ test("tâches : ajout, modification, cocher, ranger, nettoyage", () => {
   assert.deepEqual([d.taches[0].dureeMin, d.taches[0].echeance], [45, null]);
   d = cocherTache(d, "t1", 1000);
   assert.ok(d.taches[0].fait);
-  assert.equal(rangerTaches(d, 1000 + 15 * 86_400_000).taches.length, 0);
+  assert.equal(rangerTaches(d, 1000 + 15 * 86_400_000, "1970-01-16").taches.length, 0);
   assert.equal(supprimerTache(d, "t1").taches.length, 0);
   const n = nettoyerJournee({ taches: [{ id: "a", titre: "x", echeance: "demain", dureeMin: -3 }, { titre: "sans id" }], reglages: { heureH: 40 } });
   assert.deepEqual(n.taches, [{ id: "a", titre: "x", echeance: null, dureeMin: 60, fait: false, creeLe: 0 }]);
@@ -115,4 +115,11 @@ test("temps estimé des révisions", () => {
   assert.equal(minutesRevision("revision", 10), 10);
   assert.equal(minutesRevision("revision", 200), 60);
   assert.equal(minutesRevision("hifz", 3), 20);
+});
+
+test("moments pris et journée allégée", () => {
+  const p = planDuJour(base({ occupe: [{ start: at(8), end: at(18), titre: "Travail" }], travailMaxMin: 60, taches: [tache("a", "Projet", null, 240)] }));
+  assert.ok(p.blocs.some((b) => b.type === "occupe" && b.titre === "Travail"));
+  assert.ok(p.blocs.filter((b) => b.type === "tache").every((b) => b.debut >= at(18)));
+  assert.equal(p.travailMin, 60);
 });

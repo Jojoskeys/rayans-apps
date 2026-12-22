@@ -120,6 +120,9 @@ export interface JourneeView {
   taches: Tache[];
   reglages: ReglagesJournee;
   recettesErreur: string | null;
+  /** Changements demandés pour demain (salle déplacée, moments pris…). */
+  changements: string[];
+  ia: { modele: string };
   /** Texte de la notification du soir. */
   texte: string;
 }
@@ -139,6 +142,8 @@ export interface AujourdhuiApi {
     toggle(id: string): Promise<JourneeView>;
     remove(id: string): Promise<JourneeView>;
     settings(r: Partial<ReglagesJournee>): Promise<JourneeView>;
+    resetChanges(): Promise<JourneeView>;
+    ask(phrase: string): Promise<{ reponse: string; faits: string[]; sautees: string[]; vue: JourneeView }>;
   };
   sync?: {
     configure(repo: string, token: string, passphrase: string): Promise<SyncView>;

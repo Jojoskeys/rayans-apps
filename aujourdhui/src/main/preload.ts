@@ -21,6 +21,8 @@ const api: AujourdhuiApi = {
     toggle: (id) => ipcRenderer.invoke("tache-cocher", id),
     remove: (id) => ipcRenderer.invoke("tache-supprimer", id),
     settings: (r) => ipcRenderer.invoke("journee-reglages", r),
+    resetChanges: () => ipcRenderer.invoke("journee-annuler-changements"),
+    ask: (p) => ipcRenderer.invoke("assistant-demander", p),
   },
   sync: {
     configure: (r, t, p) => ipcRenderer.invoke("synchro-config", r, t, p),

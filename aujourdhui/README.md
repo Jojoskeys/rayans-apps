@@ -74,6 +74,10 @@ pour ouvrir chaque application, et une notification le soir s'il reste quelque c
   sauf ce qui est déjà coché dans Recettes). `recettes.json` et le dossier de Rayan's Favoris sont seulement lus.
 - **Tâches** : titre, date limite facultative, temps de travail qu'il reste (à changer quand on avance). Les tâches
   faites sont oubliées après 14 jours. Données : `journee.json` (sur le PC).
+- **Assistant** (facultatif) : une phrase (« je finis à 18 h, décale la salle ») est traduite en actions par une IA **sur le
+  PC** (Ollama, `qwen3:14b`), puis vérifiée par le code (`src/core/assistant.ts`). Elle ne touche qu'aux tâches et au plan
+  de demain ; « Annuler les changements » remet le plan calculé (salle, moments pris, journée allégée), mais pas une tâche
+  supprimée. Rien ne part sur Internet. Sans Ollama, le reste marche pareil.
 - **Notification du soir** (21 h par défaut, réglable, une fois par jour, dans les 3 h) : le plan de demain en
   quelques lignes.
 
