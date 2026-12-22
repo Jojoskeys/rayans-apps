@@ -1,4 +1,5 @@
 // Les données de Rayan's Sommeil (un seul fichier JSON, synchronisé avec l'iPhone).
+import { appliquerEffacement, effacementCommun, lireEffacement } from "../../../commun/effacement.ts";
 import { dayKey, estJour, versMinutes } from "./temps.ts";
 
 export { dayKey };
@@ -72,6 +73,8 @@ export interface Reglages {
 }
 
 export interface Db {
+  /** Date du dernier « Tout effacer » (voir commun/effacement.ts). */
+  effaceLe?: number;
   format: "rayans-sommeil";
   version: 1;
   nuits: Nuit[];
@@ -123,7 +126,7 @@ const heure = (x: unknown, d: string): string => (typeof x === "string" && versM
 export function parseDb(text: string): Db {
   const raw: unknown = JSON.parse(text);
   if (!isObj(raw) || raw.format !== "rayans-sommeil") throw new Error("Ce n'est pas un fichier de Rayan's Sommeil.");
-  return normaliserDb(raw);
+  return { ...normaliserDb(raw), ...lireEffacement(raw) };
 }
 
 export function normaliserNuit(n: Record<string, unknown>): Nuit | null {
@@ -207,7 +210,7 @@ function plusRecentParId<T extends { id: string }>(a: T[], b: T[], date: (x: T) 
 }
 
 export function fusionner(local: Db, distant: Db): Db {
-  const out = emptyDb();
+  const out: Db = { ...emptyDb(), ...effacementCommun(local, distant) };
   out.nuits = plusRecentParId(local.nuits, distant.nuits, (n) => n.maj).sort((x, y) => x.id.localeCompare(y.id));
   out.bilans = plusRecentParId(local.bilans, distant.bilans, () => 0).sort((x, y) => x.at - y.at);
   out.routine = local.routine.maj >= distant.routine.maj ? local.routine : distant.routine;
@@ -233,5 +236,5 @@ export function fusionnerTexte(local: string | null, distant: string | null): st
   if (!a && !b) return local ?? distant;
   if (!a) return JSON.stringify(b);
   if (!b) return JSON.stringify(a);
-  return JSON.stringify(fusionner(a, b));
+  return JSON.stringify(fusionner(...appliquerEffacement(a, b, emptyDb())));
 }

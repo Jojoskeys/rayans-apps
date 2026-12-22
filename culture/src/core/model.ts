@@ -1,5 +1,6 @@
 // Les données de Rayan's Culture (un seul fichier JSON, synchronisé avec l'iPhone).
 // N'importe que d'autres fichiers .ts de src/core (le dépôt mobile peut charger ce fichier avec node --test).
+import { appliquerEffacement, effacementCommun, lireEffacement } from "../../../commun/effacement.ts";
 import { estQuestion, type Question } from "./questions.ts";
 
 /** Une question entrée en révision espacée. Questions de la banque : `q` absent (texte lu dans la banque).
@@ -53,6 +54,8 @@ export interface Reglages {
 }
 
 export interface Db {
+  /** Date du dernier « Tout effacer » (voir commun/effacement.ts). */
+  effaceLe?: number;
   format: "rayans-culture";
   version: 1;
   niveau: Niveau;
@@ -92,7 +95,7 @@ const borne = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 export function parseDb(text: string): Db {
   const raw: unknown = JSON.parse(text);
   if (!isObj(raw) || raw.format !== "rayans-culture") throw new Error("Ce n'est pas un fichier de Rayan's Culture.");
-  return normaliserDb(raw);
+  return { ...normaliserDb(raw), ...lireEffacement(raw) };
 }
 
 export function normaliserDb(raw: Record<string, unknown>): Db {
@@ -157,7 +160,7 @@ function union<T extends { id: string }>(a: T[], b: T[]): T[] {
 }
 
 export function fusionner(local: Db, distant: Db): Db {
-  const out = emptyDb();
+  const out: Db = { ...emptyDb(), ...effacementCommun(local, distant) };
   out.niveau = local.niveau.maj >= distant.niveau.maj ? local.niveau : distant.niveau;
   out.reglages = local.reglages.maj >= distant.reglages.maj ? local.reglages : distant.reglages;
   const cartes = new Map<string, Carte>();
@@ -189,5 +192,5 @@ export function fusionnerTexte(local: string | null, distant: string | null): st
   const b = lire(distant);
   if (!a) return distant;
   if (!b) return local;
-  return JSON.stringify(fusionner(a, b));
+  return JSON.stringify(fusionner(...appliquerEffacement(a, b, emptyDb())));
 }

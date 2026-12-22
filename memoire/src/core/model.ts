@@ -1,4 +1,5 @@
 // Les données de Rayan's Mémoire (un seul fichier JSON, synchronisé avec l'iPhone).
+import { appliquerEffacement, effacementCommun, lireEffacement } from "../../../commun/effacement.ts";
 import { GAMES, startLevel, type GameId, type Level } from "./niveaux.ts";
 
 /** Un lieu (locus) d'un palais : un endroit précis, dans l'ordre de la visite. */
@@ -63,6 +64,8 @@ export interface Reglages {
 }
 
 export interface Db {
+  /** Date du dernier « Tout effacer » (voir commun/effacement.ts). */
+  effaceLe?: number;
   format: "rayans-memoire";
   version: 1;
   /** Premier jour du programme de 6 semaines (horodatage), null tant qu'il n'a pas commencé. */
@@ -104,7 +107,7 @@ const arr = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
 export function parseDb(text: string): Db {
   const raw: unknown = JSON.parse(text);
   if (!isObj(raw) || raw.format !== "rayans-memoire") throw new Error("Ce n'est pas un fichier de Rayan's Mémoire.");
-  return normaliserDb(raw);
+  return { ...normaliserDb(raw), ...lireEffacement(raw) };
 }
 
 export function normaliserDb(raw: Record<string, unknown>): Db {
@@ -189,7 +192,7 @@ function parId<T extends { id: string; updatedAt?: number }>(a: T[], b: T[], dat
 }
 
 export function fusionner(local: Db, distant: Db): Db {
-  const out = emptyDb();
+  const out: Db = { ...emptyDb(), ...effacementCommun(local, distant) };
   out.debutProgramme =
     local.debutProgramme === null ? distant.debutProgramme : distant.debutProgramme === null ? local.debutProgramme : Math.min(local.debutProgramme, distant.debutProgramme);
   for (const g of GAMES) out.niveaux[g.id] = local.niveaux[g.id].updatedAt >= distant.niveaux[g.id].updatedAt ? local.niveaux[g.id] : distant.niveaux[g.id];
@@ -210,6 +213,6 @@ export function fusionner(local: Db, distant: Db): Db {
 
 /** Fusion au format texte, pour la synchronisation de Rayan's Mobile et de Rayan's Aujourd'hui. */
 export function fusionnerTexte(local: unknown, distant: unknown): Db {
-  const lire = (x: unknown) => (isObj(x) && x.format === "rayans-memoire" ? normaliserDb(x) : emptyDb());
-  return fusionner(lire(local), lire(distant));
+  const lire = (x: unknown) => (isObj(x) && x.format === "rayans-memoire" ? { ...normaliserDb(x), ...lireEffacement(x) } : emptyDb());
+  return fusionner(...appliquerEffacement(lire(local), lire(distant), emptyDb()));
 }

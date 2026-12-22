@@ -294,7 +294,7 @@ export function Reglages() {
         <div className="choix">
           <button className="btn" onClick={async () => { const f = await saveExportFile(`rayans-memoire-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(db, null, 2)); if (f) setMsg(`Copie enregistrée : ${f}`); }}>Enregistrer une copie</button>
           <button className="btn" onClick={() => { if (confirm("Recommencer le programme de 6 semaines au jour 1 ? Tes palais, listes et niveaux sont gardés.")) maj((d) => ({ ...d, debutProgramme: null, resultats: d.resultats.filter((r) => r.jeu !== "test-mots") })); }}>Recommencer le programme</button>
-          <button className="btn" onClick={() => { if (confirm("Tout effacer (palais, listes, scores) ? C'est définitif.") && confirm("Vraiment tout effacer ?")) maj(() => emptyDb()); }}>Tout effacer</button>
+          <button className="btn" onClick={() => { if (confirm("Tout effacer (palais, listes, scores) ? C'est définitif.") && confirm("Vraiment tout effacer ?")) maj(() => ({ ...emptyDb(), effaceLe: Date.now() })); }}>Tout effacer</button>
         </div>
         {msg && <p className="muted petit">{msg}</p>}
       </Carte>

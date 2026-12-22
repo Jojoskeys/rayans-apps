@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'mots/**'
+      - 'commun/**'
       - '.github/workflows/mots.yml'
   workflow_dispatch:
 

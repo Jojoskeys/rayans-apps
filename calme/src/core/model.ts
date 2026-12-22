@@ -1,5 +1,6 @@
 // Les données de Rayan's Calme (un seul fichier JSON, synchronisé avec l'iPhone).
 // Le journal est sensible : il reste sur l'appareil (et dans la synchronisation privée de Rayan's Apps), jamais ailleurs.
+import { appliquerEffacement, effacementCommun, lireEffacement } from "../../../commun/effacement.ts";
 import { niveauDepart, type Niveau } from "./niveaux.ts";
 import { borne010, type Test } from "./questionnaire.ts";
 import type { CleReeval } from "./emotions.ts";
@@ -86,6 +87,8 @@ export interface Reglages {
 }
 
 export interface Db {
+  /** Date du dernier « Tout effacer » (voir commun/effacement.ts). */
+  effaceLe?: number;
   format: "rayans-calme";
   version: 1;
   respirations: Respiration[];
@@ -131,7 +134,7 @@ const suppr = (x: Record<string, unknown>) => (x.supprime === true ? { supprime:
 export function parseDb(text: string): Db {
   const raw: unknown = JSON.parse(text);
   if (!isObj(raw) || raw.format !== "rayans-calme") throw new Error("Ce n'est pas un fichier de Rayan's Calme.");
-  return normaliserDb(raw);
+  return { ...normaliserDb(raw), ...lireEffacement(raw) };
 }
 
 const RYTHMES_OK: RythmeId[] = ["six", "quatre-six", "soupir"];
@@ -232,7 +235,7 @@ function parId<T extends { id: string }>(a: T[], b: T[], date: (x: T) => number)
 const parDate = <T extends { at: number }>(l: T[]) => l.sort((x, y) => x.at - y.at);
 
 export function fusionner(local: Db, distant: Db): Db {
-  const out = emptyDb();
+  const out: Db = { ...emptyDb(), ...effacementCommun(local, distant) };
   out.respirations = parDate(parId(local.respirations, distant.respirations, () => 0));
   out.activites = parDate(parId(local.activites, distant.activites, () => 0));
   out.tests = parDate(parId(local.tests, distant.tests, () => 0));
@@ -256,5 +259,5 @@ export function fusionnerTexte(local: string | null, distant: string | null): st
   if (!a && !b) return local ?? distant;
   if (!a) return JSON.stringify(b);
   if (!b) return JSON.stringify(a);
-  return JSON.stringify(fusionner(a, b));
+  return JSON.stringify(fusionner(...appliquerEffacement(a, b, emptyDb())));
 }

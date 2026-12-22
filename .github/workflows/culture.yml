@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'culture/**'
+      - 'commun/**'
       - '.github/workflows/culture.yml'
   workflow_dispatch:
 

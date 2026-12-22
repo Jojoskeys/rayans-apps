@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'memoire/**'
+      - 'commun/**'
       - '.github/workflows/memoire.yml'
   workflow_dispatch:
 

@@ -237,7 +237,7 @@ export function Reglages() {
               setMsg(`Copie importée : ${autre.reponses.length} réponse(s), ${autre.cartes.length} question(s) en révision.`);
             } catch (err) { setMsg(`Import impossible : ${(err as Error).message}`); }
           }} />
-          <button className="btn" onClick={() => { if (confirm("Tout effacer (révisions, réponses, niveau) ? C'est définitif.") && confirm("Vraiment tout effacer ?")) maj(() => ({ ...emptyDb(), reglages: { ...emptyDb().reglages, introVue: true, maj: Date.now() } })); }}>Tout effacer</button>
+          <button className="btn" onClick={() => { if (confirm("Tout effacer (révisions, réponses, niveau) ? C'est définitif.") && confirm("Vraiment tout effacer ?")) maj(() => ({ ...emptyDb(), effaceLe: Date.now(), reglages: { ...emptyDb().reglages, introVue: true, maj: Date.now() } })); }}>Tout effacer</button>
         </div>
         {msg && <p className="muted petit">{msg}</p>}
       </Carte>

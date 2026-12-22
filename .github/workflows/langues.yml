@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'langues/**'
+      - 'commun/**'
       - '.github/workflows/langues.yml'
   workflow_dispatch:
 

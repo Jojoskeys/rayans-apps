@@ -44,7 +44,7 @@ export default function PageReglages() {
         <div className="choix">
           <button className="btn" onClick={async () => { const f = await saveExportFile(`rayans-lecture-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(db, null, 2)); if (f) setMsg(`Copie enregistrée : ${f}`); }}>Enregistrer une copie</button>
           <label className="btn">Importer une copie<input type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importer(f); e.target.value = ""; }} /></label>
-          <button className="btn" onClick={() => { if (confirm("Tout effacer (résultats, résumés, notes, réglages) ? C'est définitif.") && confirm("Vraiment tout effacer ?")) maj(() => ({ ...emptyDb(), reglages: { ...emptyDb().reglages, maj: Date.now() } })); }}>Tout effacer</button>
+          <button className="btn" onClick={() => { if (confirm("Tout effacer (résultats, résumés, notes, réglages) ? C'est définitif.") && confirm("Vraiment tout effacer ?")) maj(() => ({ ...emptyDb(), effaceLe: Date.now(), reglages: { ...emptyDb().reglages, maj: Date.now() } })); }}>Tout effacer</button>
         </div>
         {msg && <p className="muted petit">{msg}</p>}
       </Carte>

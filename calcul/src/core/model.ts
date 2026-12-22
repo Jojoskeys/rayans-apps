@@ -1,4 +1,5 @@
 // Les données de Rayan's Calcul mental (un seul fichier JSON, synchronisé avec l'iPhone).
+import { appliquerEffacement, effacementCommun, lireEffacement } from "../../../commun/effacement.ts";
 import { startLevel, TYPES, typeInfo, type Level } from "./niveaux.ts";
 import type { AstuceId, Op, TypeId } from "./question.ts";
 
@@ -58,6 +59,8 @@ export interface Reglages {
 }
 
 export interface Db {
+  /** Date du dernier « Tout effacer » (voir commun/effacement.ts). */
+  effaceLe?: number;
   format: "rayans-calcul";
   version: 1;
   niveaux: Record<TypeId, Level>;
@@ -93,7 +96,7 @@ const OPS: Op[] = ["+", "−", "×", "÷", "%"];
 export function parseDb(text: string): Db {
   const raw: unknown = JSON.parse(text);
   if (!isObj(raw) || raw.format !== "rayans-calcul") throw new Error("Ce n'est pas un fichier de Rayan's Calcul mental.");
-  return normaliserDb(raw);
+  return { ...normaliserDb(raw), ...lireEffacement(raw) };
 }
 
 export function normaliserDb(raw: Record<string, unknown>): Db {
@@ -178,7 +181,7 @@ function parCle<T>(a: T[], b: T[], cle: (x: T) => string, maj: (x: T) => number)
 
 /** Résultats et séances additionnés (sans doublon), niveaux, faits à revoir et réglages : le plus récent gagne. */
 export function fusionner(a: Db, b: Db): Db {
-  const out = emptyDb();
+  const out: Db = { ...emptyDb(), ...effacementCommun(a, b) };
   for (const t of TYPES) out.niveaux[t.id] = a.niveaux[t.id].maj >= b.niveaux[t.id].maj ? a.niveaux[t.id] : b.niveaux[t.id];
   out.resultats = parCle(a.resultats, b.resultats, (r) => r.id, () => 0).sort((x, y) => x.at - y.at);
   out.revoir = parCle(a.revoir, b.revoir, (f) => f.cle, (f) => f.maj);
@@ -203,7 +206,7 @@ export function fusionnerTexte(local: string | null, distant: string | null): st
   try { d = parseDb(distant); } catch { /* illisible : on garde l'autre */ }
   if (!l) return d ? distant : local;
   if (!d) return local;
-  return JSON.stringify(fusionner(l, d));
+  return JSON.stringify(fusionner(...appliquerEffacement(l, d, emptyDb())));
 }
 
 function nettoyerParType(raw: Record<string, unknown>): NonNullable<Resultat["parType"]> {

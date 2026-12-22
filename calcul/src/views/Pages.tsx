@@ -226,7 +226,7 @@ export function Reglages() {
           <button className="btn" onClick={async () => { const f = await saveExportFile(`rayans-calcul-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(db, null, 2)); if (f) setMsg(`Copie enregistrée : ${f}`); }}>Enregistrer une copie</button>
           <button className="btn" onClick={() => void importer()}>Importer une copie</button>
           <button className="btn" onClick={() => { if (confirm("Revoir la présentation du premier lancement ?")) set({ bienvenue: false }); }}>Revoir la présentation</button>
-          <button className="btn" onClick={() => { if (confirm("Tout effacer (niveaux, résultats, tests) ? C'est définitif.") && confirm("Vraiment tout effacer ?")) maj(() => emptyDb()); }}>Tout effacer</button>
+          <button className="btn" onClick={() => { if (confirm("Tout effacer (niveaux, résultats, tests) ? C'est définitif.") && confirm("Vraiment tout effacer ?")) maj(() => ({ ...emptyDb(), effaceLe: Date.now() })); }}>Tout effacer</button>
         </div>
         {msg && <p className="muted petit">{msg}</p>}
       </Carte>

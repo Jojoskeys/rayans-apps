@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   clearScreen: false,
-  server: { port: 1435, strictPort: true, host: "127.0.0.1", watch: { ignored: ["**/src-tauri/**"] } },
+  server: { port: 1435, strictPort: true, host: "127.0.0.1", fs: { allow: [".", "../commun"] }, watch: { ignored: ["**/src-tauri/**"] } },
   build: { target: "es2021", sourcemap: false },
   test: { include: ["test/**/*.test.ts"] },
 });

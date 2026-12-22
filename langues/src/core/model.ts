@@ -1,4 +1,5 @@
 // Les données de Rayan's Langues (un seul fichier JSON, synchronisé avec l'iPhone). Progrès séparés par langue.
+import { appliquerEffacement, effacementCommun, lireEffacement } from "../../../commun/effacement.ts";
 import { LANGUES, type Langue } from "./langues.ts";
 import { EXOS, startLevel, type ExoId, type Level } from "./niveaux.ts";
 
@@ -61,6 +62,8 @@ export interface Reglages {
 }
 
 export interface Db {
+  /** Date du dernier « Tout effacer » (voir commun/effacement.ts). */
+  effaceLe?: number;
   format: "rayans-langues";
   version: 1;
   cartes: Carte[];
@@ -102,7 +105,7 @@ const JOUR = /^\d{4}-\d\d-\d\d$/;
 export function parseDb(text: string): Db {
   const raw: unknown = JSON.parse(text);
   if (!isObj(raw) || raw.format !== "rayans-langues") throw new Error("Ce n'est pas un fichier de Rayan's Langues.");
-  return normaliserDb(raw);
+  return { ...normaliserDb(raw), ...lireEffacement(raw) };
 }
 
 export function normaliserDb(raw: Record<string, unknown>): Db {
@@ -195,7 +198,7 @@ function plusRecentParId<T extends { id: string }>(a: T[], b: T[], date: (x: T) 
 }
 
 export function fusionner(local: Db, distant: Db): Db {
-  const out = emptyDb();
+  const out: Db = { ...emptyDb(), ...effacementCommun(local, distant) };
   out.cartes = plusRecentParId(local.cartes, distant.cartes, (c) => c.maj).sort((x, y) => x.vu - y.vu || x.id.localeCompare(y.id));
   out.resultats = plusRecentParId(local.resultats, distant.resultats, () => 0).sort((x, y) => x.at - y.at);
   out.tests = plusRecentParId(local.tests, distant.tests, () => 0).sort((x, y) => x.at - y.at);
@@ -223,5 +226,5 @@ export function fusionnerTexte(local: string | null, distant: string | null): st
   if (!a && !b) return local ?? distant;
   if (!a) return JSON.stringify(b);
   if (!b) return JSON.stringify(a);
-  return JSON.stringify(fusionner(a, b));
+  return JSON.stringify(fusionner(...appliquerEffacement(a, b, emptyDb())));
 }

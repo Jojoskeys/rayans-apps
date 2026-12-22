@@ -1,5 +1,6 @@
 // Les données de Rayan's Focus (un seul fichier JSON, synchronisé avec l'iPhone).
 // N'importe que d'autres fichiers .ts de src/core (le dépôt mobile charge ce fichier avec node --test).
+import { appliquerEffacement, effacementCommun, lireEffacement } from "../../../commun/effacement.ts";
 import { EXOS, estExo, startLevel, type ExoId, type Level } from "./niveaux.ts";
 import { PALIERS, TYPES_DISTRACTION, type EtatTravail, type Issue, type TypeDistraction } from "./travail.ts";
 
@@ -65,6 +66,8 @@ export interface Reglages {
 }
 
 export interface Db {
+  /** Date du dernier « Tout effacer » (voir commun/effacement.ts). */
+  effaceLe?: number;
   format: "rayans-focus";
   version: 1;
   niveaux: Record<ExoId, Level>;
@@ -106,7 +109,7 @@ const ISSUES: Issue[] = ["reussie", "distraite", "abandonnee"];
 export function parseDb(text: string): Db {
   const raw: unknown = JSON.parse(text);
   if (!isObj(raw) || raw.format !== "rayans-focus") throw new Error("Ce n'est pas un fichier de Rayan's Focus.");
-  return normaliserDb(raw);
+  return { ...normaliserDb(raw), ...lireEffacement(raw) };
 }
 
 export function normaliserDb(raw: Record<string, unknown>): Db {
@@ -191,7 +194,7 @@ function union<T extends { id: string }>(a: T[], b: T[]): T[] {
 }
 
 export function fusionner(local: Db, distant: Db): Db {
-  const out = emptyDb();
+  const out: Db = { ...emptyDb(), ...effacementCommun(local, distant) };
   for (const g of EXOS) out.niveaux[g.id] = local.niveaux[g.id].maj >= distant.niveaux[g.id].maj ? local.niveaux[g.id] : distant.niveaux[g.id];
   out.resultats = union(local.resultats, distant.resultats).sort((x, y) => x.at - y.at);
   out.tests = union(local.tests, distant.tests).sort((x, y) => x.at - y.at);
@@ -219,5 +222,5 @@ export function fusionnerTexte(local: string | null, distant: string | null): st
   const b = lire(distant);
   if (!a) return distant;
   if (!b) return local;
-  return JSON.stringify(fusionner(a, b));
+  return JSON.stringify(fusionner(...appliquerEffacement(a, b, emptyDb())));
 }

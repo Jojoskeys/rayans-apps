@@ -1,5 +1,6 @@
 // Les données de Rayan's Mots (un seul fichier JSON, synchronisé avec l'iPhone).
 // N'importe que d'autres fichiers .ts de src/core (le dossier mobile charge ce fichier avec node --test).
+import { appliquerEffacement, effacementCommun, lireEffacement } from "../../../commun/effacement.ts";
 import { ETAPES_JOURS } from "./espacement.ts";
 
 /** Un mot en cours d'apprentissage (ou déjà connu). */
@@ -39,6 +40,8 @@ export interface Reglages {
 export interface Reponse { id: string; carte: string; at: number; note: "reussi" | "doute" | "rate" }
 
 export interface Db {
+  /** Date du dernier « Tout effacer » (voir commun/effacement.ts). */
+  effaceLe?: number;
   format: "rayans-mots";
   version: 1;
   cartes: Carte[];
@@ -84,7 +87,7 @@ export function parseDb(text: string): Db {
     const r = raw.reglages;
     d.reglages = { heureJour: Math.min(12, Math.max(0, Math.round(num(r.heureJour, 4)))), sons: r.sons !== false, parJour: r.parJour === 2 || r.parJour === 3 ? r.parJour : 1, introVue: r.introVue === true, maj: num(r.maj, 0) };
   }
-  return d;
+  return { ...d, ...lireEffacement(raw) };
 }
 
 /** Le jour (AAAA-MM-JJ, heure locale) d'un horodatage, sachant que la journée commence à `heureJour`. */
@@ -115,7 +118,7 @@ export function fusionner(local: Db, distant: Db): Db {
     jours[k] = { nouveaux: [...new Set([...(a?.nouveaux ?? []), ...(b?.nouveaux ?? [])])], ...(fins.length ? { fin: Math.min(...fins) } : {}) };
   }
   return {
-    format: "rayans-mots", version: 1,
+    format: "rayans-mots", version: 1, ...effacementCommun(local, distant),
     cartes: plusRecents(local.cartes, distant.cartes), phrases: reunir(local.phrases, distant.phrases),
     perso: plusRecents(local.perso, distant.perso), reponses: reunir(local.reponses, distant.reponses), jours,
     reglages: local.reglages.maj >= distant.reglages.maj ? local.reglages : distant.reglages,
@@ -130,5 +133,5 @@ export function fusionnerTexte(local: string | null, distant: string | null): st
   const a = lire(local), b = lire(distant);
   if (!a) return distant;
   if (!b) return local;
-  return JSON.stringify(fusionner(a, b));
+  return JSON.stringify(fusionner(...appliquerEffacement(a, b, emptyDb())));
 }

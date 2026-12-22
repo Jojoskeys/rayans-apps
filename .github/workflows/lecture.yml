@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'lecture/**'
+      - 'commun/**'
       - '.github/workflows/lecture.yml'
   workflow_dispatch:
 

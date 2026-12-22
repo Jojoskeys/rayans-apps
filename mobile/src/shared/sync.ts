@@ -187,19 +187,32 @@ export async function syncApp(app: string): Promise<string | null> {
 }
 
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
+/** Dernier texte que l'app ouverte a en mémoire (lu ou écrit par elle). */
+const vus = new Map<string, string | null>();
+
+/** Une synchro a pu enregistrer du nouveau pendant que l'app était ouverte : sa copie en mémoire est alors périmée.
+ *  On fusionne ce qu'elle écrit avec ce nouveau, au lieu de l'écraser (sinon la synchro suivante le supprimerait partout). */
+function aEnregistrer(app: string, text: string): string {
+  const stocke = ls.get(K.data(app));
+  const vu = vus.get(app) ?? null;
+  if (stocke === null || stocke === vu) return text;
+  try { return mergeText(app, vu, text, stocke) ?? text; } catch { return text; }
+}
 
 /** Magasin utilisé par les apps (remplace le fichier local du PC). */
 export const store = {
   /** Lecture au démarrage : synchro d'abord (4 s au plus), sinon la copie locale. */
   async load(app: string): Promise<string | null> {
-    const local = ls.get(K.data(app));
-    if (!getConfig()) return local;
+    if (!getConfig()) { vus.set(app, ls.get(K.data(app))); return ls.get(K.data(app)); }
     const t = new Promise<string | null>((r) => setTimeout(() => r(ls.get(K.data(app))), 4000));
-    return Promise.race([syncApp(app), t]);
+    const text = await Promise.race([syncApp(app), t]);
+    vus.set(app, text);
+    return text;
   },
   /** Écriture : immédiate sur l'appareil, envoi groupé 3 s plus tard. */
   save(app: string, text: string) {
-    ls.set(K.data(app), text);
+    ls.set(K.data(app), aEnregistrer(app, text));
+    vus.set(app, text);
     ls.set(K.dirty(app), "1");
     clearTimeout(timers.get(app));
     timers.set(app, setTimeout(() => void syncApp(app), 3000));

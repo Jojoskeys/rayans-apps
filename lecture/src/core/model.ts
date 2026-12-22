@@ -1,4 +1,5 @@
 // Les données de Rayan's Lecture (un seul fichier JSON, synchronisé avec l'iPhone).
+import { appliquerEffacement, effacementCommun, lireEffacement } from "../../../commun/effacement.ts";
 import { EXOS, NIVEAU_MAX, NIVEAU_MIN, startLevel, type ExoId, type Level } from "./niveaux.ts";
 import type { Niveau } from "./types.ts";
 
@@ -59,6 +60,8 @@ export interface Reglages {
 }
 
 export interface Db {
+  /** Date du dernier « Tout effacer » (voir commun/effacement.ts). */
+  effaceLe?: number;
   format: "rayans-lecture";
   version: 1;
   niveaux: Record<ExoId, Level>;
@@ -91,7 +94,7 @@ const estJour = (k: string) => /^\d{4}-\d\d-\d\d$/.test(k);
 export function parseDb(text: string): Db {
   const raw: unknown = JSON.parse(text);
   if (!isObj(raw) || raw.format !== "rayans-lecture") throw new Error("Ce n'est pas un fichier de Rayan's Lecture.");
-  return normaliserDb(raw);
+  return { ...normaliserDb(raw), ...lireEffacement(raw) };
 }
 
 export function normaliserDb(raw: Record<string, unknown>): Db {
@@ -162,7 +165,7 @@ function parId<T extends { id: string }>(a: T[], b: T[], date: (x: T) => number)
 }
 
 export function fusionner(local: Db, distant: Db): Db {
-  const out = emptyDb();
+  const out: Db = { ...emptyDb(), ...effacementCommun(local, distant) };
   for (const e of EXOS) out.niveaux[e.id] = local.niveaux[e.id].maj >= distant.niveaux[e.id].maj ? local.niveaux[e.id] : distant.niveaux[e.id];
   out.resultats = parId(local.resultats, distant.resultats, () => 0).sort((x, y) => x.at - y.at);
   out.resumes = parId(local.resumes, distant.resumes, () => 0).sort((x, y) => x.at - y.at);
@@ -190,5 +193,5 @@ export function fusionnerTexte(local: string | null, distant: string | null): st
   if (!a && !b) return local ?? distant;
   if (!a) return JSON.stringify(b);
   if (!b) return JSON.stringify(a);
-  return JSON.stringify(fusionner(a, b));
+  return JSON.stringify(fusionner(...appliquerEffacement(a, b, emptyDb())));
 }

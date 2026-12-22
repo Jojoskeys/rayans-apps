@@ -190,7 +190,7 @@ export function Reglages() {
           <button className="btn" onClick={() => void exporter()}>Enregistrer une copie</button>
           <button className="btn" onClick={() => fichier.current?.click()}>Importer une copie</button>
           <input ref={fichier} type="file" accept=".json,application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; void importer(f); }} />
-          <button className="btn" onClick={() => { if (confirm("Effacer tous tes mots et toutes tes phrases sur cet appareil ? C'est définitif.")) maj(() => ({ ...emptyDb(), reglages: { ...db.reglages, maj: Date.now() } })); }}>Tout effacer</button>
+          <button className="btn" onClick={() => { if (confirm("Effacer tous tes mots et toutes tes phrases sur cet appareil ? C'est définitif.")) maj(() => ({ ...emptyDb(), effaceLe: Date.now(), reglages: { ...db.reglages, maj: Date.now() } })); }}>Tout effacer</button>
         </div>
         {msg && <p className="muted petit" role="status">{msg}</p>}
       </Carte>

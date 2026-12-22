@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'sommeil/**'
+      - 'commun/**'
       - 'priere/src/core/**'
       - '.github/workflows/sommeil.yml'
   workflow_dispatch:

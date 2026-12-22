@@ -19,7 +19,8 @@ import { fusionnerTexte as fusionnerAdhkar } from "../../../adhkar/src/core/mode
 
 type Obj = Record<string, any>;
 
-/** Fusion d'une collection identifiée par clé. `newer(a, b)` dit si a est plus récent que b. */
+/** Fusion d'une collection identifiée par clé. Un seul côté a changé depuis la base : il l'emporte. Les deux ont
+ *  changé (ou pas de base) : `newer(a, b)` dit si a est plus récent que b. */
 export function mergeById<T>(base: T[] | undefined, local: T[], remote: T[], key: (x: T) => string, newer: (a: T, b: T) => boolean): T[] {
   const b = new Map((base ?? []).map((x) => [key(x), x]));
   const l = new Map(local.map((x) => [key(x), x]));
@@ -30,7 +31,7 @@ export function mergeById<T>(base: T[] | undefined, local: T[], remote: T[], key
     if (seen.has(k)) continue;
     seen.add(k);
     const lx = l.get(k), rx = r.get(k), bx = b.get(k);
-    if (lx && rx) out.push(newer(rx, lx) ? rx : lx);
+    if (lx && rx) out.push(bx && !changed(bx, rx) ? lx : bx && !changed(bx, lx) ? rx : newer(rx, lx) ? rx : lx);
     else if (lx) { if (!bx || changed(bx, lx)) out.push(lx); } // absent à distance : supprimé là-bas, sauf si modifié ici
     else if (rx) { if (!bx || changed(bx, rx)) out.push(rx); }
   }

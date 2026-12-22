@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'calcul/**'
+      - 'commun/**'
       - '.github/workflows/calcul.yml'
   workflow_dispatch:
 
