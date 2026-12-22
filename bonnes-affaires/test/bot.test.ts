@@ -7,7 +7,7 @@ import type { Reglages } from "../src/types.ts";
 import { lireFluxDealabs, type BonPlan } from "../src/dealabs.ts";
 import { carteBonPlan, DejaVus, estDingue, motifBonPlan } from "../src/bot.ts";
 import { flammes, grandePhoto, styleDe } from "../src/style.ts";
-import { envoyerDiscord, estWebhookDiscord, type Carte } from "../src/discord.ts";
+import { envoyerDiscord, estWebhookDiscord, webhookExiste, type Carte } from "../src/discord.ts";
 
 const FLUX = `<?xml version="1.0"?><rss><channel>
 <item><category><![CDATA[High-Tech]]></category><pepper:merchant name="Amazon" price="1 199,99€"/>
@@ -126,4 +126,11 @@ test("Discord : webhook reconnu, paquets de 10 cartes, attente si Discord freine
   assert.deepEqual(envois.map((e) => e.allowed_mentions.parse), [[], []], "pas de tag sans le demander");
   await envoyerDiscord("https://discord.com/api/webhooks/1/a", [cartes[0]], "@everyone 🚨", faux, true);
   assert.deepEqual(envois.at(-1)!.allowed_mentions.parse, ["everyone"]);
+});
+
+test("Discord : webhook supprimé reconnu, panne passagère non confondue", async () => {
+  const repond = (status: number) => (async () => new Response("{}", { status })) as unknown as typeof fetch;
+  assert.equal(await webhookExiste("https://exemple.invalid", repond(200)), true);
+  assert.equal(await webhookExiste("https://exemple.invalid", repond(404)), false);
+  assert.equal(await webhookExiste("https://exemple.invalid", repond(503)), true);
 });

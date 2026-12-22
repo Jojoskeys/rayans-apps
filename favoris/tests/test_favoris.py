@@ -228,6 +228,28 @@ class Depots(Base):
         self.assertTrue((depot / "en-cours.mp4.partiel").exists())
 
 
+class Marquer(Base):
+    def lancer(self, etat):
+        from unittest import mock
+        with mock.patch.object(sys, "argv", ["favoris.py", "marquer", "tiktok-1", etat]):
+            favoris.main()
+        return Stock().videos["tiktok-1"]["etat"]
+
+    def test_seul_rayan_valide_et_jamais_une_dangereuse(self):
+        self.stock.ajouter_lien("https://www.tiktok.com/@a/video/1", "test")
+        self.stock.changer("tiktok-1", etat="analysee")
+        self.stock.enregistrer()
+        for etat in ("validee", "appliquee"):
+            with self.assertRaises(SystemExit):
+                self.lancer(etat)
+        self.stock.changer("tiktok-1", etat="validee")
+        self.stock.enregistrer()
+        with __import__("unittest.mock").mock.patch.object(Stock, "fiche", return_value={"securite": {"verdict": "danger"}}):
+            with self.assertRaises(SystemExit):
+                self.lancer("appliquee")
+        self.assertEqual(self.lancer("appliquee"), "appliquee")
+
+
 class Installeur(unittest.TestCase):
     def test_apostrophe_pas_injectee_dans_la_commande(self):
         import installer

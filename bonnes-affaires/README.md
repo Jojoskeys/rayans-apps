@@ -56,7 +56,8 @@ d'aspiration : elles enfreignent les conditions des sites. Elles ne sont pas uti
 ### Pourquoi c'est sans risque pour les comptes
 
 - eBay passe par l'API officielle, avec des clés de développeur et non le compte acheteur.
-- Vinted, Leboncoin et Facebook ne reçoivent **aucune requête de l'app**. On y garde ses recherches
+- Leboncoin et Facebook ne reçoivent **aucune requête de l'app**. Vinted en reçoit seulement si le robot prudent est
+  activé (voir « Robot prudent Vinted »), ce qui comporte un risque. Sur ces sites, on garde ses recherches
   sauvegardées et leurs alertes (c'est leur fonction prévue) ; quand une annonce paraît intéressante, on la
   met dans un fichier du dossier `imports/` et l'app la compare et la classe avec le reste.
 

@@ -24,6 +24,12 @@ export function estWebhookDiscord(url: string | undefined): url is string {
   return Boolean(url && /^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(url));
 }
 
+/** Faux si Discord dit que le webhook n'existe plus. Une panne passagère ne compte pas comme une suppression. */
+export async function webhookExiste(webhook: string, chercher: typeof fetch = fetch): Promise<boolean> {
+  const rep = await chercher(webhook);
+  return ![401, 403, 404].includes(rep.status);
+}
+
 const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Coupe un texte trop long pour Discord (titre 256 caractères, description 4096). */

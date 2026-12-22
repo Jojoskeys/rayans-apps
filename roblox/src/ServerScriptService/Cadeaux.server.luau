@@ -41,7 +41,10 @@ local function proposer(joueur: Player)
 	evenement:FireClient(joueur, "proposer", e.jour, e.droit, Rec.LISTE, if j.donnees then j.donnees.objets else {})
 end
 
-Players.PlayerAdded:Connect(function(joueur)
+local function arrivee(joueur: Player)
+	if joueurs[joueur] then
+		return
+	end
 	joueurs[joueur] = { pret = false, ouvert = false, enCours = false, tutoFini = false }
 	local donnees = nil
 	if magasin then
@@ -63,7 +66,12 @@ Players.PlayerAdded:Connect(function(joueur)
 			proposer(joueur)
 		end
 	end
-end)
+end
+Players.PlayerAdded:Connect(arrivee)
+-- joueurs arrivés avant que ce script soit prêt
+for _, joueur in Players:GetPlayers() do
+	task.spawn(arrivee, joueur)
+end
 
 Players.PlayerRemoving:Connect(function(joueur)
 	joueurs[joueur] = nil

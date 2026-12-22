@@ -380,6 +380,12 @@ def main(argv=None) -> None:
     elif args.cmd == "marquer":
         if args.id not in stock.videos:
             raise SystemExit(f"id inconnu : {args.id}")
+        # Même verrou que la page : seul Rayan valide, et une vidéo jugée dangereuse ne s'applique jamais.
+        danger = ((stock.fiche(args.id) or {}).get("securite") or {}).get("verdict") == "danger"
+        if args.etat == "validee" or (args.etat == "appliquee" and danger):
+            raise SystemExit("Refusé : " + ("vidéo jugée dangereuse." if danger else "la validation se fait par Rayan, sur la page."))
+        if args.etat == "appliquee" and stock.videos[args.id]["etat"] not in ("validee", "appliquee"):
+            raise SystemExit("Refusé : cette vidéo n'a pas été validée par Rayan.")
         stock.changer(args.id, etat=args.etat, note_claude=args.note)
         stock.enregistrer()
         print(f"{args.id} -> {args.etat}")

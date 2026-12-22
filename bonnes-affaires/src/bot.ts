@@ -16,7 +16,7 @@ import { chercherEbay, jetonEbay } from "./ebay.ts";
 import { classer, rattacher } from "./classement.ts";
 import { estExclue } from "./texte.ts";
 import { calculerDistances, Geocodeur } from "./distance.ts";
-import { COULEURS, couper, envoyerDiscord, estWebhookDiscord, type Carte } from "./discord.ts";
+import { COULEURS, couper, envoyerDiscord, estWebhookDiscord, webhookExiste, type Carte } from "./discord.ts";
 import { flammes, grandePhoto, styleDe } from "./style.ts";
 import { chargerReglages } from "./reglages.ts";
 import { chargerEtat, enregistrerEtat, passageRobot, type EtatRobot, type SiteRobot } from "./robot.ts";
@@ -200,6 +200,11 @@ async function main() {
     console.error("Pas de webhook Discord valable dans reglages.json (« discord » → « webhook ») : rien n'est envoyé.");
     process.exit(1);
   }
+  // Salon ou webhook supprimé : on s'arrête avant d'interroger le moindre site, ce serait pour rien.
+  if (!essai && estWebhookDiscord(webhook) && !(await webhookExiste(webhook))) {
+    console.error("Le webhook Discord n'existe plus : aucun site interrogé. Mets un nouveau lien dans reglages.json.");
+    process.exit(1);
+  }
 
   const alertes: Alerte[] = [];
   try {
@@ -216,6 +221,7 @@ async function main() {
   }
   const fichierEtat = join(racine, "resultats", "bot-etat.json");
   const etat = chargerEtat(fichierEtat);
+  const amorcesAvant = [...(etat.amorces ?? [])];
   let messages: string[] = [];
   try {
     const occasion = await alertesOccasion(reglages, racine, etat);
@@ -240,6 +246,8 @@ async function main() {
     return;
   }
   if (!estWebhookDiscord(webhook)) return; // déjà vérifié plus haut (hors essai) ; garde pour le typage
+  // Les pauses du robot sont gardées même si l'envoi échoue ensuite ; les annonces, elles, seront retentées.
+  enregistrerEtat(fichierEtat, { ...etat, amorces: amorcesAvant });
   if (vus.nouveau) {
     await envoyerDiscord(webhook, [{
       title: "✅ Bot Bonnes Affaires en marche",
