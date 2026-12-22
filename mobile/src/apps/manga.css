@@ -1,0 +1,38 @@
+/* Rayan's Manga : s'appuie sur telecommande.css (couleurs, cartes, boutons). */
+.manga select, .lecteur select { font: inherit; color: var(--texte); background: var(--panneau-2); border: 1px solid var(--bord); border-radius: 10px; padding: 10px 12px; width: 100%; }
+.manga .reprise { flex-direction: row; align-items: center; }
+.manga .reprise small { color: var(--texte-2); font-size: 13.5px; }
+.manga .reprise b { font-weight: 600; }
+.manga .rang { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
+.manga .texte small { overflow-wrap: anywhere; }
+.manga .lien { min-height: 44px; }
+.manga .retour { display: inline-flex; align-items: center; align-self: flex-start; text-decoration: none; margin-bottom: -10px; }
+.manga .import { position: relative; display: block; font-size: 16px; cursor: pointer; }
+.manga .import.occupe { opacity: .45; }
+.manga .import:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.manga .toast { position: fixed; top: auto; bottom: calc(env(safe-area-inset-bottom) + 66px); left: 16px; right: 16px; max-width: 528px; margin: 0 auto; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+
+body.lecture { overflow: hidden; }
+body.lecture #rm-accueil { display: none; }
+.lecteur { position: fixed; inset: 0; background: #000; color: #ECEFF3; z-index: 20; }
+.lecteur .cadre { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; overflow-anchor: none; touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; scrollbar-width: none; }
+/* Page entière à l'écran : rien à faire défiler, et le navigateur ne doit pas prendre le glissement pour un « retour ». */
+.lecteur .fixe { touch-action: none; }
+.lecteur .cadre::-webkit-scrollbar { display: none; }
+.lecteur .bande { position: relative; width: calc(100% * var(--zoom)); }
+.lecteur .planche { width: 100%; background: #0B0D10; }
+.lecteur .planche img { display: block; width: 100%; height: 100%; }
+.lecteur .feuille { width: calc(100% * var(--zoom)); height: calc(100% * var(--zoom)); }
+.lecteur .feuille .visible, .lecteur .feuille img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lecteur .feuille .prete { position: absolute; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+.lecteur .page-ko { font: inherit; color: inherit; background: none; border: 0; width: 100%; height: 100%; padding: 24px; }
+.lecteur .fin { min-height: 60vh; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 24px; text-align: center; max-width: 420px; margin: 0 auto; }
+.lecteur .pagine .fin { height: 100%; }
+.lecteur .barre { position: absolute; left: 0; right: 0; background: #14181D; padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left)); }
+.lecteur .barre .lien { min-height: 44px; color: #ECEFF3; }
+.lecteur .haut { top: 0; padding-top: calc(env(safe-area-inset-top) + 4px); display: flex; align-items: center; gap: 8px; }
+.lecteur .haut b { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.lecteur .bas { bottom: 0; padding-bottom: calc(env(safe-area-inset-bottom) + 10px); }
+.lecteur .bas input { padding: 0; height: 44px; accent-color: var(--accent); }
+.lecteur .bas div { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lecteur .bas select { width: auto; min-width: 0; }

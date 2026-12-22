@@ -13,6 +13,7 @@ GitHub Pages : **https://jojoskeys.github.io/rayans-apps/**
 | Ouvertures | répertoire et entraînement sur les positions déjà analysées | import Chess.com, analyse Stockfish |
 | Télécommande | piloter le PC, fichiers, presse-papiers (via Tailscale) | Rayan's Télécommande |
 | Montre | **Aujourd'hui** (verres d'eau, séance, humeur, pas, distance, calories) et **7 derniers jours** (barres des pas et de l'eau, séances, humeurs) envoyés par Rayan's Montre sur la Garmin — lu sur le PC via la Télécommande | les saisies (sur la montre) |
+| Manga | **Mes séries** (tome, chapitre, page, lien officiel) et **lecteur** de mes fichiers CBZ, ZIP ou images, hors ligne. Les pages restent dans le téléphone (IndexedDB `rayans-manga`, une page par enregistrement), hors du cache du service worker ; seuls les séries et la position sont synchronisés. Pas de PDF ni de CBR | ajouter une série ou noter un chapitre : `node mobile/scripts/manga-suivi.mjs "Ma série" chapitre=12` (fichier `Documents\Rayan's Manga\manga.json`, synchronisé par Rayan's Aujourd'hui) |
 | Recettes | **Aujourd'hui** (ce que je mange, ce que je prépare), **Courses** du jour ou de la semaine rangées par magasin, à cocher en magasin (bouton pour les copier dans la tuile Courses), **Recettes** (recherche, fiche, remarques halal et sèche, vidéo, favori, « je l'ai faite ») — lu sur le PC via la Télécommande | le plan de la semaine et l'ajout de recettes (Rayan's Recettes) |
 
 Chaque app réutilise le code de l'app Windows (interface et règles de calcul) ; seule la couche « processus
