@@ -5,7 +5,7 @@ application dans `.github/workflows/`.
 
 | Application | Dossier | Workflow | Ce qu'elle fait |
 | --- | --- | --- | --- |
-| Rayan's Échecs (Analyse Échecs) | [`echecs-analyse/`](echecs-analyse/) | `echecs-analyse.yml` | Analyse des parties Chess.com avec Stockfish intégré (macOS, Windows, Linux) |
+| Rayan's Échecs (Analyse Échecs) | [`echecs-analyse/`](echecs-analyse/) | `echecs-analyse.yml` | Analyse des parties Chess.com avec Stockfish intégré (macOS, Windows, Linux) ; onglet Coach : 3 moments à revoir par partie, habitudes qui reviennent, une seule correction à la fois et son suivi, avec une IA locale facultative |
 | Rayan's Launcher | [`launcher/`](launcher/) | `launcher.yml` | Launcher Windows (Tauri) pour installer, mettre à jour et lancer les applications |
 | Rayan's Ouvertures | [`echecs-ouvertures/`](echecs-ouvertures/) | `echecs-ouvertures.yml` | Entraînement aux ouvertures à partir de vos parties Chess.com, avec Stockfish et répétition espacée ; sur l'iPhone (Rayan's Mobile), pseudo, import et analyse se font aussi dans le téléphone (Stockfish en version web) |
 | Rayan's Révision | [`revision/`](revision/) | `revision.yml` | Cartes de révision et quiz avec programme FSRS, statistiques, import/export CSV et JSON |

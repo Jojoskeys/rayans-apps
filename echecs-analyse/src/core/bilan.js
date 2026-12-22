@@ -9,9 +9,10 @@ const { moveAccuracy, HARMONIC_FLOOR } = require('./scoring');
 const { phasesOf, PHASES } = require('./phases');
 const { periodKey } = require('./performance');
 const { extractMistakes } = require('./exercises');
+const { coachSide } = require('./coach');
 
 const ERROR_KEYS = ['gaffe', 'erreur', 'imprecision', 'occasion_manquee'];
-const SUMMARY_VERSION = 2; // à incrémenter si les règles de classement ou de résumé changent
+const SUMMARY_VERSION = 3; // à incrémenter si les règles de classement ou de résumé changent
 
 function emptyStats() {
   return { n: 0, sumAcc: 0, sumInv: 0, gaffe: 0, erreur: 0, imprecision: 0, occasion_manquee: 0 };
@@ -43,6 +44,12 @@ function summarizeGame(game, report) {
     s.counts[p.classification.category] = (s.counts[p.classification.category] || 0) + 1;
     addMove(s.phases[phases[i]], p.classification.loss, p.classification.category);
   });
+  const coach = { w: coachSide(game, report, 'w', phases), b: coachSide(game, report, 'b', phases) };
+  const mistakes = {};
+  for (const c of ['w', 'b']) {
+    const habits = new Map(coach[c].errors.map((e) => [e.ply, e.habits]));
+    mistakes[c] = extractMistakes(report, c, phases).map((m) => ({ ...m, habits: habits.get(m.ply) || [] }));
+  }
   return {
     v: SUMMARY_VERSION,
     id: game.id, url: game.url || null, endTime: game.endTime, timeClass: game.timeClass, rated: game.rated, result: game.result,
@@ -50,7 +57,8 @@ function summarizeGame(game, report) {
     black: { username: game.black.username, rating: game.black.rating },
     depth: report.analysis && report.analysis.settings ? report.analysis.settings.depth : null,
     sides,
-    mistakes: { w: extractMistakes(report, 'w', phases), b: extractMistakes(report, 'b', phases) },
+    mistakes,
+    coach,
   };
 }
 

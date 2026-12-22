@@ -102,6 +102,8 @@ function createStore(dataDir) {
     },
     loadExerciseStates(u) { return readJson(path.join(playerDir(u), 'exercices.json'), {}); },
     saveExerciseStates(u, st) { writeJson(path.join(playerDir(u), 'exercices.json'), st); },
+    loadCoach(u) { return readJson(path.join(playerDir(u), 'coach.json'), {}); },
+    saveCoach(u, c) { writeJson(path.join(playerDir(u), 'coach.json'), c); },
     loadQueue() { return readJson(path.join(dataDir, 'file-attente.json'), { items: [] }); },
     saveQueue(q) { writeJson(path.join(dataDir, 'file-attente.json'), q); },
     loadCache(name, fallback) { return readJson(path.join(dataDir, 'cache', `${name}.json`), fallback); },

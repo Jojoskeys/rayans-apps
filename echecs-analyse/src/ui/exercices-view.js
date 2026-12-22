@@ -18,7 +18,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const TYPES = { gef: ['gaffe', 'erreur', 'occasion_manquee'], g: ['gaffe'], tout: ['gaffe', 'erreur', 'occasion_manquee', 'imprecision'] };
 
 export function createExercises({ api, toast, getPlayer, openInGame }) {
-  const E = { items: null, states: {}, list: [], counts: null, idx: 0, cur: null, attempt: null, solution: false, busy: false, loadedFor: null };
+  const E = { items: null, states: {}, list: [], counts: null, idx: 0, cur: null, attempt: null, solution: false, busy: false, loadedFor: null, habit: null };
   let cg = null;
   let pendingPromo = null;
 
@@ -43,7 +43,7 @@ export function createExercises({ api, toast, getPlayer, openInGame }) {
   function sanOf(fen, uci) { const s = playUciLine(fen, [uci]).sans; return s.length ? frSan(s[0]) : uci; }
 
   function filters() {
-    return { timeClass: $('ex-cadence').value || null, phase: $('ex-phase').value || null, categories: TYPES[$('ex-types').value], onlyDue: $('ex-due').checked };
+    return { timeClass: $('ex-cadence').value || null, phase: $('ex-phase').value || null, habit: E.habit, categories: TYPES[$('ex-types').value], onlyDue: $('ex-due').checked };
   }
 
   async function load(force) {
@@ -211,7 +211,19 @@ export function createExercises({ api, toast, getPlayer, openInGame }) {
 
   for (const id of ['ex-cadence', 'ex-phase', 'ex-types', 'ex-due']) $(id).addEventListener('change', select);
 
+  function setHabit(id, label) {
+    E.habit = id;
+    $('ex-habit').hidden = !id;
+    $('ex-habit-text').textContent = id ? `Seulement : ${label}` : '';
+  }
+  $('ex-habit-clear').addEventListener('click', () => { setHabit(null); select(); });
+
   return {
+    /** Depuis le coach : seulement les erreurs d'une habitude, dans les parties rapides. */
+    openHabit(id, label) {
+      setHabit(id, label);
+      $('ex-cadence').value = 'rapid'; $('ex-phase').value = ''; $('ex-types').value = 'gef'; $('ex-due').checked = true;
+    },
     open() { ensureBoard(); cg.redrawAll(); return load(false).catch((e) => toast(e.message, true)); },
     invalidate() { E.items = null; },
     state: () => E,

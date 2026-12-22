@@ -70,3 +70,12 @@ test('« Demander à Claude » : contenu complet de la question', () => {
     assert.ok(text.includes(s), `manque : ${s}\n${text}`);
   }
 });
+
+test('un échange n’est pas une pièce en prise ; prendre un pion avec un cavalier perdu l’est', () => {
+  const run = (fen, uci, san, reply) => {
+    const p = { uci, san, fenBefore: fen, legalCount: 30, best: { uci: 'e1e2', score: { cp: 500 }, pv: ['e1e2'] }, second: null, played: { score: { cp: -100 }, pv: [uci, reply] } };
+    return explainMove(p, classifyPly(p)).motifs;
+  };
+  assert.ok(!run('3qk3/4b3/8/8/3Q4/8/8/4K3 w - - 0 20', 'd4d8', 'Qxd8+', 'e7d8').includes('piece_en_prise'), 'dame contre dame');
+  assert.ok(run('4k3/3p4/8/4N3/8/8/8/4K3 w - - 0 20', 'e5d7', 'Nxd7', 'e8d7').includes('piece_en_prise'), 'cavalier contre pion');
+});

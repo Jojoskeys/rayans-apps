@@ -18,6 +18,8 @@ const { createExternal } = require('./external');
 const { createImporter } = require('./importer');
 const { createAnalyzer, DEFAULT_SETTINGS, DEPTHS } = require('./analyzer');
 const { createSummaries } = require('./summaries');
+const { createCoach } = require('./coach-service');
+const { createCoachIa } = require('./coach-ia');
 const { createOpenings } = require('../core/openings');
 const { buildReport } = require('../core/report');
 const { colorOf } = require('../core/bilan');
@@ -30,7 +32,7 @@ const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inl
 function startServer(opts) {
   const {
     dataDir, stockfishPath, uiDir, openingsFile, fetchImpl = globalThis.fetch, appVersion = '1.0.0',
-    engineOptions = {}, port = 0, stockfishRelease = null,
+    engineOptions = {}, port = 0, stockfishRelease = null, coachIa = createCoachIa(),
   } = opts;
   const store = createStore(dataDir);
   const openings = createOpenings(JSON.parse(fs.readFileSync(openingsFile, 'utf8')));
@@ -109,6 +111,8 @@ function startServer(opts) {
     if (reports.size > 20) reports.delete(reports.keys().next().value);
     return report;
   }
+
+  const coach = createCoach({ store, summaries, reportOf, analyzer, getSettings, ia: coachIa });
 
   function gameList(username) {
     const games = Object.values(store.loadGames(username));
@@ -199,7 +203,7 @@ function startServer(opts) {
     if (m === 'GET' && p === '/api/analyse') return send(res, 200, analyzer.status());
     if (m === 'GET' && p === '/api/bilan') {
       const u = String(url.searchParams.get('joueur') || '');
-      const list = (await summaries.forPlayer(u)).map(({ mistakes, ...rest }) => rest);
+      const list = (await summaries.forPlayer(u)).map(({ mistakes, coach: c, ...rest }) => rest);
       return send(res, 200, { summaries: list, leniency: getSettings().leniency });
     }
     if (m === 'GET' && p === '/api/exercices') {
@@ -236,6 +240,18 @@ function startServer(opts) {
         correct, reason, san: mv.san, state,
         evaluation: evaluation ? { score: evaluation.played && evaluation.played.score, pv: evaluation.played && evaluation.played.pv, classification: evaluation.classification, explanation: evaluation.explanation, depth: evaluation.engine && evaluation.engine.depth } : null,
       });
+    }
+    if (m === 'GET' && p === '/api/coach') return send(res, 200, await coach.overview(String(url.searchParams.get('joueur') || '')));
+    if (m === 'POST' && p.startsWith('/api/coach/')) {
+      const b = await readBody(req);
+      const u = String(b.joueur || '');
+      if (p === '/api/coach/preparer') return send(res, 200, await coach.prepare(u));
+      if (p === '/api/coach/objectif') return send(res, 200, await coach.setFocus(u, b.habitude === null ? null : String(b.habitude)));
+      if (typeof b.gameId !== 'string') return send(res, 400, { error: 'Paramètres invalides' });
+      if (p === '/api/coach/revue') return send(res, 200, coach.review(u, b.gameId));
+      if (!Number.isInteger(b.ply)) return send(res, 400, { error: 'Paramètres invalides' });
+      if (p === '/api/coach/reponse') return send(res, 200, coach.answer(u, b));
+      if (p === '/api/coach/explication') return send(res, 200, await coach.explain(u, b));
     }
     if (m === 'POST' && p === '/api/explorer') {
       const b = await readBody(req);

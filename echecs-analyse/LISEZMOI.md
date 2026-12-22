@@ -96,6 +96,20 @@ analysées) ; trouvez un bon coup en le jouant sur l'échiquier.
 - Seul le premier essai compte. Un exercice réussi revient après 1 jour, puis 3, 7, 21, 60 jours ; un exercice
   manqué revient 10 minutes plus tard. Filtres : type d'erreur, cadence, phase de jeu.
 
+## 8. Coach
+
+Onglet **Coach**, pour vos parties **rapides** analysées :
+
+1. **Revoir une partie** : 3 moments au plus (2 erreurs, 1 bon coup). Dites ce que vous aviez en tête, puis voyez
+   l'analyse. Seule la première réponse est gardée.
+2. **Vos habitudes** : ce qui revient dans au moins 3 parties, avec des exemples à ouvrir.
+3. **À corriger en ce moment** : une seule habitude à la fois, une consigne courte et des exercices tirés de vos erreurs.
+4. **Suivi** : 20 parties avant, 20 avec le coach, 20 sans rappel. Pensez à importer et analyser vos nouvelles parties
+   (« Les analyser en arrière-plan »).
+
+« Fait » vient de Stockfish. « Hypothèse » vient d'une IA qui tourne sur votre ordinateur avec Ollama (facultative :
+sans elle, tout le reste marche). Vos réponses ne partent pas sur Internet.
+
 Les analyses sont enregistrées sur votre ordinateur : une partie analysée se rouvre instantanément, même sans
 Internet. Les règles de calcul (catégories, précision, Elo estimé) sont détaillées dans `REGLES-ANALYSE.md` ;
 ce sont des approximations, indépendantes des chiffres de Chess.com.

@@ -110,7 +110,10 @@ function explainMove(ply, cls) {
     c.move(uciToObj(ply.played.pv[0]));
     const hanging = hangingPieces(c, color);
     const reply = playedLine.moves[1];
-    const lost = hanging.find((h) => h.square === reply.to && reply.captured);
+    // Un échange n'est pas une pièce en prise : le coup joué venait de prendre au moins autant sur cette case.
+    const mine = playedLine.moves[0];
+    const traded = mine.captured && mine.to === reply.to ? VALUES[mine.captured] : 0;
+    const lost = hanging.find((h) => h.square === reply.to && reply.captured && VALUES[h.type] > traded);
     if (lost) {
       sentences.push(`${playedSan} laisse ${NAMES_ART[lost.type]} en ${lost.square} en prise : l’adversaire répond ${frSan(reply.san)}.`);
       motifs.push('piece_en_prise');

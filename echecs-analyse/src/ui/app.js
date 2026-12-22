@@ -6,6 +6,7 @@ import promptMod from '../core/prompt.js';
 import classifyMod from '../core/classify.js';
 import chessutil from '../core/chessutil.js';
 import { createExercises } from './exercices-view.js';
+import { createCoachView } from './coach-view.js';
 import { renderPerf, renderBilan, periodOptions, periodRange, TIME_CLASSES } from './bilan-view.js';
 
 const { formatScore, scoreWin } = scoring;
@@ -490,10 +491,11 @@ async function loadPlayers(select) {
   sel.innerHTML = players.length ? players.map((p) => `<option value="${esc(p.key)}">${esc(p.username)}</option>`).join('') : '<option value="">(aucun joueur importé)</option>';
   if (select) sel.value = select.toLowerCase();
   if (!sel.value && players.length) sel.value = players[0].key;
+  if (S.player !== (sel.value || null)) { exercises.invalidate(); coach.invalidate(true); }
   S.player = sel.value || null;
   await loadGames();
 }
-$('player-select').addEventListener('change', async () => { S.player = $('player-select').value; S.bilanSummaries = null; exercises.invalidate(); await loadGames(); renderBilanView(); });
+$('player-select').addEventListener('change', async () => { S.player = $('player-select').value; S.bilanSummaries = null; exercises.invalidate(); coach.invalidate(true); await loadGames(); renderBilanView(); if (S.view === 'coach') coach.open(); });
 $('game-filter').addEventListener('input', renderGames);
 
 async function loadGames() {
@@ -576,9 +578,10 @@ function pollAnalysis() {
       const processed = `${st.queue.processed}|${st.status}|${st.gameId}`;
       if (S.lastProcessed !== null && processed !== S.lastProcessed) {
         if (S.gameId && !(st.status === 'running' && st.gameId === S.gameId)) await openGame(S.gameId, true);
-        S.bilanSummaries = null; S.bilanFor = null; exercises.invalidate();
+        S.bilanSummaries = null; S.bilanFor = null; exercises.invalidate(); coach.invalidate();
         await loadGames();
         if (S.view === 'bilan') renderBilanView();
+        if (S.view === 'coach') coach.open();
       } else if ([...prevQueued].join() !== [...queuedIds()].join()) renderGames();
       S.lastProcessed = processed;
       renderQueue(st);
@@ -664,15 +667,18 @@ $('q-clear').addEventListener('click', async () => {
 // ---------- Vue Bilan ----------
 function setView(v) {
   S.view = v;
-    $('bilan').hidden = v !== 'bilan';
+  $('bilan').hidden = v !== 'bilan';
+  $('coach').hidden = v !== 'coach';
   $('exos').hidden = v !== 'exos';
   document.querySelector('.board-zone').hidden = v !== 'partie';
   document.querySelector('.analysis').hidden = v !== 'partie';
   document.querySelector('.layout').classList.toggle('mode-bilan', v === 'bilan');
   document.querySelector('.layout').classList.toggle('mode-exos', v === 'exos');
-  for (const t of ['partie', 'bilan', 'exos']) { $(`tab-${t}`).classList.toggle('active', v === t); $(`tab-${t}`).setAttribute('aria-selected', String(v === t)); }
+  document.querySelector('.layout').classList.toggle('mode-coach', v === 'coach');
+  for (const t of ['partie', 'bilan', 'exos', 'coach']) { $(`tab-${t}`).classList.toggle('active', v === t); $(`tab-${t}`).setAttribute('aria-selected', String(v === t)); }
   if (v === 'bilan') renderBilanView();
   else if (v === 'exos') exercises.open();
+  else if (v === 'coach') coach.open();
   else { cg.redrawAll(); renderAll(); }
 }
 const exercises = createExercises({
@@ -680,6 +686,14 @@ const exercises = createExercises({
   getPlayer: () => S.player,
   openInGame: async (id, ply) => { setView('partie'); await openGame(id); goto(ply); },
 });
+const coach = createCoachView({
+  api, toast,
+  getPlayer: () => S.player,
+  openInGame: async (id, ply) => { setView('partie'); await openGame(id); goto(ply); },
+  openExercises: (habit, label) => { exercises.openHabit(habit, label); exercises.invalidate(); setView('exos'); },
+  onQueue: () => pollAnalysis(),
+});
+$('tab-coach').addEventListener('click', () => setView('coach'));
 $('tab-exos').addEventListener('click', () => setView('exos'));
 $('tab-partie').addEventListener('click', () => setView('partie'));
 $('tab-bilan').addEventListener('click', () => setView('bilan'));
@@ -754,7 +768,7 @@ function pollImport() {
     else if (st.status === 'partial') setImportStatus(`⚠ ${st.message}${rej}`, 'warn');
     else if (st.status === 'error') setImportStatus(st.message, 'bad');
     if (running) { S.importPoll = setTimeout(tick, 700); if (st.monthsDone && st.monthsDone % 3 === 0) loadPlayers(st.username); }
-    else if (st.username) { $('btn-import').textContent = 'Mettre à jour'; await loadPlayers(st.username); }
+    else if (st.username) { $('btn-import').textContent = 'Mettre à jour'; coach.invalidate(); await loadPlayers(st.username); if (S.view === 'coach') coach.open(); }
   };
   tick();
 }
@@ -781,7 +795,7 @@ function renderSettings() {
 async function saveSettings(patch) {
   S.etat.settings = await api('/api/reglages', patch);
   renderSettings();
-  if (patch.leniency !== undefined) { S.bilanSummaries = null; exercises.invalidate(); renderBilanView(); }
+  if (patch.leniency !== undefined) { S.bilanSummaries = null; exercises.invalidate(); coach.invalidate(); renderBilanView(); if (S.view === 'coach') coach.open(); }
   if (patch.depth !== undefined) renderGames();
   if (S.gameId) openGame(S.gameId, true);
 }

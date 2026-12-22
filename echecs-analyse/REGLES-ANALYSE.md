@@ -198,3 +198,30 @@ Distinct de l'« Elo estimé » de la section 6 (fondé sur la précision) : ici
   erreurs, puis imprécisions ; parties récentes d'abord), puis, si l'option « seulement ceux à faire » est décochée,
   les autres par date de révision.
 - **Phase** : celle de la section 8.
+
+## 11. Coach
+
+Parties **rapides** analysées complètement, du point de vue du joueur choisi. Erreur = gaffe, erreur ou occasion
+manquée (section 4). Les coups de théorie et les coups forcés (un seul coup légal) ne comptent pas.
+
+- **Pendule** : temps de réflexion d'après les `[%clk]` du PGN, incrément compris. « Joué vite » : temps de départ ÷ 120
+  au plus (entre 3 et 10 s, donc 5 s en 10 min) alors qu'il reste au moins 20 % du temps. « Pendule basse » : moins de 10 %.
+- **Habitudes** : une erreur est rattachée à une ou plusieurs habitudes d'après les motifs vérifiés (pièce en prise,
+  réponse forte de l'adversaire, gain manqué), la pendule et la phase. Un échange n'est pas une pièce en prise.
+  Fenêtre : 40 dernières parties analysées ; une habitude doit apparaître dans **au moins 3 parties**. Ordre : points de
+  chances de gain perdus, une erreur comptant moitié moins 20 parties plus tard ; les phases passent après.
+- **Vitesse, pendule basse et phases** ne sont retenues que si le taux d'erreurs y dépasse de 25 % celui des autres
+  coups (au moins 20 coups de chaque côté) : jouer vite n'est pas un défaut si l'on ne s'y trompe pas plus.
+- **Fait ou hypothèse** : un motif vu sur l'échiquier est un fait. « Jouer trop vite » et « pendule basse » disent une
+  cause : elles restent des hypothèses jusqu'à 2 réponses du joueur qui les confirment.
+- **Moments** : la plus grosse erreur, une deuxième à 4 demi-coups au moins (d'abord l'habitude travaillée, sinon une
+  habitude différente), et le meilleur coup non évident (écart d'au moins 10 points avec le 2e choix, hors simple
+  reprise). Le joueur répond avant de voir l'analyse ; seule sa première réponse est gardée.
+- **Suivi** : 20 parties avant, 20 avec le rappel, 20 sans rappel, comptées en parties **jouées** pour ne pas dépendre de
+  celles qu'on analyse. Taux pour 100 coups (ou 100 coups de la phase), variance par quotient avec la partie comme unité,
+  intervalle à 95 %. Aucune conclusion sous 10 parties analysées de chaque côté.
+- **Limites** : l'habitude est choisie parce qu'elle est fréquente, donc une partie de la baisse peut venir du hasard
+  (retour à la moyenne) ; l'étape « sans rappel » est la plus parlante. Un joueur seul ne fait pas une preuve.
+- **IA locale** (facultative, Ollama sur 127.0.0.1, modèle `qwen3:14b` ou `ANALYSE_ECHECS_MODELE`) : elle ne juge aucun
+  coup et ne décrit pas la position. Elle relie la réponse du joueur aux faits et propose une question à se poser. Un
+  texte qui cite un coup, une pièce ou un motif absent des faits, ou qui accuse la pendule à tort, est écarté.

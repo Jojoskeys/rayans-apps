@@ -12,6 +12,9 @@ Guide utilisateur : [LISEZMOI.md](LISEZMOI.md). Règles de calcul : [REGLES-ANAL
   piloté en UCI par `src/server/engine.js` ; file d'attente d'analyses en arrière-plan dans `src/server/analyzer.js`
   (enregistrée dans `file-attente.json`) ; résumés des parties pour le bilan, en cache, dans `src/server/summaries.js`.
 - Import Chess.com : `src/server/importer.js` ; validation des parties : `src/core/games.js`.
+- Coach : calculs dans `src/core/coach.js`, textes et contrôle de l'IA dans `src/core/coach-texte.js`, routes dans
+  `src/server/coach-service.js`, appel à Ollama (facultatif, toujours 127.0.0.1) dans `src/server/coach-ia.js`,
+  interface dans `src/ui/coach-view.js` ; réponses et objectif dans `joueurs/<pseudo>/coach.json`.
 - Calculs purs et testés : `src/core/` (scoring, classify, motifs, openings, prompt, report, phases, bilan,
   performance).
 - Interface : `src/ui/` (chessground + chess.js ; vue Bilan et graphiques SVG dans `bilan-view.js`), regroupée par esbuild dans `dist-ui/`.

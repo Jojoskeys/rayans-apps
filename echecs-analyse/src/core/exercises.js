@@ -86,13 +86,14 @@ const SEVERITY = { gaffe: 0, occasion_manquee: 1, erreur: 2, imprecision: 3 };
 
 /**
  * Liste filtrée et triée : d'abord les exercices dus (jamais faits ou échéance passée), les plus graves en premier,
- * puis les autres par échéance. filters : { timeClass, phase, categories:[...], from, to, onlyDue }.
+ * puis les autres par échéance. filters : { timeClass, phase, habit, categories:[...], from, to, onlyDue }.
  */
 function selectExercises(items, states, filters = {}, now = Date.now()) {
   const cats = filters.categories && filters.categories.length ? filters.categories : EXERCISE_CATEGORIES;
   const list = items.filter((e) => cats.includes(e.category)
     && (!filters.timeClass || e.timeClass === filters.timeClass)
     && (!filters.phase || e.phase === filters.phase)
+    && (!filters.habit || (e.habits || []).includes(filters.habit))
     && (!filters.from || (e.endTime && e.endTime >= filters.from))
     && (!filters.to || (e.endTime && e.endTime <= filters.to)))
     .map((e) => { const st = states[e.id] || null; return { ...e, state: st, due: !st || !st.due || st.due <= now }; });
