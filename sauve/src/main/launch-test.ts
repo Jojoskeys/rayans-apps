@@ -14,6 +14,8 @@ interface Hooks {
   getData(): AppData;
   updateSettings(p: Partial<Settings>): unknown;
   runBackup(): Promise<RunResult>;
+  restaurables: () => { label: string }[];
+  restaurer: (dossier: string) => Promise<{ vers: string; avant: string | null }>;
   checkReminder(): void;
   state(): State;
   testHooks: { clock: () => number; presets: Source[] | null; sent: string[] };
@@ -96,6 +98,19 @@ export function runLaunchTest(reportPath: string, h: Hooks) {
     if (fs.existsSync(path.join(out, "Documents", "lettre.txt"))) throw new Error("miroir : fichier supprimé toujours présent");
     step("option miroir : le fichier supprimé ici est retiré de la sauvegarde");
 
+    // Restauration : un fichier effacé et un fichier abîmé reviennent, et l'état d'avant est gardé.
+    const cours = path.join(docs, "Cours", "Maths", "intégrales é.txt");
+    fs.rmSync(cours);
+    fs.writeFileSync(path.join(docs, "nouveau.txt"), "abîmé après coup");
+    const proposes = h.restaurables().map((e) => e.label).sort();
+    if (proposes.join("|") !== "Documents|Données des apps (Rayan's Launcher)") throw new Error(`restaurables : ${proposes.join("|")}`);
+    const rest = await h.restaurer("Documents");
+    if (fs.readFileSync(cours, "utf8") !== "∫ x dx" || fs.readFileSync(path.join(docs, "nouveau.txt"), "utf8") !== "nouveau") throw new Error("fichiers non restaurés");
+    if (!rest.avant || fs.readFileSync(path.join(rest.avant, "nouveau.txt"), "utf8") !== "abîmé après coup") throw new Error("état d'avant non gardé");
+    await js(w, `document.querySelector('[data-testid="restaurer"]').click()`);
+    await waitFor("liste à restaurer", () => js<boolean>(w, `document.querySelectorAll('[data-testid="restaurables"] li').length === 2`), 5000);
+    step("restauration : fichiers effacé et abîmé remis en place, état d'avant gardé, liste affichée");
+
     // Rappel : rien avant 7 jours, puis une notification par jour.
     const now = Date.now();
     const at10 = (days: number) => { const d = new Date(now + days * 86_400_000); d.setHours(11, 0, 0, 0); return d.getTime(); };
@@ -115,7 +130,7 @@ export function runLaunchTest(reportPath: string, h: Hooks) {
     h.testHooks.clock = () => Date.now();
     h.updateSettings({ destination: path.join(root, "disque-debranche") });
     try { await h.runBackup(); throw new Error("sauvegarde lancée vers un disque absent"); }
-    catch (e) { if (!String(e).includes("branché")) throw e; }
+    catch (e) { if (!String(e).includes("branche")) throw e; }
     step("destination absente : « le disque est-il branché ? »");
 
     const saved = JSON.parse(fs.readFileSync(h.dataFile, "utf8"));

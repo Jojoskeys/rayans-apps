@@ -11,6 +11,8 @@ const api: SauveApi = {
   },
   updateSettings: (p) => ipcRenderer.invoke("reglages", p),
   backup: () => ipcRenderer.invoke("sauvegarder"),
+  restorable: () => ipcRenderer.invoke("restaurables"),
+  restore: (d) => ipcRenderer.invoke("restaurer", d),
   cancel: () => ipcRenderer.invoke("annuler"),
   pickDestination: () => ipcRenderer.invoke("choisir-destination"),
   pickSources: () => ipcRenderer.invoke("choisir-source"),

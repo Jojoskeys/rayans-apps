@@ -1,4 +1,4 @@
-import type { AppData, RunResult, Settings } from "../core/backup.ts";
+import type { AppData, Entree, RunResult, Settings } from "../core/backup.ts";
 
 export interface Progress { index: number; total: number; label: string;
   /** Fichiers examinés dans la source en cours, déjà copiés ou mis à jour, et le fichier en cours. */
@@ -22,6 +22,9 @@ export interface SauveApi {
   onState(cb: (s: State) => void): () => void;
   updateSettings(p: Partial<Settings>): Promise<State>;
   backup(): Promise<RunResult>;
+  restorable(): Promise<Entree[]>;
+  /** Demande confirmation ; null si annulé. */
+  restore(dossier: string): Promise<{ vers: string; avant: string | null } | null>;
   cancel(): Promise<void>;
   pickDestination(): Promise<string | null>;
   pickSources(): Promise<string[]>;

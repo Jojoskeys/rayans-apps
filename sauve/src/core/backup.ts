@@ -105,6 +105,37 @@ export function targets(sources: Source[], destination: string, join: (...p: str
   return out;
 }
 
+/** Nom lisible d'un dossier de données d'app (« fr.rayan.echecs-vision », « Rayans Hifz »), ou null si ce n'en est pas un. */
+export function nomApp(dossier: string): string | null {
+  const m = /^(?:fr\.rayan\.|Rayans )(.+)$/.exec(dossier);
+  if (!m) return null;
+  const n = m[1].replace(/-/g, " ");
+  return `Rayan's ${n[0].toUpperCase()}${n.slice(1)}`;
+}
+
+/** Ce que contient la sauvegarde (sauvegarde.json, à côté des dossiers copiés) : sert à restaurer, même sur un PC neuf. */
+export interface Entree { dossier: string; label: string; path: string; files: string[]; at: number }
+
+export function lireIndex(raw: unknown): Entree[] {
+  const l = (raw as { entrees?: unknown } | null)?.entrees;
+  return (Array.isArray(l) ? l : []).filter((e): e is Entree => !!e && !!str(e.dossier) && safeName(e.dossier) === e.dossier && !!str(e.path).trim())
+    .map((e) => ({ dossier: e.dossier, label: str(e.label, 80) || e.dossier, path: str(e.path), files: strs(e.files), at: Number(e.at) || 0 }));
+}
+/** Les dossiers copiés cette fois remplacent leur ancienne entrée ; les autres restent (toujours dans la sauvegarde). */
+export function majIndex(avant: Entree[], faits: Entree[]): Entree[] {
+  const noms = new Set(faits.map((e) => e.dossier.toLowerCase()));
+  return [...avant.filter((e) => !noms.has(e.dossier.toLowerCase())), ...faits].sort((a, b) => a.label.localeCompare(b.label, "fr"));
+}
+/** Chemins écrits avec %APPDATA%… : le nom du compte Windows peut changer sur un autre PC. */
+export function cheminPortable(p: string, env: Record<string, string | undefined>): string {
+  for (const v of ["LOCALAPPDATA", "APPDATA", "USERPROFILE"]) {
+    const racine = env[v];
+    if (racine && (p.toLowerCase() === racine.toLowerCase() || p.toLowerCase().startsWith(`${racine.toLowerCase()}\\`))) return `%${v}%${p.slice(racine.length)}`;
+  }
+  return p;
+}
+export const cheminReel = (p: string, env: Record<string, string | undefined>) => p.replace(/^%(LOCALAPPDATA|APPDATA|USERPROFILE)%/, (m, v: string) => env[v] ?? m);
+
 /** Arguments robocopy pour copier une source vers son dossier de sauvegarde. */
 export function robocopyArgs(src: Source, target: string, mirror: boolean): string[] {
   return [

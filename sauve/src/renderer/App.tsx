@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ago, daysSince, FOLDER, formatBytes, lastPart, lastSuccess, type RunResult, type Source } from "../core/backup.ts";
+import { ago, daysSince, FOLDER, formatBytes, lastPart, lastSuccess, type Entree, type RunResult, type Source } from "../core/backup.ts";
 import type { State } from "./api-types.ts";
 
 const api = window.sauve;
@@ -10,6 +10,7 @@ const duree = (ms: number) => (ms < 60_000 ? `${Math.max(1, Math.round(ms / 1000
 export function App() {
   const [s, setS] = useState<State | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [aRestaurer, setARestaurer] = useState<Entree[] | null>(null);
   useEffect(() => { api.getState().then(setS); return api.onState(setS); }, []);
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 8000); return () => clearTimeout(id); }, [toast]);
   if (!s) return <div className="chargement">Chargement…</div>;
@@ -87,6 +88,24 @@ export function App() {
         }}><IconPlus /> Ajouter un dossier</button>
         <p className="aide">Les caches des applications (qui se recréent seuls) et les jonctions comme « Ma musique » ne sont pas copiés. Seuls les fichiers nouveaux ou modifiés sont recopiés.</p>
       </div>
+
+      {st.destination && s.destinationOk && (
+        <div className="carte">
+          <h2>Restaurer</h2>
+          {!aRestaurer ? <button className="bouton secondaire" data-testid="restaurer" onClick={() => void api.restorable().then(setARestaurer)}>Voir ce que je peux restaurer</button>
+            : !aRestaurer.length ? <p className="aide">Rien à restaurer ici pour l'instant : lancez d'abord une sauvegarde.</p>
+            : <ul className="sources" data-testid="restaurables">
+              {aRestaurer.map((e) => (
+                <li key={e.dossier}>
+                  <span>{e.label}<small title={e.path}>Sauvegardé {ago(e.at, s.now)}</small></span>
+                  <button className="bouton secondaire" disabled={!!s.progress} aria-label={`Restaurer ${e.label}`} onClick={async () => {
+                    try { const r = await api.restore(e.dossier); if (r) setToast(`${e.label} restauré.${r.avant ? " L'état d'avant est gardé dans « Avant restauration »." : ""}`); } catch (err) { setToast(errText(err)); }
+                  }}>Restaurer…</button>
+                </li>
+              ))}
+            </ul>}
+        </div>
+      )}
 
       <div className="carte">
         <h2>Options</h2>

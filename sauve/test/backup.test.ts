@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { ago, formatBytes, normalizeData, parseSummary, reminderNeeded, robocopyArgs, robocopyOk, safeName, targets, type Source } from "../src/core/backup.ts";
+import { ago, cheminPortable, cheminReel, formatBytes, lireIndex, majIndex, nomApp, normalizeData, parseSummary, reminderNeeded, robocopyArgs, robocopyOk, safeName, targets, type Source } from "../src/core/backup.ts";
 
 const src = (id: string, label: string, p: string, extra: Partial<Source> = {}): Source => ({ id, label, path: p, enabled: true, files: [], excludeDirs: [], preset: true, ...extra });
 const PRESETS = [src("apps", "Données des apps", "C:/L/data"), src("documents", "Documents", "C:/U/Documents")];
@@ -83,4 +83,18 @@ test("affichage", () => {
   assert.equal(ago(new Date(2026, 10, 13, 9, 30).getTime(), now), "aujourd'hui à 09:30");
   assert.equal(ago(new Date(2026, 10, 12, 23, 0).getTime(), now), "hier à 23:00");
   assert.equal(ago(new Date(2026, 10, 3, 10).getTime(), now), "il y a 10 jours (3 novembre)");
+});
+
+test("restauration : liste relue, entrées mises à jour, chemins valables sur un autre compte Windows", () => {
+  const e = (dossier: string, at: number) => ({ dossier, label: dossier, path: "%APPDATA%\\x", files: [], at });
+  assert.deepEqual(majIndex([e("A", 1), e("B", 1)], [e("b", 2)]).map((x) => [x.dossier, x.at]), [["A", 1], ["b", 2]]);
+  assert.deepEqual(lireIndex({ entrees: [e("A", 1), e("..\\..\\Windows", 1), { dossier: "C" }, null] }).map((x) => x.dossier), ["A"]);
+  assert.deepEqual(lireIndex(null), []);
+  const env = { APPDATA: "C:\\Users\\a\\AppData\\Roaming", USERPROFILE: "C:\\Users\\a" };
+  assert.equal(cheminPortable("C:\\Users\\a\\AppData\\Roaming\\Rayans Hifz", env), "%APPDATA%\\Rayans Hifz");
+  assert.equal(cheminPortable("D:\\Photos", env), "D:\\Photos");
+  assert.equal(cheminReel("%USERPROFILE%\\Documents", { USERPROFILE: "C:\\Users\\b" }), "C:\\Users\\b\\Documents");
+  assert.equal(nomApp("fr.rayan.echecs-vision"), "Rayan's Echecs vision");
+  assert.equal(nomApp("Rayans Hifz"), "Rayan's Hifz");
+  assert.equal(nomApp("Microsoft"), null);
 });

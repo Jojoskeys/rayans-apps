@@ -9,14 +9,11 @@ Electron + React + TypeScript.
 - **Dernière sauvegarde** : « aujourd'hui à 9:30 », « il y a 9 jours »… en vert, ou en orange quand il est temps.
 - **Sauvegarder maintenant** : chaque dossier coché est copié dans `<destination>\Sauvegarde Rayan\<nom>`. Seuls les
   fichiers nouveaux ou modifiés sont recopiés. Rien n'est effacé de la sauvegarde, sauf avec l'option **Miroir**.
-  Un `LISEZMOI.txt` à côté dit d'où vient chaque dossier, pour restaurer.
-- **Dossiers proposés** :
-  - Données des apps de Rayan's Launcher (`%LOCALAPPDATA%\fr.rayan.launcher\data` : Chrono, Prière, Outils,
-    Bosse…) ;
-  - Rayan's Révision (`%APPDATA%\fr.rayan.revision`, avec ses copies journalières) ;
-  - Rayan's Hifz (`hifz-donnees.json` seulement : l'audio se retélécharge) ;
-  - Rayan's Ouvertures (`%APPDATA%\Rayans Ouvertures\donnees`) ;
-  - Documents.
+  Un `LISEZMOI.txt` et `sauvegarde.json` à côté disent d'où vient chaque dossier, pour restaurer.
+- **Restaurer** : chaque dossier sauvegardé peut être remis à sa place depuis l'application. L'état actuel est d'abord
+  copié dans « Avant restauration », rien n'est donc perdu en cas d'erreur.
+- **Dossiers proposés** : les données de toutes les apps de Rayan's Apps, trouvées automatiquement (`fr.rayan.*` et
+  `Rayans *`), celles de Rayan's Launcher, et Documents.
 
   D'autres dossiers s'ajoutent avec « Ajouter un dossier ». Une application jamais utilisée est simplement ignorée.
 - **Destination** : un dossier au choix, ou le dossier OneDrive en un clic. Si le disque n'est pas branché, la
