@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>Kagami, le duel</title>
-<meta name="claude:search" content="Jeu de duel au sabre en 3D, en français, contre un adversaire nommé Kagami qui apprend les habitudes du joueur. On frappe à gauche, en haut ou à droite, on pare ses coups, et il garde en mémoire la façon de jouer d'un duel à l'autre. Décor japonais : eau miroir, soleil géant, cerisier, éclipse. Jeu de samouraï, combat de boss, pierre-feuille-ciseaux contre une IA.">
+<meta name="claude:search" content="Jeu de duel au sabre en 3D, en français : cinq adversaires (sabreur, démon oni, dame des neiges, corbeau, shogun) apprennent les habitudes du joueur et s'en souviennent. On choisit parmi six armes (katana, nodachi, kodachi, naginata, faux, massue) et dix lames à débloquer, puis on frappe et on pare à gauche, en haut ou à droite. Décor japonais sur une eau miroir. Jeu de samouraï, combat de boss contre une IA.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#16070b;--ivory:#fbeee2;--red:#e8372c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#5a1420;color:var(--ivory);font:500 16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+body{margin:0;background:linear-gradient(#8c4a6a,#f2a48c 48%,#5a2438 50%,#2a0f1c);color:var(--ivory);font:500 16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s}
 h1,h2,#say{font-family:"Shippori Mincho B1",Georgia,serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
 button{font:700 16px/1 inherit;font-family:inherit;color:var(--ivory);background:#16070bb8;border:0;border-radius:4px;min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--ivory);outline-offset:3px}
@@ -22,7 +22,7 @@ button:hover{background:#16070b}
 .name{font:600 20px/1.2 "Shippori Mincho B1",Georgia,serif;text-shadow:0 1px 8px #16070b}
 .life{display:flex;gap:3px;margin-top:6px}
 .life i{height:9px;flex:1;background:var(--ivory);transform:skewX(-20deg);transition:background .3s,transform .3s}
-.life i:nth-child(5n):not(:last-child){margin-right:8px}
+.life i.g{margin-right:8px}
 .life i.off{background:#16070b80;transform:skewX(-20deg) scaleY(.4)}
 #read{font-size:15px;margin-top:8px;text-shadow:0 1px 6px #16070b,0 0 2px #16070b}
 #tools{display:flex;gap:8px;pointer-events:auto}
@@ -44,25 +44,33 @@ button:hover{background:#16070b}
 dl{margin:20px 0 0;display:grid;gap:10px}
 dt{font-weight:700}dd{margin:0}
 .go{background:var(--red);color:#fff;min-height:54px;padding:0 30px;font-size:18px}
-.go:hover{background:#c9271d}
+.go:hover{background:#c9271d}.go:disabled{background:#6b3a3c;cursor:default}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .big{font:800 52px/1 "Shippori Mincho B1",Georgia,serif}
 .row{display:grid;grid-template-columns:66px minmax(0,1fr) 48px;gap:10px;align-items:center;margin-top:8px}
 .row b{display:block;height:14px;background:var(--ivory)}
 .row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
-#goals{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:6px}
-#goals li{display:flex;gap:10px;align-items:center}
-#goals li::before{content:"";width:14px;height:14px;border:2px solid var(--ivory);transform:rotate(45deg) scale(.75);flex:none}
-#goals li.ok::before{background:var(--red);border-color:var(--red)}
-@media(max-width:640px){.panel{background:#16070bbd}.in{padding:24px 20px}#say{top:26%}}
+.pick{margin-top:18px}.pick h3{margin:0 0 8px;font-size:16px}.pick p{margin:8px 0 0;min-height:3em}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{padding:0 14px;position:relative}
+.opts button[aria-pressed=true]{background:var(--ivory);color:var(--ink)}
+.opts button.lock{opacity:.6}
+.opts button.won::after{content:"";position:absolute;right:-3px;top:-3px;width:10px;height:10px;background:var(--red);transform:rotate(45deg)}
+#oS button{width:44px;padding:0;transform:skewX(-10deg)}
+#oS button[aria-pressed=true]{outline:3px solid var(--ivory);outline-offset:2px}
+#oS button.lock{filter:brightness(.4) saturate(.5)}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+#home .acts{position:sticky;bottom:0;margin:14px -20px 0;padding:26px 20px 16px;background:linear-gradient(90deg,#1d0a10 45%,#1d0a1000);-webkit-mask:linear-gradient(#0000,#000 40%);mask:linear-gradient(#0000,#000 40%)}
+#home .in{padding-bottom:0}
+@media(max-width:640px){.panel{background:#16070bbd}#home{background:none}#home .in{margin:0;margin-top:36vh;padding-top:20px;background:linear-gradient(#16070b00,#16070be6 70px)}#home .acts{background:#16070b}#home .lead{display:none}.pick{margin-top:12px}.pick p{min-height:0}.in{padding:24px 20px}#say{top:26%}}
 @media(max-height:560px){#pads button{min-height:46px}.in{padding-block:16px}}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Kagami, un sabreur au chapeau de paille, debout sur une eau miroir devant un soleil géant"></canvas>
+<canvas id="c" aria-label="Kagami, un adversaire en armes, debout sur une eau miroir devant un astre géant"></canvas>
 <div id="hud" hidden>
   <div id="top">
-    <div><div class="name">Kagami</div><div class="life" id="lifeR"></div><div id="read"></div></div>
+    <div><div class="name" id="nE">Kagami</div><div class="life" id="lifeR"></div><div id="read"></div></div>
     <div id="tools"><button id="snd">Son</button><button id="pau">Pause</button></div>
   </div>
   <div id="bot">
@@ -77,15 +85,18 @@ dt{font-weight:700}dd{margin:0}
 <div id="say" aria-live="polite"></div>
 <section class="panel" id="home"><div class="in">
   <h1>Kagami</h1>
-  <p class="lead">Il n'est pas plus rapide que toi. Il t'observe, retient tes habitudes et place sa garde là où il pense que tu vas frapper.</p>
+  <p class="lead">Cinq adversaires t'observent, retiennent tes habitudes et placent leur garde là où ils pensent que tu vas frapper.</p>
+  <div class="pick"><h3>Adversaire</h3><div class="opts" id="oE"></div><p id="tE"></p></div>
+  <div class="pick"><h3>Arme</h3><div class="opts" id="oW"></div><p id="tW"></p></div>
+  <div class="pick"><h3>Lame</h3><div class="opts" id="oS"></div><p id="tS"></p></div>
+  <details><summary>Comment jouer</summary>
   <dl>
-    <div><dt>Quand tu attaques</dt><dd>Choisis gauche, haut ou droite. S'il l'a deviné, il bloque et riposte.</dd></div>
-    <div><dt>Quand il attaque</dt><dd>Pare du côté d'où vient sa lame. Au tout dernier moment, la parade est parfaite et le blesse.</dd></div>
-    <div><dt>Pour jouer</dt><dd>Flèches du clavier, boutons à l'écran, ou glisse le doigt.</dd></div>
-  </dl>
-  <ul id="goals"></ul>
+    <div><dt>Quand tu attaques</dt><dd>Choisis gauche, haut ou droite. Si l'adversaire l'a deviné, il bloque et riposte.</dd></div>
+    <div><dt>Quand il attaque</dt><dd>Pare du côté d'où vient son arme. Au tout dernier moment, la parade est parfaite et le blesse.</dd></div>
+    <div><dt>Commandes</dt><dd>Flèches du clavier, boutons à l'écran, ou glisse le doigt.</dd></div>
+  </dl></details>
   <p id="mem"></p>
-  <div class="acts"><button class="go" id="start">Dégainer</button><button id="forget" hidden>Effacer sa mémoire</button></div>
+  <div class="acts"><button class="go" id="start">Dégainer</button><button id="forget" hidden>Effacer leur mémoire</button></div>
 </div></section>
 <section class="panel" id="end" hidden><div class="in">
   <h2 id="eT"></h2>
@@ -93,33 +104,35 @@ dt{font-weight:700}dd{margin:0}
   <p><span class="big" id="eP"></span><br><span id="eD"></span></p>
   <div id="eB"></div>
   <p id="eH"></p>
-  <div class="acts"><button class="go" id="again">Nouveau duel</button><button id="back">Accueil</button></div>
+  <p id="eN" hidden></p>
+  <div class="acts"><button class="go" id="again">Nouveau duel</button><button id="back">Changer d'adversaire ou d'arme</button></div>
 </div></section>
 <section class="panel" id="pause" hidden><div class="in"><h2>Pause</h2><p>Il attend. Il ne bougera pas.</p><div class="acts"><button class="go" id="res">Reprendre</button><button id="quit">Quitter le duel</button></div></div></section>
 
 <script id="fs" type="x-shader">#version 300 es
 precision highp float;
 out vec4 O;
-uniform vec2 R; uniform float T,P,Rip,Eye,Hurt;
+uniform vec2 R; uniform float T,Ec,Rip,Eye,Hurt,Sz,Ar;
+uniform int We,Wp,Se,Sp;
+/*VARIANTE*/
+uniform vec3 Hz,Ze,Sc,Sn,B1,B2,C1,C2,Sa;
 uniform vec3 Cp,Cf,Cr,Cu,E,Eh,Ed,Ph,Pd;
 #define F 1.7
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
-float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
-vec3 pal(vec3 a,vec3 b,vec3 c){return P<1.?mix(a,b,P):mix(b,c,P-1.);}
-vec3 horizon(){return pal(vec3(1.,.66,.56),vec3(.98,.33,.16),vec3(.42,.05,.09));}
-vec3 zenith(){return pal(vec3(.55,.25,.42),vec3(.38,.03,.07),vec3(.035,.012,.035));}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=min(0,int(T));i<4;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
 const vec3 S0=vec3(-.1,.2,.97);
 vec3 sky(vec3 d){
   float y=max(d.y,0.);
-  vec3 c=mix(horizon(),zenith(),pow(smoothstep(0.,.75,y),.6));
+  vec3 c=mix(Hz,Ze,pow(smoothstep(0.,.75,y),.6));
   vec3 s=normalize(S0);float a=acos(clamp(dot(d,s),-1.,1.));
-  float ec=smoothstep(1.35,2.,P);
+  float ec=Ec;
   float band=fbm(vec2(d.x*2.6+T*.008,d.y*17.));
   float cl=smoothstep(.5,.78,band)*smoothstep(.02,.12,y)*smoothstep(.7,.2,y);
-  c+=pal(vec3(.5,.28,.2),vec3(.75,.22,.06),vec3(.4,.03,.04))*exp(-a*3.4);
+  c+=Sc*.42*exp(-a*3.4);
   float disc=smoothstep(.213,.208,a);
-  vec3 sun=pal(vec3(1.,.95,.86),vec3(1.,.87,.66),vec3(1.,.8,.6));
+  vec3 sun=Sn;
+  if(ec<1.){vec2 k=(d.xy-s.xy)*9.;sun*=1.-.1*smoothstep(.45,.75,fbm(k+3.));}
   c=mix(c,sun,disc*(1.-ec));
   if(ec>0.){
     float an=atan(d.y-s.y,d.x-s.x);
@@ -129,72 +142,139 @@ vec3 sky(vec3 d){
     c+=ec*(1.-disc)*co*vec3(1.35,.5,.32);
     c+=ec*exp(-abs(a-.211)*260.)*vec3(1.5,1.1,.85);
   }
-  c=mix(c,mix(horizon(),sun,.35),cl*.5*(1.-ec*.8));
+  c=mix(c,mix(Hz,sun,.35),cl*.5*(1.-ec*.8));
   float x=d.x/max(d.z,.2);
   for(int i=0;i<3;i++){
     float k=float(i);
     float hgt=(.15-.035*k)*(.35+fbm(vec2(x*(1.9+k*1.3)+k*9.,k*3.)))*smoothstep(-.1,.8,abs(x+.1)+.35);
     float m=smoothstep(.003,-.003,d.y-hgt);
-    c=mix(c,mix(horizon(),zenith()*.7,.25+.22*k),m*(.75+.1*k));
+    c=mix(c,mix(Hz,Ze*.7,.25+.22*k),m*(.75+.1*k));
   }
   return c;
 }
 float cap(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 q=p-a,e=b-a;float h=clamp(dot(q,e)/dot(e,e),0.,1.);return length(q-e*h)-mix(r1,r2,h);}
 float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 void U(inout vec2 r,float d,float m){if(d<r.x)r=vec2(d,m);}
-// katana : 5 lame, 6 poignée, 7 garde
-void katana(inout vec2 r,vec3 p,vec3 h,vec3 d,float s){
-  p-=h;float bd=length(p-d*.35*s)-.85*s;if(bd>.25){U(r,bd,5.);return;}
-  vec3 sd=normalize(cross(d,abs(d.y)>.9?vec3(0,0,1):vec3(0,1,0))),up=cross(sd,d);
+// armes : 0 katana, 1 nodachi, 2 kodachi, 3 naginata, 4 faux, 5 massue — matières : 5 lame, 6 poignée, 7 métal doré
+float box2(vec3 e){return length(max(e,0.))+min(max(e.x,max(e.y,e.z)),0.);}
+void axes(vec3 d,out vec3 sd,out vec3 up){sd=normalize(cross(d,abs(d.y)>.9?vec3(0,0,-1):vec3(0,1,0)));up=cross(sd,d);}
+void weapon(inout vec2 r,vec3 p,vec3 h,vec3 d,float s,int k){
+  p-=h;float bd=length(p-d*.35*s)-(k==0||k==2?.9:1.35)*s;if(bd>.25){U(r,bd,5.);return;}
+  vec3 sd,up;axes(d,sd,up);
   vec3 q=vec3(dot(p,sd),dot(p,up),dot(p,d))/s;
-  float cz=clamp((q.z-.1)/.9,0.,1.);
-  vec3 b=q;b.y-=.09*cz*cz;
-  float w=.019*(1.-smoothstep(.9,1.,cz)*.7);
-  vec3 e=abs(b-vec3(0,0,.55))-vec3(.0045,w,.45);
-  U(r,(length(max(e,0.))+min(max(e.x,max(e.y,e.z)),0.)-.002)*s,5.);
-  U(r,cap(q,vec3(0,0,.08),vec3(0,0,-.24),.021,.023)*s,6.);
-  vec2 g=vec2(length(q.xy)-.055,abs(q.z-.09)-.006);
+  float h0=-.24,h1b=.08,g0=.09;
+  if(k<3){
+    float L=k==0?.9:k==1?1.38:.5;if(k==1)h0=-.42;
+    float cz=clamp((q.z-.1)/L,0.,1.);
+    vec3 b=q;b.y-=.09*cz*cz*(k==2?.5:1.);
+    float w=(k==1?.024:.019)*(1.-smoothstep(.9,1.,cz)*.7);
+    U(r,(box2(abs(b-vec3(0,0,.1+L*.5))-vec3(.0045,w,L*.5))-.002)*s,5.);
+  }else if(k==3){
+    h0=-.75;h1b=.72;g0=.73;
+    float cz=clamp((q.z-.74)/.46,0.,1.);vec3 b=q;b.y-=.13*cz*cz;
+    U(r,(box2(abs(b-vec3(0,0,.97))-vec3(.005,mix(.02,.036,sin(cz*2.6))*(1.-smoothstep(.75,1.,cz)*.85),.23))-.002)*s*.9,5.);
+  }else if(k==4){
+    h0=-.75;h1b=.95;g0=.86;
+    float cx=clamp(q.x/.72,0.,1.);vec3 b=q;b.z-=.93-.34*cx*cx;
+    U(r,(box2(abs(b-vec3(.36,0,0))-vec3(.36,.005,.05*(1.-cx*.92)+.003))-.002)*s*.7,5.);
+  }else{
+    h0=-.28;h1b=.16;g0=.17;
+    float cz=clamp((q.z-.2)/.85,0.,1.),a=atan(q.y,q.x);
+    float bd2=cap(q,vec3(0,0,.22),vec3(0,0,1.02),.036,.082);
+    float st=smoothstep(.55,1.,sin(a*4.))*smoothstep(.45,1.,sin(q.z*46.))*.03*step(.25,q.z);
+    U(r,(bd2-st)*s*.6,5.);
+  }
+  float hr=k==3||k==4?.0165:.022;
+  U(r,cap(q,vec3(0,0,h1b),vec3(0,0,h0),hr,hr)*s,6.);
+  vec2 g=vec2(length(q.xy)-(k<3?.055:.032),abs(q.z-g0)-(k<3?.006:.022));
   U(r,(length(max(g,0.))+min(max(g.x,g.y),0.)-.003)*s,7.);
 }
-void fighter(inout vec2 r,vec3 w){
-  vec3 p=w-E;
+void head(inout vec2 r,vec3 p){
+  vec3 m=vec3(abs(p.x),p.yz);
+  if(En==0){
+    U(r,length((p-vec3(0,1.6,-.01))*vec3(1.,.85,1.))-.105,4.);
+    vec3 n=p-vec3(0,1.64,0);n.yz=mat2(.985,.17,-.17,.985)*n.yz;
+    float l=length(n.xz),co=abs(dot(vec2(l,n.y-.23),normalize(vec2(.24,.43))))-.008;
+    U(r,max(max(co,l-.43),-n.y-.03)*.9,8.);
+  }else if(En==1){ // démon
+    float f=length((p-vec3(0,1.6,-.02))*vec3(1.,.88,1.))-.15;
+    f=smin(f,length(m-vec3(.05,1.645,-.15))-.035,.05);
+    f=smin(f,length((p-vec3(0,1.5,-.12))*vec3(.8,1.2,1.))-.055,.06);
+    U(r,f*.9,13.);
+    float o=smin(cap(m,vec3(.08,1.69,-.07),vec3(.2,1.8,-.13),.044,.034),cap(m,vec3(.2,1.8,-.13),vec3(.19,2.03,-.12),.034,.004),.03);
+    U(r,min(o,cap(m,vec3(.045,1.49,-.165),vec3(.052,1.565,-.185),.014,.003)),14.);
+    float h=smin(length(p-vec3(0,1.66,.08))-.17,cap(p,vec3(0,1.55,.13),vec3(0,1.12,.2),.2,.07),.1);
+    U(r,(h+.016*sin(p.x*48.+p.y*9.)+.012*sin(p.y*31.+p.x*20.))*.7,15.);
+  }else if(En==2){ // dame des neiges
+    U(r,length((p-vec3(0,1.6,-.02))*vec3(1.08,.84,1.))-.1,13.);
+    U(r,cap(p,vec3(0,1.38,0),vec3(0,1.55,0),.045,.04),13.);
+    float h=length((p-vec3(0,1.635,.02))*vec3(1.,.95,1.))-.128;
+    h=max(h,-(length((p-vec3(0,1.58,-.13))*vec3(1.15,.75,1.))-.105));
+    h=smin(h,cap(p,vec3(0,1.6,.07),vec3(.03*sin(T*1.3),.62,.2),.115,.05),.06);
+    h=min(h,cap(m,vec3(.098,1.64,-.05),vec3(.115,1.2,-.09),.03,.01));
+    U(r,(h+.004*sin(p.x*90.))*.85,15.);
+    U(r,cap(p,vec3(-.2,1.76,.05),vec3(.2,1.7,.05),.007,.007),7.);
+    U(r,length(p-vec3(-.2,1.76,.05))-.02,7.);
+  }else if(En==3){ // corbeau
+    U(r,length((p-vec3(0,1.6,0))*vec3(1.05,.9,.95))-.13,4.);
+    U(r,smin(cap(p,vec3(0,1.6,-.09),vec3(0,1.55,-.26),.062,.036),cap(p,vec3(0,1.55,-.26),vec3(0,1.44,-.37),.036,.004),.03),14.);
+    float a=atan(p.x,p.z),l=length(p.xz);
+    for(int i=min(0,int(T));i<2;i++){float k=float(i);
+      U(r,(length(vec2(l-.2-k*.09,(p.y-1.47+k*.09)*.75))-.075+.035*sin(a*(13.+k*4.)+k))*.6,1.);}
+  }else{ // shogun
+    U(r,length((p-vec3(0,1.58,-.01))*vec3(1.,.85,1.))-.112,4.);
+    float dm=max(length(p-vec3(0,1.64,.01))-.158+.004*sin(atan(p.x,p.z)*16.),1.645-p.y);
+    float l=length(p.xz-vec2(0,.01));
+    float nk=max(max(abs(dot(vec2(l-.15,p.y-1.66),normalize(vec2(.22,.13))))-.009,abs(p.y-1.56)-.1),-(p.z+.07));
+    U(r,min(dm,(nk+.004*sin(p.y*110.))*.8),16.);
+    U(r,box2(abs(p-vec3(0,1.65,-.15))-vec3(.11,.008,.045))-.004,16.);
+    vec2 c=p.xy-vec2(0,1.95);
+    float ri=max(abs(length(c)-.18)-.026*smoothstep(.12,-.18,c.y)-.003,c.y-.07);
+    U(r,max(ri,abs(p.z+.155)-.007)*.8,7.);
+    vec3 q=m-vec3(.37,1.27,0);q.xy=mat2(.97,-.24,.24,.97)*q.xy;
+    U(r,(box2(abs(q)-vec3(.016,.17,.13))-.008+.005*sin(q.y*70.))*.8,16.);
+  }
+}
+void fighter(inout vec2 r0,vec3 w){
+  vec3 p=(w-E)/Sz;vec2 r=vec2(99.,0.);
   float bd=length(p-vec3(0,1.05,0))-1.15;
   if(bd>.4){U(r,bd,1.);}
   else{
-    p.z+=Hurt*.28*p.y*-1.;
+    p.z-=Hurt*.28*p.y;
     float a=atan(p.x,p.z),lo=smoothstep(1.05,.05,p.y);
     float fold=(sin(a*9.+p.y*2.)*.022+sin(a*17.-p.y*5.+T)*.009)*lo;
-    vec3 q=p*vec3(1.,1.,1.25);
-    float body=cap(q,vec3(sin(T*1.1)*.015,.12,0),vec3(0,1.28,0),.39,.17)+fold;
+    if(En==3){float y=p.y*8.+.4*sin(a*13.);fold+=(fract(y)-.5)*.035*(.35+lo);}
+    if(En==4)fold=fold*.5+.006*sin(p.y*75.)*step(.35,p.y);
+    float th=En==1?1.12:En==2?.82:En==3?1.12:1.;
+    vec3 q=p*vec3(1.,1.,En==1?1.1:1.25);
+    float body=cap(q,vec3(sin(T*1.1)*.015,.12,0),vec3(0,1.28,0),.39*th,.17*(En==1?1.35:th))+fold;
     body=max(body,.03-p.y);
-    float sh=cap(p,vec3(-.21,1.37,0),vec3(.21,1.37,0),.105,.105);
-    body=smin(body,sh,.16);
-    vec3 hd=Eh-E,h2=hd-Ed*.17;
-    vec3 sR=vec3(.23,1.36,0),sL=vec3(-.23,1.36,0);
+    float sw=En==1?.27:En==2?.165:.21,sr=En==1?.145:En==2?.082:.105;
+    body=smin(body,cap(p,vec3(-sw,1.37,0),vec3(sw,1.37,0),sr,sr),.16);
+    vec3 hd=(Eh-E)/Sz,h2=hd-Ed*.17;
+    vec3 sR=vec3(sw+.02,1.36,0),sL=vec3(-sw-.02,1.36,0);
     vec3 eR=mix(sR,hd,.5)+vec3(.13,-.15,.03),eL=mix(sL,h2,.5)+vec3(-.13,-.15,.03);
-    float ar=min(cap(p,sR,eR,.1,.115),cap(p,sL,eL,.1,.115));
-    float sl=min(cap(p,eR,mix(eR,hd,.8),.11,.135),cap(p,eL,mix(eL,h2,.8),.11,.135));
-    U(r,smin(smin(body,ar,.07),sl,.06)*.8,1.);
+    float u1=En==1?.115:En==2?.075:.1,u2=En==1?.085:u1*1.15,u3=En==1?.09:u1*1.1,u4=En==1?.065:En==4?.09:u1*1.35;
+    float ar=min(cap(p,sR,eR,u1,u2),cap(p,sL,eL,u1,u2));
+    float sl=min(cap(p,eR,mix(eR,hd,.8),u3,u4),cap(p,eL,mix(eL,h2,.8),u3,u4));
+    U(r,smin(smin(body,ar,.07),sl,.06)*(En==3?.6:.8),1.);
     U(r,min(length(p-hd)-.05,length(p-h2)-.05),2.);
-    vec2 o=vec2(length(q.xz)-.262,abs(p.y-.98)-.075);
+    vec2 o=vec2(length(q.xz)-(En==1?.3:En==2?.225:.262),abs(p.y-.98)-(En==2?.1:.075));
     U(r,(length(max(o,0.))+min(max(o.x,o.y),0.)-.012)*.8,3.);
-    U(r,length((p-vec3(0,1.6,-.01))*vec3(1.,.85,1.))-.105,4.);
-    vec3 n=p-vec3(0,1.64,0);n.yz=mat2(.985,.17,-.17,.985)*n.yz;
-    float l=length(n.xz);
-    float co=abs(dot(vec2(l,n.y-.23),normalize(vec2(.24,.43))))-.008;
-    U(r,max(max(co,l-.43),-n.y-.03)*.9,8.);
+    head(r,p);
   }
-  // écharpe
-  vec3 s=w-E-vec3(.05,1.45,.1);
-  float bs=length(s-vec3(.5,.0,.25))-.75;
-  if(bs>.3)U(r,bs,3.);
-  else{
-    float x=clamp(s.x/1.05,0.,1.);
-    vec3 c=vec3(x*1.05,.1*sin(x*5.-T*3.1)*x-.06*x,.45*x+.09*sin(x*7.-T*2.3)*x);
-    vec3 v=abs(s-c)-vec3(.02,.055+.03*x,.008);
-    U(r,(length(max(v,0.))+min(max(v.x,max(v.y,v.z)),0.)-.006)*.55,3.);
+  r.x*=Sz;if(r.x<r0.x)r0=r;
+  if(En!=1&&En!=3){ // écharpe
+    vec3 s=(w-E)/Sz-vec3(.05,1.45,.1);
+    float bs=length(s-vec3(.5,.0,.25))-.75;
+    if(bs>.3)U(r0,bs*Sz,3.);
+    else{
+      float x=clamp(s.x/1.05,0.,1.);
+      vec3 c=vec3(x*1.05,.1*sin(x*5.-T*3.1)*x-.06*x,.45*x+.09*sin(x*7.-T*2.3)*x);
+      vec3 v=abs(s-c)-vec3(.02,.055+(En==4?.12:.03)*x,.008);
+      U(r0,(box2(v)-.006)*.55*Sz,3.);
+    }
   }
-  katana(r,w,Eh,Ed,1.12);
 }
 void tree(inout vec2 r,vec3 p){
   float bd=length((p-vec3(2.9,3.2,7.4))*vec3(.8,1.,1.))-3.4;
@@ -235,86 +315,130 @@ void torii(inout vec2 r,vec3 p){
 vec2 map(vec3 p,bool me){
   vec2 r=vec2(99.,0.);
   fighter(r,p);tree(r,p);torii(r,p);
-  if(me){
-    float b=length(p-Cp)-2.2;
-    if(b<0.){
-      katana(r,p,Ph,Pd,.82);
-      vec3 h2=Ph-Pd*.14;
-      vec3 a=Cp+Cr*.36-Cu*.62+Cf*.42,l=Cp-Cr*.3-Cu*.66+Cf*.42;
-      U(r,min(length(p-Ph+Pd*.02)-.036,length(p-h2)-.036),2.);
-      U(r,min(cap(p,a,mix(a,Ph,.86),.11,.065),cap(p,l,mix(l,h2,.88),.11,.065))+.004*sin(p.y*60.+p.x*30.),12.);
-    }
+  float b=length(p-Cp)-2.9;
+  for(int i=min(0,int(T));i<2;i++){ // les deux armes
+    bool pl=i==1;if(pl&&(!me||b>0.))break;
+    weapon(r,p,pl?Ph:Eh,pl?Pd:Ed,pl?.82:1.12*Sz,pl?Wp:We);
+  }
+  if(me&&b<0.&&Ar>.5){
+    vec3 h2=Ph-Pd*.14,a=Cp+Cr*.36-Cu*.62+Cf*.42,l=Cp-Cr*.3-Cu*.66+Cf*.42;
+    U(r,min(length(p-Ph+Pd*.02)-.036,length(p-h2)-.036),2.);
+    U(r,min(cap(p,a,mix(a,Ph,.86),.11,.065),cap(p,l,mix(l,h2,.88),.11,.065))+.004*sin(p.y*60.+p.x*30.),12.);
   }
   return r;
 }
-vec3 nor(vec3 p,bool me,float e){vec2 k=vec2(1,-1);return normalize(k.xyy*map(p+k.xyy*e,me).x+k.yyx*map(p+k.yyx*e,me).x+k.yxy*map(p+k.yxy*e,me).x+k.xxx*map(p+k.xxx*e,me).x);}
+// lames : 0 acier, 1 sakura, 2 encre, 3 braise, 4 givre, 5 or, 6 foudre, 7 éclipse, 8 spectre, 9 jade
+vec3 blade(int k,int wp,vec3 p,vec3 h,vec3 d,float s,vec3 rf,float fr,vec3 hl){
+  vec3 sd,up;axes(d,sd,up);p-=h;
+  vec3 q=vec3(dot(p,sd),dot(p,up),dot(p,d))/s;
+  float L=wp==1?1.38:wp==2?.5:.9,cz=clamp((q.z-.1)/L,0.,1.),z=wp==4?q.x*1.3:q.z;
+  float e=wp<3?smoothstep(.007,.019,abs(q.y-.09*cz*cz*(wp==2?.5:1.))):0.;
+  float rim=clamp(max(fr*1.5,e),0.,1.);vec2 v=vec2(z*8.,(q.x+q.y)*22.);
+  float f=fbm(k==1?v*1.4:k==3?v+vec2(-T*.7,T*.2):k==6?vec2(z*5.-T*5.,floor(T*14.)):v*.8+7.);
+  if(k==0)return mix(vec3(.6),rf*1.25+.2,.8)+hl;
+  if(k==1){return mix(vec3(1.,.42,.6),vec3(1.,.86,.9),smoothstep(.35,.6,f))*(.55+.5*rf)+rim*vec3(.7,.2,.35)+hl;}
+  if(k==2)return vec3(.012)+rf*.07+rim*vec3(1.5,.06,.05)+hl*.3;
+  if(k==3){float c=smoothstep(.1,0.,abs(f-.46));return vec3(.06,.02,.015)+rf*.08+c*vec3(2.6,.75,.1)+smoothstep(.5,.75,f)*vec3(1.1,.18,.02)+rim*vec3(.8,.2,.03);}
+  if(k==4){float g=step(.9,h1(floor(v*vec2(2.2,1.4))))*(.5+.5*sin(T*3.+z*40.));return mix(vec3(.42,.78,1.),rf*vec3(.9,1.05,1.15),.4)+rim*vec3(.35,.7,.9)+g*.6+hl;}
+  if(k==5)return rf*vec3(1.25,.85,.3)+vec3(.34,.2,.03)+rim*vec3(.5,.32,.05)+hl;
+  if(k==6){float a=f-.47,b=.5*sin(z*23.+T*31.)*ns(vec2(z*9.,floor(T*11.)));float l=exp(-abs(q.y*9.+a*1.2)*16.)+exp(-abs(q.y*9.-b*1.2)*16.);return vec3(.05,.05,.16)+rf*.12+l*vec3(.9,1.2,3.)+rim*vec3(.25,.3,1.3);}
+  if(k==7)return vec3(.004)+pow(rim,1.5)*vec3(2.2,1.25,.75);
+  if(k==8)return (.5+.5*cos(6.283*(z*1.1-T*.25+fr+vec3(0,.33,.67))))*(.65+.5*rf)+rim*.35+hl;
+  return mix(vec3(.05,.42,.27),vec3(.55,.95,.7),smoothstep(.35,.65,f))*(.6+.4*rf)+rim*vec3(.15,.45,.3)+hl;
+}
 vec3 shade(vec3 p,vec3 d,float t,float m,bool me){
-  vec3 n=nor(p,me,.0012+t*.0006),s=normalize(S0),hz=horizon(),ze=zenith();
-  float ec=smoothstep(1.35,2.,P);
-  vec3 alb=vec3(.93,.87,.8);float sp=0.;
-  if(m<1.5){vec3 q=p-E;alb=mix(vec3(.93,.86,.78),vec3(.3,.05,.07),smoothstep(.42,.05,q.y+.05*sin(atan(q.x,q.z)*6.)));
-    float cr=abs(q.x-(.0+(1.4-q.y)*.22))-.018;if(q.y>1.05&&q.y<1.48&&q.z<0.)alb=mix(vec3(.3,.04,.06),alb,smoothstep(0.,.008,cr));}
-  else if(m<2.5)alb=vec3(.78,.5,.38);
-  else if(m<3.5)alb=vec3(.72,.05,.05);
+  // Normale (4 mesures) et ombre de contact (2) dans une seule boucle : « map » n'est écrite que
+  // deux fois dans tout le programme, sinon Windows met très longtemps à le compiler.
+  vec3 n=vec3(0);float a1=1.,a2=1.;bool leaf=m>9.5&&m<10.5;
+  for(int i=min(0,int(T));i<6;i++){
+    vec3 k=.5773*(2.*vec3(((i+3)>>1)&1,(i>>1)&1,i&1)-1.);
+    if(i==4)n=normalize(n);
+    float g=map(p+(i<4?k*(.0012+t*.0006):n*(i==4?(leaf?.35:.07):.2)),me).x;
+    if(i<4)n+=k*g;else if(i==4)a1=g;else a2=g;
+  }
+  vec3 s=normalize(S0),hz=Hz,ze=Ze;
+  float ec=Ec;
+  vec3 alb=vec3(.93,.87,.8),q=(p-E)/Sz;float sp=0.;
+  if(m<1.5){
+    float a=atan(q.x,q.z);
+    alb=mix(C1,C2,smoothstep(.42,.05,q.y+.05*sin(a*6.)));
+    if(En==0||En==2){float cr=abs(q.x-(1.4-q.y)*.22)-.018;if(q.y>1.05&&q.y<1.48&&q.z<0.)alb=mix(Sa*.45,alb,smoothstep(0.,.008,cr));}
+    if(En==1){if(q.y>.97)alb=C1*(.8+.4*ns(q.xy*14.));else{float st=sin(a*7.+q.y*16.+3.*ns(vec2(a*3.,q.y*7.)));alb=mix(vec3(.85,.48,.13),vec3(.05,.03,.03),smoothstep(.25,.4,st));}}
+    if(En==3)alb=C1*(.6+.8*fract(q.y*8.+.4*sin(a*13.)))+vec3(.03,.05,.1)*(.5+.5*sin(a*5.+q.y*9.));
+    if(En==4&&q.y>.35)alb=mix(C1,Sa,smoothstep(.75,.95,abs(sin(q.y*37.5))));
+  }
+  else if(m<2.5)alb=En==1&&length(p-Eh)<length(p-Ph)?C1:En==4?vec3(.12,.1,.1):vec3(.78,.5,.38);
+  else if(m<3.5)alb=Sa;
   else if(m<4.5)alb=vec3(.1,.05,.05);
   else if(m<5.5){alb=vec3(.7,.72,.76);sp=1.;}
-  else if(m<6.5)alb=vec3(.1,.07,.1);
-  else if(m<7.5){alb=vec3(.75,.5,.25);sp=.5;}
-  else if(m<8.5){vec3 q=p-E;float l=length(q.xz);alb=vec3(.4,.24,.16)*(.75+.25*sin(l*150.))*(.85+.15*sin(atan(q.x,q.z)*60.));}
+  else if(m<6.5)alb=mix(vec3(.1,.07,.1),vec3(.3,.12,.1),step(.6,sin(dot(p-E,vec3(70.,70.,70.)))));
+  else if(m<7.5){alb=vec3(.85,.56,.22);sp=.5;}
+  else if(m<8.5){float l=length(q.xz);alb=vec3(.4,.24,.16)*(.75+.25*sin(l*150.))*(.85+.15*sin(atan(q.x,q.z)*60.));}
   else if(m<9.5)alb=vec3(.13,.06,.07)*(.7+.6*ns(p.xy*vec2(14.,5.)));
-  else if(m<10.5)alb=mix(vec3(1.,.55,.62),vec3(1.,.86,.86),ns(p.xy*9.+p.z*5.));
+  else if(m<10.5)alb=mix(B1,B2,ns(p.xy*9.+p.z*5.));
   else if(m<11.5)alb=vec3(.5,.05,.04);
-  else alb=vec3(.12,.07,.1);
+  else if(m<12.5)alb=vec3(.12,.07,.1);
+  else if(m<13.5){alb=En==1?C1*1.1:vec3(.97,.86,.84);
+    if(En==2&&q.z<0.){float x=abs(q.x);alb=mix(alb,vec3(.05,.03,.06),smoothstep(.006,.002,abs(q.y-1.606-.18*(x-.02))) *smoothstep(.03,.024,abs(x-.042)));alb=mix(alb,vec3(.75,.05,.1),smoothstep(.016,.01,length(vec2(q.x,(q.y-1.535)*2.2))));alb=mix(alb,vec3(1.,.6,.62),.35*smoothstep(.03,.0,length(vec2(x-.05,q.y-1.572))));}
+    if(En==1&&q.z<0.)alb=mix(alb,vec3(.04,.01,.01),smoothstep(.012,.004,abs(q.y-1.515-.3*q.x*q.x*4.))*step(abs(q.x),.075));}
+  else if(m<14.5)alb=En==3?vec3(.75,.55,.25):vec3(.9,.84,.7);
+  else if(m<15.5)alb=En==1?vec3(.92,.88,.84):vec3(.05,.04,.07);
+  else alb=mix(vec3(.09,.06,.07),vec3(.4,.04,.04),step(.5,fract(q.y*11.)));
   float ao=1.;
-  if(m<8.5||m>11.5){float q=map(p+n*.07,me).x;float q2=map(p+n*.2,me).x;ao=clamp(.35+q*5.+q2*1.6,0.,1.);}
-  else if(m<10.5&&m>9.5)ao=clamp(.5+map(p+n*.35,me).x*2.4,0.,1.);
+  if(m<8.5||m>11.5)ao=clamp(.35+a1*5.+a2*1.6,0.,1.);
+  else if(leaf)ao=clamp(.5+a1*2.4,0.,1.);
   float back=max(dot(n,s),0.),up=.5+.5*n.y,fr=pow(1.-max(dot(n,-d),0.),3.);
   vec3 front=normalize(vec3(-.55,.5,-.7));
-  vec3 c=alb*(mix(hz*.3,ze*.7+.12,up)+pal(vec3(.42,.34,.36),vec3(.4,.24,.2),vec3(.24,.1,.12))*max(dot(n,front),0.)+.06)*ao;
-  vec3 sc=pal(vec3(1.2,.85,.65),vec3(1.4,.65,.32),vec3(1.2,.28,.16));
+  vec3 c=alb*(mix(hz*.3,ze*.7+.12,up)+(Hz*.26+.13)*max(dot(n,front),0.)+.06)*ao;
+  vec3 sc=Sc;
   c+=alb*sc*back*.8*ao;
   c+=sc*fr*smoothstep(-.35,.6,dot(n,s)+.3*n.y)*.75*ao;
   if(m>9.5&&m<10.5){c+=alb*sc*.22*(.4+.6*ao);}
-  if(sp>0.){vec3 rf=sky(reflect(d,n)*vec3(1,sign(reflect(d,n).y+.001),1));c=mix(c,rf*1.25+.2,.8*sp);c+=sp*sc*pow(max(dot(reflect(d,n),s),0.),30.);if(!me||length(p-Cp)>2.)c+=vec3(1.4,.55,.4)*Eye*sp;}
-  if(m>3.5&&m<4.5){vec3 q=p-E;float e=smoothstep(.02,.006,length(vec2(abs(q.x)-.038,(q.y-1.605)*1.8)));if(q.z<0.)c+=e*vec3(1.8,.35,.15)*(.35+.65*ec);}
+  if(sp>0.){vec3 rd=reflect(d,n);rd.y=abs(rd.y)+.001;vec3 rf=sky(rd);vec3 hl=sc*pow(max(dot(rd,s),0.),30.);
+    if(sp<.9)c=mix(c,alb*(rf*1.2+.2),.5)+hl*.4;
+    else{bool pl=me&&length(p-Ph)<length(p-Eh);
+      c=blade(pl?Sp:Se,pl?Wp:We,p,pl?Ph:Eh,pl?Pd:Ed,pl?.82:1.12*Sz,rf,fr,hl);
+      if(!pl)c+=vec3(1.4,.55,.4)*Eye;}}
+  if(q.z<0.&&(m>3.5&&m<4.5||En==1&&m>12.5&&m<13.5)){vec2 y=vec2(abs(q.x)-(En==1?.056:En==3?.06:.038),(q.y-(En==1?1.617:En==3?1.635:1.605)-(En==1?.35*(abs(q.x)-.056):0.))*1.9);float e=smoothstep(.022,.007,length(y));
+    c+=e*(En==1?vec3(2.4,1.5,.2):En==3?vec3(2.2,.15,.1):vec3(1.8,.35,.15))*(En==0?.35+.65*ec:1.);}
   float f=1.-exp(-max(t-3.8,0.)*.028);
   return mix(c,hz*.92,f);
 }
 vec4 march(vec3 o,vec3 d,int N,bool me,float mx){
   float t=.12;vec2 r;
-  for(int i=0;i<N;i++){vec3 p=o+d*t;r=map(p,me);if(r.x<.0008*t+.0002)return vec4(t,r.y,0,1);t+=r.x;if(t>mx)break;}
+  for(int i=min(0,int(T));i<N;i++){vec3 p=o+d*t;r=map(p,me);if(r.x<.0008*t+.0002)return vec4(t,r.y,0,1);t+=r.x;if(t>mx)break;}
   return vec4(mx,0,0,0);
 }
 void main(){
   vec2 u=(gl_FragCoord.xy-.5*R)/R.y*2.;
   vec3 d=normalize(Cf*F+Cr*u.x+Cu*u.y),o=Cp;
   float tw=d.y<-.0005?-o.y/d.y:1e4,mx=min(tw,34.);
-  vec4 h=march(o,d,96,true,mx);
-  vec3 c;float dep=30.;
-  if(h.w>.5){c=shade(o+d*h.x,d,h.x,h.y,true);dep=h.x;}
-  else if(tw<400.){
-    dep=min(tw,30.);
+  vec3 ro=o,rd=d;vec4 h=vec4(0);bool rl=false;
+  for(int b=min(0,int(T));b<2;b++){ // 1er passage : vue directe ; 2e : reflet dans l'eau
+    h=march(ro,rd,b==0?96:48,b==0,mx);
+    if(h.w>.5||b==1||tw>400.)break;
     vec3 p=o+d*tw;vec2 q=p.xz;
-    float am=.05/(1.+tw*.05);
-    vec2 g=vec2(ns(q*vec2(1.4,3.2)+T*.35)-ns(q*vec2(1.4,3.2)+vec2(.35,0)+T*.35),ns(q*vec2(1.6,4.)-T*.3)-ns(q*vec2(1.6,4.)+vec2(0,.35)-T*.3));
-    float rd=length(q-E.xz);
-    float rg=sin(rd*17.-T*5.)*exp(-rd*1.5)*(.16+Rip*1.5);
-    g+=normalize(q-E.xz+.001)*rg;
-    vec3 n=normalize(vec3(g.x*am*3.,1.,g.y*am*3.));
-    vec3 rf=reflect(d,n);rf.y=abs(rf.y)+.001;
-    vec4 k=march(p+vec3(0,.01,0),rf,48,false,26.);
-    c=k.w>.5?shade(p+rf*k.x,rf,k.x+tw,k.y,false):sky(rf);
+    float am=.05/(1.+tw*.05),w0=ns(q*vec2(1.4,3.2)+T*.35),w1=ns(q*vec2(1.6,4.)-T*.3);
+    vec2 g=vec2(w0-ns(q*vec2(1.4,3.2)+vec2(.35,0)+T*.35),w1-ns(q*vec2(1.6,4.)+vec2(0,.35)-T*.3));
+    float rr=length(q-E.xz);
+    g+=normalize(q-E.xz+.001)*sin(rr*17.-T*5.)*exp(-rr*1.5)*(.16+Rip*1.5);
+    rd=reflect(d,normalize(vec3(g.x*am*3.,1.,g.y*am*3.)));rd.y=abs(rd.y)+.001;
+    ro=p+vec3(0,.01,0);mx=26.;rl=true;
+  }
+  vec3 c;float dep=rl?min(tw,30.):h.w>.5?h.x:30.;
+  if(h.w>.5)c=shade(ro+rd*h.x,rd,h.x+(rl?tw:0.),h.y,!rl);else c=sky(rd);
+  if(rl){
     float fr=pow(1.-max(-d.y,0.),4.);
-    c=mix(zenith()*.22,c*pal(vec3(.93,.84,.88),vec3(.9,.72,.72),vec3(.85,.7,.75)),.5+.5*fr);
-    c=mix(c,horizon(),smoothstep(24.,220.,tw)*.65);
-  } else c=sky(d);
+    c=mix(Ze*.22,c*mix(vec3(.88),Hz/max(Hz.r,max(Hz.g,Hz.b)),.28),.5+.5*fr);
+    c=mix(c,Hz,smoothstep(24.,220.,tw)*.65);
+  }
   c=1.-exp(-c*1.5);c=pow(c,vec3(.92));
   O=vec4(c,dep/30.);
 }
 </script>
 <script id="ps" type="x-shader">#version 300 es
 precision highp float;
-out vec4 O;uniform sampler2D S;uniform vec2 R;uniform float T,Ab,Fl,Dim;uniform vec4 Sl,Te;
+out vec4 O;uniform sampler2D S;uniform vec2 R;uniform float T,Ab,Fl,Dim;uniform vec4 Sl,Te;uniform vec3 Lc;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){
   vec2 v=gl_FragCoord.xy/R,c=v-.5;
@@ -332,8 +456,8 @@ void main(){
     float al=smoothstep(hd,hd-.03,x)*smoothstep(hd-1.7,hd,x)*smoothstep(1.02,.8,abs(x));
     float w=.034*(1.-x*x);
     float ln=smoothstep(w,0.,abs(y))*al,gl=exp(-abs(y)*13.)*al*.4;
-    vec3 sc=Sl.z>.5?vec3(1.,.2,.12):vec3(1.,.95,.88);
-    k=mix(k,vec3(1.,.97,.93),ln*Sl.w);k+=sc*gl*Sl.w;
+    vec3 sc=Sl.z>.5?vec3(1.,.2,.12):Lc;
+    k=mix(k,vec3(1.,.97,.93),ln*Sl.w);k+=sc*gl*1.3*Sl.w;
   }
   if(Te.y>0.){ // côté de la menace
     float g=Te.x<.5?smoothstep(.38,0.,v.x)*smoothstep(.6,.1,abs(v.y-.5)):Te.x<1.5?smoothstep(.62,1.,v.y)*smoothstep(.6,.1,abs(v.x-.5)):smoothstep(.62,1.,v.x)*smoothstep(.6,.1,abs(v.y-.5));
@@ -355,11 +479,12 @@ void main(){vec3 d=a.xyz-Cp;float z=dot(d,Cf);v=q;ty=b.w;
   gl_Position=z<.15?vec4(9,9,9,1):vec4(e.x*R.y/R.x,e.y,0,1);k=vec3(b.z,z/30.,0);}
 </script>
 <script id="qf" type="x-shader">#version 300 es
-precision highp float;in vec2 v;in vec3 k;flat in float ty;uniform sampler2D S;uniform vec2 R;uniform float P;out vec4 O;
+precision highp float;in vec2 v;in vec3 k;flat in float ty;uniform sampler2D S;uniform vec2 R;uniform vec3 B1,B2;uniform float Rd;out vec4 O;
 void main(){if(texture(S,gl_FragCoord.xy/R).a+.004<k.y)discard;
   if(ty>.5){float g=exp(-dot(v,v)*5.)-.02;if(g<0.)discard;O=vec4(vec3(1.,.72,.42)*g*k.x*1.7,0.);}
+  else if(Rd>.5){float r=dot(v,v);if(r>.5)discard;O=vec4(B2,1.)*k.x*smoothstep(.5,.2,r);}
   else{float r=length(v*vec2(1.5,1.));float n=smoothstep(.0,.25,.22-abs(v.x)-(v.y-.72)*1.2);if(r>1.||(v.y>.72&&abs(v.x)<(v.y-.72)*.8))discard;
-    vec3 c=mix(vec3(1.,.8,.82),vec3(.96,.5,.56),smoothstep(.5,-1.,v.y));c*=P>1.?mix(1.,.72,P-1.):1.;O=vec4(c,1.)*k.x;}
+    vec3 c=mix(B2,B1,smoothstep(.5,-1.,v.y));O=vec4(c,1.)*k.x;}
 }
 </script>
 <script>
@@ -380,7 +505,8 @@ const READERS=[
   h=>h.slice(-2).map(e=>e.d+(e.b?'b':'t')).join()
 ];
 class Mind{
-  constructor(s){this.h=s?.h||[];this.t=s?.t||{};this.w=s?.w||READERS.map(()=>1/READERS.length);}
+  // « on » : les lecteurs dont cet adversaire dispose (tous par défaut)
+  constructor(s,on=READERS.map((_,i)=>i)){this.h=s?.h||[];this.t=s?.t||{};this.w=s?.w||READERS.map((_,i)=>on.includes(i)?1/on.length:0);}
   look(){
     this.ps=READERS.map((f,i)=>{const c=this.t[i+':'+f(this.h)]||[0,0,0],n=c[0]+c[1]+c[2];return c.map(x=>(x+.4)/(n+1.2));});
     return [0,1,2].map(d=>this.ps.reduce((s,p,i)=>s+p[d]*this.w[i],0));
@@ -396,16 +522,80 @@ class Mind{
 }
 /*END*/
 
+/* ---------- adversaires, armes, lames ---------- */
+// pal : pour chaque phase, [horizon, haut du ciel, lumière, astre] ; bl : feuillage et pétales
+const FOES=[
+ {n:'Kagami',t:'Le miroir',d:'Équilibré, il lit toutes tes habitudes. Il feinte à la fin.',hp:5,sz:1,w:0,sk:0,read:[0,1,2,3,4,5],dur:[1000,800,680],blows:[1,2,3],feint:[0,0,.4],dmg:1,ec:1,tone:1,
+  p1:['Il commence à te lire','ses attaques arrivent par deux'],p2:['L\'éclipse','il feinte : attends que sa lame brille'],
+  c:[[.93,.86,.78],[.3,.05,.07],[.72,.05,.05]],bl:[[1,.55,.62],[1,.86,.86]],
+  pal:[[[1,.66,.56],[.55,.25,.42],[1.2,.85,.65],[1,.95,.86]],[[.98,.33,.16],[.38,.03,.07],[1.4,.65,.32],[1,.87,.66]],[[.42,.05,.09],[.035,.012,.035],[1.2,.28,.16],[1,.8,.6]]]},
+ {n:'Gorō',t:'Le démon',d:'Lent, mais chaque coup te coûte deux vies. Il ne retient que ton côté préféré.',hp:4,sz:1.22,w:5,sk:3,read:[0],dur:[1250,1080,920],blows:[1,1,2],feint:[0,0,.25],dmg:2,ec:0,tone:.67,
+  p1:['Gorō s\'énerve','il frappe plus vite'],p2:['La fureur','deux coups d\'affilée, et des feintes'],
+  c:[[.55,.07,.05],[.2,.1,.05],[.12,.07,.06]],bl:[[.85,.2,.04],[1,.62,.14]],
+  pal:[[[1,.62,.26],[.34,.12,.1],[1.4,.8,.36],[1,.9,.62]],[[.95,.36,.08],[.22,.04,.03],[1.6,.6,.2],[1,.7,.36]],[[.7,.13,.02],[.06,.015,.01],[1.7,.42,.08],[1,.45,.16]]]},
+ {n:'Yuki',t:'La dame des neiges',she:1,d:'Très rapide, elle enchaîne jusqu\'à quatre coups. Elle guette ta réaction quand tu es bloqué.',hp:4,sz:.98,w:2,sk:4,read:[0,1,4],dur:[830,700,590],blows:[2,3,4],feint:[0,0,0],dmg:1,ec:0,tone:1.125,
+  p1:['Le vent se lève','trois coups d\'affilée'],p2:['La tempête','quatre coups d\'affilée'],
+  c:[[.86,.92,1],[.3,.45,.72],[.2,.34,.66]],bl:[[.72,.82,.95],[1,1,1]],round:1,
+  pal:[[[.74,.86,.95],[.3,.45,.68],[.8,.95,1.15],[1,1,1]],[[.46,.62,.86],[.12,.2,.42],[.65,.85,1.25],[.93,.97,1]],[[.2,.3,.56],[.02,.04,.12],[.5,.75,1.35],[.8,.92,1]]]},
+ {n:'Karasu',t:'Le corbeau',d:'Il feinte dès le début. Ne te fie qu\'à l\'éclat de sa faux.',hp:5,sz:1.04,w:4,sk:2,read:[0,1,2,3],dur:[960,820,720],blows:[1,2,2],feint:[.35,.5,.6],dmg:1,ec:0,tone:.84,
+  p1:['Les plumes tombent','il frappe deux fois'],p2:['La nuit noire','plus d\'un coup sur deux est une feinte'],
+  c:[[.09,.085,.13],[.03,.03,.05],[.3,.06,.3]],bl:[[.2,.12,.34],[.5,.36,.68]],
+  pal:[[[.56,.42,.74],[.13,.09,.3],[.85,.75,1.2],[.98,.95,.86]],[[.3,.34,.52],[.05,.05,.16],[.6,.75,1.1],[.92,.96,.9]],[[.1,.17,.22],[.012,.015,.04],[.4,.85,.95],[.75,.95,.88]]]},
+ {n:'Le Shogun',t:'Le maître des quatre',d:'Il a tout appris de tes autres duels avant même que tu dégaines.',hp:7,sz:1.1,w:1,sk:5,read:[0,1,2,3,4,5],dur:[880,740,630],blows:[2,2,3],feint:[0,.3,.45],dmg:1,ec:1,tone:.75,
+  p1:['Le Shogun se redresse','il se met à feinter'],p2:['L\'éclipse d\'or','trois coups d\'affilée'],
+  c:[[.1,.07,.08],[.32,.03,.04],[.72,.46,.14]],bl:[[.88,.56,.08],[1,.86,.36]],
+  pal:[[[.98,.78,.42],[.36,.2,.16],[1.4,1,.5],[1,.96,.8]],[[.86,.46,.12],[.2,.05,.05],[1.5,.8,.3],[1,.86,.52]],[[.42,.2,.04],[.03,.015,.01],[1.5,.75,.2],[1,.8,.5]]]}
+];
+const ARMS=[
+ {n:'Katana',d:'Équilibré : 3 coups par tour.',chain:3,dmg:1,win:.18,perf:1,snd:1},
+ {n:'Nodachi',d:'2 coups qui comptent double. Mais bloqué, tu subis une attaque de plus, et la parade parfaite est plus dure.',chain:2,dmg:2,win:.13,perf:1,more:1,snd:.72},
+ {n:'Kodachi',d:'Court et vif : 4 coups par tour, et la parade parfaite est plus facile.',chain:4,dmg:1,win:.26,perf:1,snd:1.35},
+ {n:'Naginata',d:'2 coups par tour. Même bloqué, tu continues ton enchaînement.',chain:2,dmg:1,win:.18,perf:1,thru:1,snd:.9},
+ {n:'Faux',d:'2 coups par tour, mais ta parade parfaite retire deux vies. Pour ceux qui aiment attendre.',chain:2,dmg:1,win:.18,perf:2,snd:.82},
+ {n:'Massue',d:'1 seul coup, qui compte double. Bloquée, elle brise la garde et blesse quand même.',chain:1,dmg:2,win:.15,perf:1,chip:1,snd:.5}
+];
+// g : pastille ; l : couleur de la traînée ; k : condition (rien = offerte)
+const SKINS=[
+ {n:'Acier',g:'#f2f4f8,#8a93a3',l:[1,.95,.88]},
+ {n:'Sakura',g:'#ffe3ea,#ff6f98',l:[1,.45,.62]},
+ {n:'Encre',g:'#050505 60%,#e01818',l:[.9,.08,.06]},
+ {n:'Braise',g:'#2a0b05,#ff7a14',l:[1,.45,.08],k:['b1','Bats Gorō']},
+ {n:'Givre',g:'#eefaff,#58b7f2',l:[.4,.8,1],k:['b2','Bats Yuki']},
+ {n:'Or',g:'#fff0a8,#c98a10',l:[1,.76,.2],k:['b4','Bats le Shogun']},
+ {n:'Foudre',g:'#12123a,#7d9bff',l:[.45,.55,1],k:['b3','Bats Karasu']},
+ {n:'Éclipse',g:'#000 62%,#ffc089',l:[1,.6,.35],k:['b0','Bats Kagami']},
+ {n:'Spectre',g:'#ff5f8f,#ffd84d,#4de3a0,#5b8cff',l:[.7,.6,1],k:['ghost','Gagne un duel avec moins de 34\u00a0% de coups devinés']},
+ {n:'Jade',g:'#b8f5cf,#138a58',l:[.35,1,.65],k:['clean','Gagne un duel en perdant une vie au maximum']}
+];
+
 /* ---------- mémoire ---------- */
 let mem={};try{mem=JSON.parse(localStorage.getItem('kagami1'))||{};}catch{}
-let mind=new Mind(mem.mind);mem.duels|=0;mem.wins|=0;mem.goals=mem.goals||{};mem.rt=mem.rt||[450,450,450];
-const save=()=>{mem.mind={h:mind.h,t:mind.t,w:mind.w};try{localStorage.setItem('kagami1',JSON.stringify(mem));}catch{}};
-const GOALS=[['win','Vaincre Kagami'],['clean','Le vaincre sans perdre plus d\'une vie'],['ghost','Le vaincre en restant illisible (moins de 34\u00a0% de coups devinés)']];
+mem.duels|=0;mem.wins|=0;mem.goals=mem.goals||{};mem.rt=mem.rt||[450,450,450];mem.sel=mem.sel||{e:0,w:0,s:0};
+if(!mem.minds){mem.minds=[mem.mind];if(mem.goals.win)mem.goals.b0=1;} // reprise de la première version du jeu
+delete mem.mind;
+let minds=FOES.map((f,i)=>new Mind(mem.minds[i],f.read));
+const G=mem.sel,foeUp=()=>[0,1,2,3].every(i=>mem.goals['b'+i]);
+const okS=i=>!SKINS[i].k||!!mem.goals[SKINS[i].k[0]];
+const X=()=>FOES[G.e],A_=()=>ARMS[G.w],il=()=>X().she?'elle':'il',Il=()=>X().she?'Elle':'Il';
+const save=()=>{mem.minds=minds.map(m=>({h:m.h,t:m.t,w:m.w}));try{localStorage.setItem('kagami1',JSON.stringify(mem));}catch{}};
+let peek=null,loaded=false;
+const home0=()=>{const l=G.e===4&&!foeUp();$('start').disabled=l||!loaded;$('start').textContent=l?'Verrouillé':loaded?'Dégainer':'Préparation…';};
 function home(){
   $('say').getAnimations().forEach(a=>a.cancel());
-  $('goals').innerHTML=GOALS.map(([k,t])=>`<li class="${mem.goals[k]?'ok':''}">${t}</li>`).join('');
-  $('mem').textContent=mem.duels?`Il se souvient de toi : ${mind.h.length} coups observés, ${mem.duels} duel${mem.duels>1?'s':''}, ${mem.wins} victoire${mem.wins>1?'s':''}.`:'Il ne te connaît pas encore. Profites-en.';
-  $('forget').hidden=!mind.h.length;
+  $('oE').innerHTML=FOES.map((f,i)=>`<button id="e${i}" data-i="${i}" aria-pressed="${G.e===i}" class="${mem.goals['b'+i]?'won':''} ${i===4&&!foeUp()?'lock':''}">${f.n}</button>`).join('');
+  $('oW').innerHTML=ARMS.map((f,i)=>`<button id="w${i}" data-i="${i}" aria-pressed="${G.w===i}">${f.n}</button>`).join('');
+  $('oS').innerHTML=SKINS.map((f,i)=>`<button id="s${i}" data-i="${i}" aria-pressed="${(peek??G.s)===i}" aria-label="${f.n}${okS(i)?'':', verrouillée'}" class="${okS(i)?'':'lock'}" style="background:linear-gradient(115deg,${f.g})"></button>`).join('');
+  $('tE').textContent=X().t+'. '+X().d+(G.e===4&&!foeUp()?' Bats les quatre autres pour l\'affronter.':'');
+  $('tW').textContent=A_().d;
+  const k=peek??G.s;$('tS').textContent=okS(k)?SKINS[k].n:SKINS[k].n+' : verrouillée. '+SKINS[k].k[1]+'.';
+  const n=minds[G.e].h.length;
+  $('mem').textContent=n?`${Il()} a déjà observé ${n} de tes coups.`+(mem.wins?` Tu as gagné ${mem.wins} duel${mem.wins>1?'s':''} sur ${mem.duels}.`:''):`${Il()} ne te connaît pas encore. Profites-en.`;
+  $('forget').hidden=!minds.some(m=>m.h.length);home0();
+}
+function choose(kind,i){
+  if(kind==='s'){peek=okS(i)?null:i;if(okS(i))G.s=i;}else{peek=null;G[kind]=i;}
+  if(kind==='e'){loaded=false;S.ph=S.phase=0;go(eB,rest(),6);S.show=0;burst(E3(),60);}else S.show=1;
+  save();home();$(kind+i).focus({preventScroll:true});
 }
 
 /* ---------- son, entièrement synthétisé ---------- */
@@ -428,7 +618,7 @@ function noise(t,v,d,f1,f2,q=1,a=.003){const s=nb(),g=ac.createGain(),b=ac.creat
 const kotoB={};
 function koto(n,t,v){
   const f=hz(n,293.7);if(!kotoB[n]){const N=Math.round(ac.sampleRate/f),L=ac.sampleRate*1.8|0,b=ac.createBuffer(1,L,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++)d[i]=i<N?Math.random()*2-1:.4975*(d[i-N]+d[i-N+(i>N?-1:0)]);kotoB[n]=b;}
-  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=kotoB[n];g.gain.value=v;s.connect(g);g.connect(out);g.connect(wet);s.start(t);
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=kotoB[n];s.playbackRate.value=X().tone;g.gain.value=v;s.connect(g);g.connect(out);g.connect(wet);s.start(t);
 }
 const taiko=(t,v)=>{tone(125,t,v,.5,'sine',48);noise(t,v*.35,.07,900,200);};
 let walk=3;
@@ -446,7 +636,7 @@ function music(){
   }
 }
 const sfx=f=>{if(ac&&ac.state==='running')f(ac.currentTime+.005);};
-const clang=(v=1)=>sfx(t=>{[1,2.76,4.1,5.43,8.9].forEach((m,i)=>tone(620*m*rnd(1.02,.98),t,.17*v/(1+i*.5),1.3/(1+i*.6),i?'sine':'triangle'));noise(t,.5*v,.06,5000,2500);});
+const clang=(v=1)=>sfx(t=>{[1,2.76,4.1,5.43,8.9].forEach((m,i)=>tone(620*A_().snd*m*rnd(1.02,.98),t,.17*v/(1+i*.5),1.3/(1+i*.6),i?'sine':'triangle'));noise(t,.5*v,.06,5000,2500);});
 const whoosh=(v=.35)=>sfx(t=>noise(t,v,.24,700,3200,1.4,.08));
 const cut=()=>sfx(t=>{noise(t,.7,.16,4200,500,.8);tone(90,t,.6,.35,'sine',38);});
 const hurtS=()=>sfx(t=>{tone(75,t,.9,.6,'sine',30);noise(t,.5,.25,700,120);});
@@ -462,7 +652,13 @@ const EP={
   w:[[[-.42,1.48,-.12],[-.93,.42,.05]],[[.02,1.86,-.18],[.04,1,.1]],[[.42,1.48,-.12],[.93,.42,.05]]],
   s:[[[.38,1.05,-.72],[.75,-.12,-.65]],[[0,.95,-.8],[0,-.2,-1]],[[-.38,1.05,-.72],[-.75,-.12,-.65]]]
 };
+// Les armes longues se reposent droites.
+const rest=()=>[3,4].includes(X().w)?[[.42,1,-.2],[-.04,1,.06]]:X().w===1?[[.3,1.05,-.25],[.3,-.9,-.3]]:EP.rest;
+// En garde : les grosses armes se tiennent de côté pour laisser voir le visage.
+const eIdle=()=>({5:[[.3,1.02,-.32],[.5,.84,-.12]],1:[[.26,1.02,-.36],[.42,.8,-.34]],4:[[.26,1.02,-.34],[.3,.9,-.2]]})[X().w]||EP.idle;
+const pIdle=()=>({1:[[.36,-.4,.8],[-.06,.85,.5]],3:[[.36,-.5,.8],[.12,.8,.5]],4:[[.3,-.56,.85],[.55,.7,.4]],5:[[.38,-.42,.8],[.1,.8,.5]]})[G.w]||PP.idle;
 const PP={
+  show:[[.34,-.42,1.5],[-.12,1,.05]],
   idle:[[.27,-.3,.78],[-.34,.72,.6]],
   low:[[.34,-.55,.74],[.1,.3,.9]],
   g:[[[-.26,-.28,.74],[.02,1,.14]],[[.36,.2,.8],[-1,.1,.12]],[[.3,-.28,.74],[-.02,1,.14]]],
@@ -470,20 +666,20 @@ const PP={
   s:[[[.3,-.24,.95],[.62,-.02,.8]],[[.02,-.32,1.],[0,-.05,1]],[[-.3,-.24,.95],[-.62,-.02,.8]]]
 };
 const mk=p=>({h:[...p[0]],d:[...p[1]],to:p,k:8});
-const eB=mk(EP.rest),pB=mk(PP.low);
+const eB=mk(rest()),pB=mk(PP.low);
 const go=(b,p,k=10)=>{b.to=p;b.k=k;};
 function ease(b,dt){const a=1-Math.exp(-b.k*dt);for(let i=0;i<3;i++){b.h[i]+=(b.to[0][i]-b.h[i])*a;b.d[i]+=(b.to[1][i]-b.d[i])*a;}}
 const norm=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};
 
 /* ---------- état ---------- */
-const S={on:false,paused:false,phase:0,ph:0,st:'idle',t:0,rh:15,php:5,scale:1,stop:0,shake:0,fl:0,ab:0,rip:0,eye:0,hurt:0,ez:0,ezT:0,cz:0,czT:0,dim:0,dimT:0,sl:[0,0,0,0],te:[0,0,0,0],reads:0,strikes:0,seq:[],lost:0};
+const S={show:0,on:false,paused:false,phase:0,ph:0,st:'idle',t:0,rh:15,php:5,scale:1,stop:0,shake:0,fl:0,ab:0,rip:0,eye:0,hurt:0,ez:0,ezT:0,cz:0,czT:0,dim:0,dimT:0,sl:[0,0,0,0],te:[0,0,0,0],reads:0,strikes:0,seq:[],lost:0};
 let Q=[];const after=(ms,f)=>Q.push({t:S.t+ms/1000,f});
-const DUR=[1000,800,680];
 
 function hud(){
-  $('lifeR').innerHTML=Array.from({length:15},(_,i)=>`<i class="${i<S.rh?'':'off'}"></i>`).join('');
+  const seg=X().hp;$('nE').textContent=X().n;
+  $('lifeR').innerHTML=Array.from({length:seg*3},(_,i)=>`<i class="${i<S.rh?'':'off'} ${i===seg-1||i===seg*2-1?'g':''}"></i>`).join('');
   $('lifeP').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<S.php?'':'off'}"></i>`).join('');
-  $('read').textContent=S.strikes?`Il a deviné ${S.reads} coup${S.reads>1?'s':''} sur ${S.strikes}`:'Il t\'observe';
+  $('read').textContent=S.strikes?`${Il()} a deviné ${S.reads} coup${S.reads>1?'s':''} sur ${S.strikes}`:Il()+' t\'observe';
 }
 let sayA;
 function say(t,s='',ms=1100){$('say').textContent=t;if(s){const e=document.createElement('small');e.textContent=s;$('say').append(e);}sayA?.cancel();sayA=$('say').animate([{opacity:0,transform:calm?'none':'translateY(10px)'},{opacity:1,transform:'none',offset:.12},{opacity:1,offset:.75},{opacity:0}],{duration:ms});}
@@ -491,51 +687,54 @@ function slash(d,foe){S.sl=[d,0,foe?1:0,1];}
 function punch(x,stop=.07){S.shake=Math.max(S.shake,calm?x*.2:x);S.stop=stop;S.ab=calm?0:x*2;}
 
 function begin(){
-  audio();Q=[];Object.assign(S,{on:true,paused:false,phase:0,st:'busy',rh:15,php:5,scale:1,reads:0,strikes:0,seq:[],lost:0,dimT:0,ezT:0,czT:0,hurt:0,te:[0,0,0,0]});
+  audio();Q=[];Object.assign(S,{on:true,paused:false,show:0,phase:0,st:'busy',rh:X().hp*3,php:5,scale:1,reads:0,strikes:0,seq:[],lost:0,dimT:0,ezT:0,czT:0,hurt:0,te:[0,0,0,0]});
   for(const p of['home','end','pause'])$(p).hidden=true;$('hud').hidden=false;document.activeElement?.blur();
-  hud();gong();shing();go(eB,EP.idle,5);go(pB,PP.idle,5);
-  say('Kagami',mem.duels?'Il se souvient de toi':'Il ne te connaît pas encore',1900);
+  hud();gong();shing();go(eB,eIdle(),5);go(pB,pIdle(),5);
+  peek=null;say(X().n,Il()+(minds[G.e].h.length?' se souvient de toi':' ne te connaît pas encore'),1900);
   after(2000,()=>turn());
 }
-function open(){S.st='attack';S.guess=mind.guard();$('pads').className='on';const n=S.n=(S.n|0)+1;after(4200,()=>{if(S.st==='attack'&&S.n===n){say('Trop lent');foe();}});}
-function turn(){S.chain=0;go(eB,EP.idle,9);go(pB,PP.idle,9);say('Frappe',S.strikes<3?'gauche, haut ou droite':'',900);open();}
+function open(){S.st='attack';S.guess=minds[G.e].guard();$('pads').className='on';const n=S.n=(S.n|0)+1;after(4200,()=>{if(S.st==='attack'&&S.n===n){say('Trop lent');foe();}});}
+function turn(){S.chain=0;go(eB,eIdle(),9);go(pB,pIdle(),9);say('Frappe',S.strikes<3?'gauche, haut ou droite':'',900);open();}
 
 function strike(d){
   S.st='busy';$('pads').className='';
-  const g=S.guess,read=g===d;S.strikes++;if(read)S.reads++;mind.learn(d,read);S.seq.push(d);
+  const g=S.guess,read=g===d;S.strikes++;if(read)S.reads++;minds[G.e].learn(d,read);if(G.e<4)minds[4].learn(d,read);S.seq.push(d); // le Shogun apprend de tous les duels
   go(pB,PP.w[d],34);S.czT=.35;
   after(80,()=>{go(pB,PP.s[d],26);slash(d,0);whoosh();go(eB,EP.g[g],30);});
   after(200,()=>{
     S.czT=0;
+    const W=A_();S.chain++;
+    const next=()=>after(330,()=>{go(eB,eIdle(),14);go(pB,pIdle(),16);open();});
     if(read){
-      clang();punch(.5,.09);sparks(d);say('Bloqué','il t\'attendait '+NAMES[d],1000);hud();
-      after(120,()=>go(pB,PP.low,12));after(620,()=>foe());
+      clang();punch(.5,.09);sparks(d);hud();
+      say(W.chip?'Garde brisée':'Bloqué',il()+' t\'attendait '+NAMES[d],W.thru?700:1000);
+      if(W.chip&&wound(W.chip))return;
+      if(W.thru&&S.chain<W.chain){next();return;}
+      after(120,()=>go(pB,PP.low,12));after(620,()=>foe(W.more|0));
     }else{
-      cut();punch(.6,.08);S.hurt=1;burst(E3(),70);
-      const r=wound();if(r)return;
-      S.chain++;
-      if(S.chain<3)after(330,()=>{go(eB,EP.idle,14);go(pB,PP.idle,16);open();});
-      else{say('Touché','il attendait '+NAMES[g],800);after(700,()=>foe());}
-      if(S.chain<3)say('Touché','il attendait '+NAMES[g],650);
+      cut();punch(W.dmg>1?.9:.6,.08);S.hurt=1;burst(E3(),W.dmg>1?120:70);
+      if(wound(W.dmg))return;
+      say('Touché',il()+' attendait '+NAMES[g],S.chain<W.chain?650:800);
+      if(S.chain<W.chain)next();else after(700,()=>foe(0));
     }
   });
 }
-function wound(){
-  S.rh--;hud();
+function wound(n){
+  S.rh=Math.max(0,S.rh-n);hud();
   if(S.rh<=0){finish(true);return true;}
-  if(S.rh%5===0){
-    Q=[];S.st='busy';$('pads').className='';S.te=[0,0,0,0];S.scale=.35;S.phase++;gong();S.rip=1;burst(E3(),160);go(eB,EP.rest,4);go(pB,PP.idle,6);S.ezT=.35;
-    say(S.phase===1?'Il commence à te lire':'L\'éclipse',S.phase===1?'ses attaques arrivent par deux':'il feinte : attends que sa lame brille',2600);
+  if(Math.floor((X().hp*3-S.rh)/X().hp)>S.phase){
+    Q=[];S.st='busy';$('pads').className='';S.te=[0,0,0,0];S.scale=.35;S.phase++;gong();S.rip=1;burst(E3(),160);go(eB,rest(),4);go(pB,pIdle(),6);S.ezT=.35;
+    say(...(S.phase===1?X().p1:X().p2),2600);
     after(500,()=>S.scale=1);after(2500,()=>{S.ezT=0;turn();});return true;
   }
   return false;
 }
-function foe(){S.left=S.phase+1;blow();}
+function foe(more=0){S.left=X().blows[S.phase]+more;blow();}
 // Il attaque plus souvent du côté où tu réagis le moins vite.
 function aim(){const w=mem.rt.map(x=>Math.exp(x/130)),s=w.reduce((a,b)=>a+b);let r=Math.random()*s;for(let i=0;i<3;i++)if((r-=w[i])<0)return i;return 2;}
 function blow(){
-  const d=aim(),feint=S.phase===2&&Math.random()<.4;let dur=DUR[S.phase]*rnd(1.1,.94);
-  S.press=null;S.dir=d;S.st='parry';$('pads').className='on';go(pB,PP.idle,12);S.ezT=-.25;
+  const d=aim(),feint=Math.random()<X().feint[S.phase];let dur=X().dur[S.phase]*rnd(1.1,.94);
+  S.press=null;S.dir=d;S.st='parry';$('pads').className='on';go(pB,pIdle(),12);S.ezT=-.25;
   const real=()=>{S.dir=d;S.t0=S.t;S.hitT=S.t+dur/1000;go(eB,EP.w[d],15);S.eye=1;shing();S.te=[d,[.85,.6,.45][S.phase],1,0];
     after(dur-95,()=>{go(eB,EP.s[d],24);S.ezT=-.75;whoosh(.5);});
     after(dur,()=>land(d));};
@@ -551,11 +750,11 @@ function land(d){
   S.st='busy';$('pads').className='';S.te[1]=0;slash(d,1);
   const p=S.press;let stop=false;
   if(p&&p.d===d){
-    const perf=p.left<=.18;clang(perf?1.2:.8);sparks(d);punch(perf?.6:.35,perf?.14:.06);
-    if(perf){say('Parade parfaite','tu le blesses',900);S.hurt=.8;burst(E3(),60);stop=wound();}else say('Paré','',600);
+    const perf=p.left<=A_().win;clang(perf?1.2:.8);sparks(d);punch(perf?.6:.35,perf?.14:.06);
+    if(perf){say('Parade parfaite','tu '+(X().she?'la':'le')+' blesses',900);S.hurt=.8;burst(E3(),60);stop=wound(A_().perf);}else say('Paré','',600);
   }else{
-    mem.rt[d]=mem.rt[d]*.75+900*.25;S.php--;S.lost++;S.fl=1;hurtS();punch(1.1,.1);hud();
-    say(p?'Mauvais côté':'Touché','sa lame venait '+(d===1?'d\'en haut':d?'de la droite':'de la gauche'),900);
+    mem.rt[d]=mem.rt[d]*.75+900*.25;S.php=Math.max(0,S.php-X().dmg);S.lost+=X().dmg;S.fl=1;hurtS();punch(1.1,.1);hud();
+    say(p?'Mauvais côté':'Touché','le coup venait '+(d===1?'d\'en haut':d?'de la droite':'de la gauche'),900);
     if(S.php<=0){finish(false);return;}
   }
   if(stop)return;
@@ -564,24 +763,27 @@ function land(d){
 }
 function finish(win){
   Q=[];S.st='over';$('pads').className='';S.te=[0,0,0,0];S.scale=calm?.6:.22;gong();S.rip=1;
-  if(win){burst(E3(),320);go(eB,EP.rest,2);S.ezT=.5;S.hurt=1;say('Kagami s\'incline','',2600);}
-  else{S.dimT=.45;go(pB,PP.low,3);go(eB,EP.idle,3);say('Il t\'a lu','',2600);}
+  if(win){burst(E3(),320);go(eB,rest(),2);S.ezT=.5;S.hurt=1;say(X().n+' s\'incline','',2600);}
+  else{S.dimT=.45;go(pB,PP.low,3);go(eB,eIdle(),3);say(Il()+' t\'a lu','',2600);}
   const pc=S.strikes?S.reads/S.strikes:0;
-  mem.duels++;if(win){mem.wins++;mem.goals.win=1;if(S.lost<=1)mem.goals.clean=1;if(pc<.34)mem.goals.ghost=1;}
-  save();
+  const had=SKINS.map((_,i)=>okS(i)),up=foeUp();
+  mem.duels++;if(win){mem.wins++;mem.goals['b'+G.e]=1;if(S.lost<=1)mem.goals.clean=1;if(pc<.34)mem.goals.ghost=1;}
+  S.news=SKINS.filter((_,i)=>okS(i)&&!had[i]).map(k=>k.n);S.boss=!up&&foeUp();save();
   after(620,()=>{S.scale=1;results(win,pc);});
 }
 function results(win,pc){
   S.on=false;$('hud').hidden=true;$('end').hidden=false;
-  $('eT').textContent=win?'Tu l\'as vaincu':'Il t\'a vaincu';
-  $('eS').textContent=win?(pc<.34?'Tu es resté illisible jusqu\'au bout.':'Mais il a appris. Le prochain duel commencera avec ce qu\'il sait de toi.'):`Il lui restait ${S.rh} vie${S.rh>1?'s':''} sur 15. Change tes habitudes, il ne connaît que celles-là.`;
+  $('eT').textContent=win?`Tu as vaincu ${X().n.replace(/^Le /,'le ')}`:`${X().n} t'a vaincu`;
+  $('eS').textContent=win?(pc<.34?'Tu es resté illisible jusqu\'au bout.':`Mais ${il()} a appris. Le prochain duel commencera avec ce qu'${il()} sait de toi.`):`Il lui restait ${S.rh} vie${S.rh>1?'s':''} sur ${X().hp*3}. Change tes habitudes, ou essaie une autre arme.`;
   $('eP').textContent=Math.round(pc*100)+' %';
-  $('eD').textContent=`de tes coups devinés (${S.reads} sur ${S.strikes}). Au hasard, il en aurait deviné environ 33 %.`;
+  $('eD').textContent=`de tes coups devinés (${S.reads} sur ${S.strikes}). Au hasard, ${il()} en aurait deviné environ 33 %.`;
   const n=[0,1,2].map(d=>S.seq.filter(x=>x===d).length);
   $('eB').innerHTML=n.map((x,i)=>`<div class="row"><span>${SHORT[i]}</span><b style="width:${S.strikes?100*x/S.strikes:0}%"></b><span>${x}</span></div>`).join('');
-  let best=null;const h=mind.h.slice(-120);
+  let best=null;const h=minds[G.e].h.slice(-120);
   for(let a=0;a<3;a++){const c=[0,0,0];for(let i=1;i<h.length;i++)if(h[i-1].d===a)c[h[i].d]++;const m=c[0]+c[1]+c[2];for(let b=0;b<3;b++)if(m>=5&&c[b]/m>.42&&(!best||c[b]/m>best.r))best={a,b,r:c[b]/m,k:c[b],m};}
-  $('eH').textContent=best?`Ce qu'il a remarqué : après un coup ${NAMES[best.a]}, tu frappes ${NAMES[best.b]} ${best.k} fois sur ${best.m}.`:'Il n\'a pas encore trouvé d\'habitude nette chez toi.';
+  $('eH').textContent=best?`Ce qu'${il()} a remarqué : après un coup ${NAMES[best.a]}, tu frappes ${NAMES[best.b]} ${best.k} fois sur ${best.m}.`:Il()+' n\'a pas encore trouvé d\'habitude nette chez toi.';
+  const nw=[];if(S.news.length)nw.push(`Lame${S.news.length>1?'s':''} débloquée${S.news.length>1?'s':''} : ${S.news.join(', ')}.`);if(S.boss)nw.push('Le Shogun accepte de t\'affronter.');
+  $('eN').textContent=nw.join(' ');$('eN').hidden=!nw.length;
   $('again').focus({preventScroll:true});
 }
 function press(d){
@@ -605,21 +807,22 @@ $('c').addEventListener('pointerdown',e=>{sw=[e.clientX,e.clientY];});
 addEventListener('pointermove',e=>{if(!sw)return;const x=e.clientX-sw[0],y=e.clientY-sw[1];if(Math.hypot(x,y)<28)return;sw=null;if(Math.abs(x)>Math.abs(y))press(x<0?0:2);else if(y<0)press(1);});
 for(const n of['pointerup','pointercancel'])addEventListener(n,()=>sw=null);
 $('start').onclick=$('again').onclick=begin;
-$('back').onclick=()=>{$('end').hidden=true;$('home').hidden=false;S.phase=0;S.dimT=0;S.ezT=0;go(eB,EP.rest,3);go(pB,PP.low,3);home();};
+$('back').onclick=()=>{$('end').hidden=true;$('home').hidden=false;S.phase=0;S.dimT=0;S.ezT=0;go(eB,rest(),3);go(pB,PP.low,3);home();};
 $('quit').onclick=()=>{Q=[];S.on=false;S.paused=false;S.st='idle';S.te=[0,0,0,0];S.scale=1;$('pause').hidden=true;$('hud').hidden=true;save();$('back').onclick();};
 $('res').onclick=()=>pause(false);$('pau').onclick=()=>pause(true);
 const sl=()=>$('snd').textContent=mute?'Son coupé':'Son';sl();
 $('snd').onclick=()=>{mute=!mute;mem.mute=mute;if(out)out.gain.value=mute?0:.8;save();sl();$('snd').blur();};
-$('forget').onclick=()=>{mind=new Mind();mem.duels=mem.wins=0;mem.rt=[450,450,450];save();home();};
+for(const[k,o]of[['e','oE'],['w','oW'],['s','oS']])$(o).onclick=e=>{const b=e.target.closest('button');if(b)choose(k,+b.dataset.i);};
+$('forget').onclick=()=>{minds=FOES.map(f=>new Mind(null,f.read));mem.rt=[450,450,450];save();home();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);ac?.suspend();}else ac?.resume();});
-home();
+if(G.e===4&&!foeUp())G.e=0;
 
 /* ---------- particules ---------- */
 const NP=520,parts=[];
 const petal=(p={})=>Object.assign({x:rnd(5,-4),y:rnd(5,.1),z:rnd(9,.8),vx:0,vy:0,vz:0,s:rnd(.045,.022),r:rnd(6),vr:rnd(2,-2),f:rnd(6),life:1e9,ty:0,a:1},p);
 for(let i=0;i<150;i++)parts.push(petal());
 let ez=3.25;
-const E3=()=>[0,1.15,ez+S.ez-.25];
+const E3=()=>[0,1.15*X().sz,ez+S.ez-.25];
 function burst([x,y,z],n){if(calm)n=n*.3|0;for(let i=0;i<n&&parts.length<NP;i++){const a=rnd(6.283),v=rnd(4.2,.6);parts.push(petal({x:x+rnd(.2,-.2),y:y+rnd(.5,-.5),z,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.8+.8,vz:rnd(1,-3),life:rnd(3,1.2),vr:rnd(9,-9)}));}}
 function sparks(d){const x=[-.35,0,.35][d],y=d===1?1.72:1.4;for(let i=0;i<60&&parts.length<NP;i++){const a=rnd(6.283),v=rnd(5,.8);parts.push(petal({x,y,z:1.9,vx:Math.cos(a)*v,vy:Math.sin(a)*v+1,vz:rnd(1.5,-1.5),s:rnd(.03,.01),life:rnd(.55,.15),ty:1}));}
   parts.push(petal({x,y,z:1.9,s:.42,life:.12,ty:1}));}
@@ -634,13 +837,26 @@ function simP(dt){
   }
 }
 
+home();
+
 /* ---------- rendu ---------- */
 const cv=$('c'),gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
-if(!gl){$('start').disabled=true;$('mem').textContent='Ce navigateur ne sait pas afficher la 3D (WebGL 2). Essaie avec Chrome, Edge ou Safari à jour.';}
+if(!gl){$('start').disabled=true;$('start').hidden=true;$('mem').textContent='Ce navigateur ne sait pas afficher la 3D (WebGL 2). Essaie avec Chrome, Edge ou Safari à jour.';}
 else{
 const VS='#version 300 es\nlayout(location=0) in vec2 q;void main(){gl_Position=vec4(q,0,1);}';
-function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s.trim());gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(p,h);}gl.linkProgram(p);const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name);}return{p,u};}
-const A=prog(VS,$('fs').textContent),B=prog(VS,$('ps').textContent),C=prog($('qv').textContent,$('qf').textContent);
+const par=gl.getExtension('KHR_parallel_shader_compile');
+function make(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s.trim());gl.compileShader(h);gl.attachShader(p,h);}gl.linkProgram(p);return p;}
+function uni(p){if(!gl.getProgramParameter(p,gl.LINK_STATUS))console.error(gl.getProgramInfoLog(p),...gl.getAttachedShaders(p).map(h=>gl.getShaderInfoLog(h)));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name);}return{p,u};}
+const prog=(v,f)=>uni(make(v,f)),B=prog(VS,$('ps').textContent),C=prog($('qv').textContent,$('qf').textContent);
+// Un programme 3D par adversaire, préparé en arrière-plan ; l'image précédente reste affichée en attendant.
+const sets=FOES.map(()=>null);let A=null,shown=-1;
+function ready(i){const k=sets[i]||(sets[i]={p:make(VS,$('fs').textContent.replace('/*VARIANTE*/','#define En '+i))});
+  if(!k.u){if(par&&!gl.getProgramParameter(k.p,par.COMPLETION_STATUS_KHR))return false;k.u=uni(k.p).u;}return true;}
+function prepare(){
+  const ok=ready(G.e);
+  if(ok&&(shown!==G.e||!loaded)){A=sets[G.e];shown=G.e;loaded=true;cv.style.opacity=1;home0();}
+  if(ok&&par){const n=FOES.findIndex((_,i)=>!sets[i]?.u);if(n>=0)ready(n);} // puis les autres, un par un
+}
 const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
 const full=gl.createVertexArray();gl.bindVertexArray(full);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 const inst=gl.createVertexArray(),ib=gl.createBuffer(),arr=new Float32Array(NP*8+8);gl.bindVertexArray(inst);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -658,7 +874,9 @@ const ro=new ResizeObserver(size);ro.observe(cv);size();
 const add=(a,b,k=1)=>a.map((x,i)=>x+b[i]*k),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 let last=performance.now(),ft=16,fc=0;
 function loop(now){requestAnimationFrame(loop);frame(now);}
-function frame(now){
+function frame(now,draw=true){
+  prepare();if(!A){last=now;return;}
+  const E_=shown;
   const raw=Math.max(0,(now-last)/1000);last=now;const real=Math.min(raw,.05);
   // La finesse de l'image s'adapte à la machine.
   if(raw<.5){ft+=(raw*1000-ft)*.06;if(++fc>50){const o=q;if(ft>24)q=Math.max(.24,q*.84);else if(ft<17.6)q=Math.min(1,q*1.08);if(Math.abs(o-q)>.01)size();fc=0;}}
@@ -668,36 +886,41 @@ function frame(now){
   for(;;){let i=-1;for(let j=0;j<Q.length;j++)if(Q[j].t<=S.t&&(i<0||Q[j].t<Q[i].t))i=j;if(i<0)break;Q.splice(i,1)[0].f();}
   ease(eB,dt);ease(pB,dt);simP(dt);
   const mv=(k,to,r)=>S[k]+=(to-S[k])*(1-Math.exp(-r*dt));
-  mv('ez',S.ezT,S.ezT<-.5?18:6);mv('cz',S.czT,14);mv('ph',S.phase,1.5);mv('shake',0,9);mv('fl',0,4);mv('ab',0,7);mv('rip',0,1.2);mv('eye',0,3.5);mv('hurt',0,5);mv('dim',S.dimT,2);
+  mv('ez',S.ezT,S.ezT<-.5?18:6);mv('cz',S.czT,14);mv('ph',S.phase,1.5);if(!S.on&&S.st!=='over'&&S.st!=='idle')S.st='idle';mv('shake',0,9);mv('fl',0,4);mv('ab',0,7);mv('rip',0,1.2);mv('eye',0,3.5);mv('hurt',0,5);mv('dim',S.dimT,2);
   if(S.sl[3]>0){S.sl[1]+=dt*7;if(S.sl[1]>1)S.sl[3]=Math.max(0,S.sl[3]-dt*7);}
   // caméra
   const m=calm?0:1,t=S.t,sh=S.shake*.05,menu=S.on||S.st==='over'?0:1;
   frame.mx=(frame.mx??1)+(menu-(frame.mx??1))*(1-Math.exp(-3*real));
-  const wide=W>H*1.1,shift=wide?-.6*frame.mx:0;
-  const yaw=shift*.32+m*.012*Math.sin(t*.5)+rnd(sh,-sh),pit=-.035+m*.008*Math.sin(t*.7)+rnd(sh,-sh),rol=m*.006*Math.sin(t*.4)+rnd(sh,-sh)*.6;
-  const cp=[shift*.9,1.42+m*.012*Math.sin(t*1.4),S.cz-.15*frame.mx];
+  const wide=cv.clientWidth>640,shift=wide?-.6*frame.mx:0,low=wide?0:frame.mx,f=FOES[E_],sh0=S.show&&!S.on&&S.st!=='over'&&!$('home').hidden;
+  go(pB,sh0?PP.show:!S.on&&S.st==='idle'?PP.low:pB.to,sh0?9:pB.k);
+  const yaw=shift*.32+m*.012*Math.sin(t*.5)+rnd(sh,-sh),pit=-.035-.3*low+m*.008*Math.sin(t*.7)+rnd(sh,-sh),rol=m*.006*Math.sin(t*.4)+rnd(sh,-sh)*.6;
+  const cp=[shift*.9,1.42+m*.012*Math.sin(t*1.4),S.cz-.15*frame.mx-1.1*low];
   const cf=norm([Math.sin(yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*Math.cos(pit)]);
   let cr=norm(cross([0,1,0],cf)),cu=cross(cf,cr);[cr,cu]=[add(cr.map(x=>x*Math.cos(rol)),cu,Math.sin(rol)),add(cu.map(x=>x*Math.cos(rol)),cr,-Math.sin(rol))];
   const E=[0,0,ez+S.ez],br=m*.012*Math.sin(t*1.6);
   const toW=v=>[0,1,2].map(i=>cr[i]*v[0]+cu[i]*v[1]+cf[i]*v[2]);
-  const Eh=add(add(E,eB.h),[0,br,0]),Ed=norm(eB.d),Ph=add(cp,toW(add(pB.h,[0,br*.6-.5*frame.mx,0]))),Pd=norm(toW(pB.d));
+  const Eh=add(add(E,eB.h,f.sz),[0,br,0]),Ed=norm(eB.d),Ph=add(cp,toW(add(pB.h,sh0?[wide?.1:0,br+(wide?0:.36),low*.3]:[0,br*.6-.5*frame.mx,0]))),Pd=norm(toW(add(pB.d,sh0?[.35*Math.sin(t*.9),0,.35*Math.cos(t*.9)]:[0,0,0])));
+  const a0=Math.min(1,Math.floor(S.ph)),k0=S.ph-a0,sky=f.pal[a0].map((c,i)=>c.map((x,j)=>x+(f.pal[a0+1][i][j]-x)*k0)),sm=cl((S.ph-1.35)/.65),skn=peek??G.s;
+  if(!draw)return;
   const cam=u=>{gl.uniform3fv(u.Cp,cp);gl.uniform3fv(u.Cf,cf);gl.uniform3fv(u.Cr,cr);gl.uniform3fv(u.Cu,cu);};
   gl.disable(gl.BLEND);gl.bindVertexArray(full);
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,w,h);gl.useProgram(A.p);cam(A.u);
-  gl.uniform2f(A.u.R,w,h);gl.uniform1f(A.u.T,t);gl.uniform1f(A.u.P,S.ph);gl.uniform1f(A.u.Rip,S.rip);gl.uniform1f(A.u.Eye,S.eye);gl.uniform1f(A.u.Hurt,S.hurt);
+  gl.uniform2f(A.u.R,w,h);gl.uniform1f(A.u.T,t);gl.uniform1f(A.u.Ec,f.ec*sm*sm*(3-2*sm));gl.uniform1f(A.u.Sz,f.sz);gl.uniform1f(A.u.Ar,sh0?0:1);
+  gl.uniform1i(A.u.We,f.w);gl.uniform1i(A.u.Wp,G.w);gl.uniform1i(A.u.Se,f.sk);gl.uniform1i(A.u.Sp,skn);
+  gl.uniform3fv(A.u.Hz,sky[0]);gl.uniform3fv(A.u.Ze,sky[1]);gl.uniform3fv(A.u.Sc,sky[2]);gl.uniform3fv(A.u.Sn,sky[3]);gl.uniform3fv(A.u.B1,f.bl[0]);gl.uniform3fv(A.u.B2,f.bl[1]);gl.uniform3fv(A.u.C1,f.c[0]);gl.uniform3fv(A.u.C2,f.c[1]);gl.uniform3fv(A.u.Sa,f.c[2]);gl.uniform1f(A.u.Rip,S.rip);gl.uniform1f(A.u.Eye,S.eye);gl.uniform1f(A.u.Hurt,S.hurt);
   gl.uniform3fv(A.u.E,E);gl.uniform3fv(A.u.Eh,Eh);gl.uniform3fv(A.u.Ed,Ed);gl.uniform3fv(A.u.Ph,Ph);gl.uniform3fv(A.u.Pd,Pd);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.bindTexture(gl.TEXTURE_2D,tex);gl.generateMipmap(gl.TEXTURE_2D);
-  gl.useProgram(B.p);gl.uniform2f(B.u.R,W,H);gl.uniform1f(B.u.T,now/1000%10);gl.uniform1f(B.u.Ab,S.ab);gl.uniform1f(B.u.Fl,S.fl);gl.uniform1f(B.u.Dim,S.dim);gl.uniform4fv(B.u.Sl,S.sl);gl.uniform4fv(B.u.Te,S.te);
+  gl.useProgram(B.p);gl.uniform2f(B.u.R,W,H);gl.uniform1f(B.u.T,now/1000%10);gl.uniform3fv(B.u.Lc,SKINS[skn].l);gl.uniform1f(B.u.Ab,S.ab);gl.uniform1f(B.u.Fl,S.fl);gl.uniform1f(B.u.Dim,S.dim);gl.uniform4fv(B.u.Sl,S.sl);gl.uniform4fv(B.u.Te,S.te);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   let n=0;for(const p of parts){if(n>=NP)break;const o=n*8;arr[o]=p.x;arr[o+1]=p.y;arr[o+2]=p.z;arr[o+3]=p.s;arr[o+4]=p.r;arr[o+5]=.35+.65*Math.abs(Math.sin(p.f+t*2.2));arr[o+6]=cl(p.life*(p.ty?5:1.5))*(1-S.dim);arr[o+7]=p.ty;n++;}
   gl.bindVertexArray(inst);gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,arr.subarray(0,n*8));
-  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(C.p);cam(C.u);gl.uniform2f(C.u.R,W,H);gl.uniform1f(C.u.P,S.ph);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(C.p);cam(C.u);gl.uniform2f(C.u.R,W,H);const pd=S.ph>1?1-.28*(S.ph-1):1;gl.uniform3fv(C.u.B1,f.bl[0].map(x=>x*pd));gl.uniform3fv(C.u.B2,f.bl[1].map(x=>x*pd));gl.uniform1f(C.u.Rd,f.round|0);
   gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);
 }
 requestAnimationFrame(loop);
 // Pour les tests : avancer le jeu de ms millisecondes sans attendre l'écran.
-self.kagami={S,run(ms){for(let i=0;i<ms;i+=16)frame(last+16);},get mind(){return mind;},press,info:()=>({ft:Math.round(ft*10)/10,q,w,h})};
+self.kagami={S,run(ms){for(let i=0;i<ms;i+=16)frame(last+16,i+16>=ms&&!this.fast);},ready,get loaded(){return loaded;},get minds(){return minds;},mem,G,choose,home,press,info:()=>({ft:Math.round(ft*10)/10,q,w,h})};
 }
 }
 </script>
