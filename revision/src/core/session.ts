@@ -80,6 +80,26 @@ function pools(db: Db, now: number, deckId?: string | null): Pools {
   return { learningNow, learningSoon, review, fresh };
 }
 
+export interface PlanExamen {
+  /** Jours restants avant l'examen (0 : aujourd'hui). */
+  jours: number;
+  /** Cartes jamais vues, et combien en voir chaque jour pour garder la dernière semaine aux seules révisions. */
+  restantes: number;
+  parJour: number;
+}
+
+/** Ce qu'il reste à voir avant l'examen d'un paquet ; null sans date, ou si l'examen est passé. */
+export function planExamen(db: Db, deckId: string, now: number): PlanExamen | null {
+  const m = /^(\d+)-(\d+)-(\d+)$/.exec(db.decks.find((d) => d.id === deckId)?.examDate ?? "");
+  if (!m) return null;
+  const t = new Date(dayStart(now, db.settings.dayStartHour));
+  // En UTC : le changement d'heure ne décale pas le compte.
+  const jours = Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())) / DAY);
+  if (jours < 0) return null;
+  const restantes = db.cards.filter((c) => c.deckId === deckId && !c.suspended && c.sched.state === "new").length;
+  return { jours, restantes, parJour: Math.ceil(restantes / Math.max(1, jours > 14 ? jours - 7 : jours)) };
+}
+
 export function dueCounts(db: Db, now: number, deckId?: string | null): DueCounts {
   const p = pools(db, now, deckId);
   const learning = p.learningNow.length + p.learningSoon.length;

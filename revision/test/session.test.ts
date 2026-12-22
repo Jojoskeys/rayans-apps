@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { dayStartPlus } from "../src/core/fsrs";
 import { DAY, MINUTE, emptyDb, makeCard, makeDeck, type Db, type Grade } from "../src/core/model";
+import { exportJson, parseDb } from "../src/core/io";
 import { sampleDb } from "../src/core/sample";
-import { dueCounts, nextCard, recordAnswer, resetCard, undoAnswer } from "../src/core/session";
+import { dueCounts, nextCard, planExamen, recordAnswer, resetCard, undoAnswer } from "../src/core/session";
 import { breakdown, forecast, retention, reviewsPerDay, streak } from "../src/core/stats";
 
 const T0 = new Date(2026, 0, 10, 9, 0, 0).getTime();
@@ -168,5 +169,29 @@ describe("statistiques", () => {
     const b = breakdown(db, T0);
     expect(b).toMatchObject({ total: 3, new: 2, review: 1, mastered: 1 });
     expect(b.avgRecall).toBeCloseTo(0.9, 10);
+  });
+});
+
+describe("date d'examen", () => {
+  const now = new Date(2027, 2, 20, 10).getTime(); // le changement d'heure tombe entre les deux dates
+  const avec = (examDate: string | undefined, n: number): Db => {
+    const db = emptyDb();
+    const deck = makeDeck("LF", now, { examDate });
+    const carte = { kind: "basic", question: "q", answer: "r", choices: [], explanation: "" } as const;
+    return { ...db, decks: [deck], cards: Array.from({ length: n }, () => makeCard(deck.id, { ...carte, choices: [] }, now)) };
+  };
+  it("répartit les cartes jamais vues et garde la dernière semaine", () => {
+    const db = avec("2027-05-03", 74);
+    expect(planExamen(db, db.decks[0].id, now)).toEqual({ jours: 44, restantes: 74, parJour: 2 });
+  });
+  it("proche, le jour même, passé ou absent", () => {
+    const p = (d: string | undefined) => { const db = avec(d, 10); return planExamen(db, db.decks[0].id, now); };
+    expect(p("2027-03-25")).toEqual({ jours: 5, restantes: 10, parJour: 2 });
+    expect(p("2027-03-20")).toEqual({ jours: 0, restantes: 10, parJour: 10 });
+    expect(p("2027-03-19")).toBeNull();
+    expect(p(undefined)).toBeNull();
+  });
+  it("la date survit à l'enregistrement", () => {
+    expect(parseDb(exportJson(avec("2027-05-03", 1))).decks[0].examDate).toBe("2027-05-03");
   });
 });

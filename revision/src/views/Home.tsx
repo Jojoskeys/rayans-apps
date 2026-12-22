@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { dayStart } from "../core/fsrs";
 import { makeDeck } from "../core/model";
-import { dueCounts } from "../core/session";
+import { dueCounts, planExamen } from "../core/session";
 import { retention, streak, timeToday } from "../core/stats";
 import { fmtDuration, fmtPercent, plural, useApp } from "../ui";
 
@@ -87,11 +87,13 @@ export default function Home() {
             {db.decks.map((deck) => {
               const c = dueCounts(db, now, deck.id);
               const n = db.cards.filter((x) => x.deckId === deck.id).length;
+              const examen = planExamen(db, deck.id, now);
               return (
                 <div key={deck.id} className="deck-row">
                   <button className="deck-name" onClick={() => go({ name: "deck", deckId: deck.id })}>
                     <strong>{deck.name}</strong>
                     <span className="muted small">{plural(n, "carte", "cartes")} · {deck.answerMode === "typed" ? "réponse tapée" : "carte retournée"}</span>
+                    {examen && <span className="small">{examen.jours === 0 ? "Examen aujourd'hui" : `Examen dans ${plural(examen.jours, "jour", "jours")}`}{examen.parJour > deck.newPerDay ? ` · il faudrait ${examen.parJour} nouvelles par jour` : ""}</span>}
                   </button>
                   <div className="counts">
                     <span className="count new" title="Nouvelles">{c.new}</span>

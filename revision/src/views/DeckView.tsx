@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { clozeFull } from "../core/answer";
 import { exportCsv, exportJson, searchText, simplifyForSearch } from "../core/io";
 import { KIND_LABELS, cleanDraft, makeCard, type Card, type CardKind, type Deck } from "../core/model";
-import { dueCounts, resetCard } from "../core/session";
+import { dueCounts, resetCard, planExamen } from "../core/session";
 import { breakdown } from "../core/stats";
 import { safeFileName, saveExportFile } from "../storage";
 import { cardStatus, fmtPercent, plural, useApp } from "../ui";
@@ -33,6 +33,7 @@ export default function DeckView({ deckId }: { deckId: string }) {
   }
 
   const counts = dueCounts(db, now, deckId);
+  const examen = planExamen(db, deckId, now);
   const bd = breakdown(db, now, deckId);
   const setDeck = (patch: Partial<Deck>) => update((d) => ({ ...d, decks: d.decks.map((x) => (x.id === deckId ? { ...x, ...patch } : x)) }));
   const setCard = (id: string, fn: (c: Card) => Card) => update((d) => ({ ...d, cards: d.cards.map((c) => (c.id === id ? fn(c) : c)) }));
@@ -99,11 +100,22 @@ export default function DeckView({ deckId }: { deckId: string }) {
           Nouvelles cartes par jour
           <input type="number" min={0} max={9999} value={deck.newPerDay} onChange={(e) => setDeck({ newPerDay: Math.max(0, Math.min(9999, Math.floor(Number(e.target.value) || 0))) })} />
         </label>
+        <label>
+          Date de l'examen
+          <input type="date" value={deck.examDate ?? ""} onChange={(e) => setDeck({ examDate: e.target.value || undefined })} />
+        </label>
         <label className="grow">
           Description
           <input value={deck.description} onChange={(e) => setDeck({ description: e.target.value })} placeholder="Facultatif" />
         </label>
       </section>
+      {examen && (
+        <p className="muted">
+          {examen.jours === 0 ? "Examen aujourd'hui." : `Examen dans ${plural(examen.jours, "jour", "jours")}.`}{" "}
+          {examen.restantes === 0 ? "Toutes les cartes ont été vues : il ne reste qu'à réviser." : `${plural(examen.restantes, "carte jamais vue", "cartes jamais vues")} : ${examen.parJour} par jour ${examen.jours > 14 ? "pour garder la dernière semaine aux révisions" : "pour tout voir à temps"}.`}{" "}
+          {examen.parJour > deck.newPerDay && <button className="btn" onClick={() => setDeck({ newPerDay: examen.parJour })}>Passer à {examen.parJour} par jour</button>}
+        </p>
+      )}
 
       <section>
         <div className="section-head">

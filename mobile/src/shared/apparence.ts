@@ -41,7 +41,7 @@ export const COULEURS: { nom: string; valeur: string }[] = [
 export const APPARENCE_DEPART: Apparence = {
   theme: "sombre", accent: "#5B8DEF", taille: 1, prenom: "Rayan", afficherDate: true, ordre: [], masquees: [], disposition: "grille",
   afficherEtat: true, sections: true, boutonAccueil: "gauche", icone: { modele: "origine" },
-  favoris: [], demarrage: "", reprendre: true, tailleTuiles: "normales",
+  favoris: ["aujourdhui", "revision", "adhkar", "hifz", "priere"], demarrage: "", reprendre: true, tailleTuiles: "normales",
 };
 
 const CLE = "rm-apparence";
@@ -76,7 +76,7 @@ export function nettoyerApparence(r: Partial<Apparence>): Apparence {
     afficherEtat: r.afficherEtat !== false,
     sections: r.sections !== false,
     boutonAccueil: r.boutonAccueil === "droite" ? "droite" : "gauche",
-    favoris: liste(r.favoris),
+    favoris: r.favoris === undefined ? [...d.favoris] : liste(r.favoris),
     demarrage: typeof r.demarrage === "string" && /^[a-z0-9-]{0,30}$/.test(r.demarrage) ? r.demarrage : "",
     reprendre: r.reprendre !== false,
     tailleTuiles: r.tailleTuiles === "petites" || r.tailleTuiles === "grandes" ? r.tailleTuiles : "normales",

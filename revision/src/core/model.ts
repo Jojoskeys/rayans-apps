@@ -47,6 +47,8 @@ export interface Deck {
   answerMode: AnswerMode;
   /** Nombre maximal de nouvelles cartes présentées chaque jour pour ce paquet. */
   newPerDay: number;
+  /** Jour de l'examen (AAAA-MM-JJ), s'il y en a un. */
+  examDate?: string;
   created: number;
 }
 

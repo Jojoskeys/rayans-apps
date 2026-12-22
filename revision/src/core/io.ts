@@ -262,6 +262,7 @@ function sanitizeDeck(x: unknown, now: number): Deck | null {
     description: str(x.description),
     answerMode: x.answerMode === "typed" ? "typed" : "flip",
     newPerDay: Math.max(0, Math.min(9999, Math.floor(num(x.newPerDay, 20)))),
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(str(x.examDate)) ? { examDate: str(x.examDate) } : {}),
     created: num(x.created, now),
   };
 }
