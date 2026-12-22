@@ -4,6 +4,7 @@ import { ipcMain } from "electron";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { ecrireTexte, lireJson } from "../../../commun/fichier-sur.ts";
 import { todayISO } from "../core/counts.ts";
 import { aRemplir, BILAN_VIDE, cocherAdhkar, cocherPrevu, moments, nettoyerBilan, notificationsBilan, noterMatin, noterSoir, reglerBilan, type BilanData, type Prieres, type ReglagesBilan, type SoirPlus } from "../core/bilan.ts";
 import { heuresDePriere } from "../core/prieres.ts";
@@ -74,13 +75,11 @@ function prieres(now: number): Prieres | null {
 }
 
 function load() {
-  try { data = nettoyerBilan(JSON.parse(fs.readFileSync(file(), "utf8"))); } catch { data = { ...BILAN_VIDE, jours: {}, envoyes: [] }; }
+  const lu = lireJson(file());
+  if (lu === undefined) { data = { ...BILAN_VIDE, jours: {}, envoyes: [] }; } else try { data = nettoyerBilan(lu); } catch { data = { ...BILAN_VIDE, jours: {}, envoyes: [] }; }
 }
 function save() {
-  fs.mkdirSync(ctx.dataDir, { recursive: true });
-  const tmp = `${file()}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 1));
-  fs.renameSync(tmp, file());
+  ecrireTexte(file(), JSON.stringify(data, null, 1));
 }
 function commit(next: BilanData) {
   if (next === data) return;

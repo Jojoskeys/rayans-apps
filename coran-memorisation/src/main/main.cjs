@@ -112,20 +112,29 @@ function createWindow() {
 
 // ---------- IPC ----------
 ipcMain.handle('data:load', () => {
+  let abime = false;
   for (const f of [dataFile(), `${dataFile()}.bak`]) {
+    if (!fs.existsSync(f)) continue;
     try {
-      if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, 'utf8'));
+      return JSON.parse(fs.readFileSync(f, 'utf8'));
     } catch {
-      /* fichier abîmé : on essaie la copie de secours */
+      // Fichier abîmé : mis de côté (jamais écrasé en silence), puis on essaie la copie de secours.
+      try { fs.copyFileSync(f, `${f}.abime`); } catch { /* disque plein : on continue */ }
+      abime = true;
     }
   }
+  if (abime) dialog.showErrorBox("Rayan's Hifz", `Tes données et leur copie de secours sont illisibles. Elles ont été gardées dans ${path.dirname(dataFile())} (fichiers « .abime ») : ne les supprime pas, et importe ta dernière copie.`);
   return null;
 });
 
 ipcMain.handle('data:save', (_e, json) => {
   if (typeof json !== 'string' || json.length > 20_000_000) throw new Error('Données invalides');
   JSON.parse(json);
-  if (fs.existsSync(dataFile())) fs.copyFileSync(dataFile(), `${dataFile()}.bak`);
+  // La version précédente devient la copie de secours, seulement si elle est lisible.
+  try {
+    JSON.parse(fs.readFileSync(dataFile(), 'utf8'));
+    fs.copyFileSync(dataFile(), `${dataFile()}.bak`);
+  } catch { /* absente ou abîmée : on garde l'ancien secours */ }
   writeAtomic(dataFile(), json);
   return true;
 });

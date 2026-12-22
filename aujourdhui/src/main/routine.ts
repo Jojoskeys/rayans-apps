@@ -2,6 +2,7 @@
 import { ipcMain } from "electron";
 import fs from "node:fs";
 import path from "node:path";
+import { ecrireTexte, lireJson } from "../../../commun/fichier-sur.ts";
 import { todayISO } from "../core/counts.ts";
 import { addItem, dueReminders, EMPTY_ROUTINE, isDone, itemsForDay, removeItem, sanitizeRoutine, streak, toggleDone, updateItem, type RoutineData } from "../core/routine.ts";
 import type { RoutineView } from "../renderer/api-types.ts";
@@ -18,13 +19,11 @@ let data: RoutineData = { ...EMPTY_ROUTINE };
 const file = () => path.join(ctx.dataDir, "routine.json");
 
 function load() {
-  try { data = sanitizeRoutine(JSON.parse(fs.readFileSync(file(), "utf8"))); } catch { data = { ...EMPTY_ROUTINE, done: {}, sent: [] }; }
+  const lu = lireJson(file());
+  if (lu === undefined) { data = { ...EMPTY_ROUTINE, done: {}, sent: [] }; } else try { data = sanitizeRoutine(lu); } catch { data = { ...EMPTY_ROUTINE, done: {}, sent: [] }; }
 }
 function save() {
-  fs.mkdirSync(ctx.dataDir, { recursive: true });
-  const tmp = `${file()}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 1));
-  fs.renameSync(tmp, file());
+  ecrireTexte(file(), JSON.stringify(data, null, 1));
 }
 function commit(next: RoutineData) {
   data = next;

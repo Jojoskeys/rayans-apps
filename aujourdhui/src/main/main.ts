@@ -4,6 +4,7 @@ import { app, BrowserWindow, ipcMain, Menu, nativeImage, Notification, shell, Tr
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { ecrireTexte, lireJson } from "../../../commun/fichier-sur.ts";
 import { NAMES, reminderDue, reminderText, todayISO, totalLeft, type SourceCount, type SourceId } from "../core/counts.ts";
 import type { Settings, State } from "../renderer/api-types.ts";
 import { launchById } from "./launcher.ts";
@@ -61,7 +62,7 @@ if (!testReport && !app.requestSingleInstanceLock()) {
 
 function load() {
   try {
-    const raw = JSON.parse(fs.readFileSync(dataFile, "utf8"));
+    const raw = (lireJson(dataFile) ?? {}) as Record<string, any>;
     const s = raw.settings ?? {};
     const int = (v: unknown, min: number, max: number, d: number) => (Number.isInteger(v) && (v as number) >= min && (v as number) <= max ? (v as number) : d);
     settings = {
@@ -76,10 +77,7 @@ function load() {
 }
 
 function save() {
-  fs.mkdirSync(dataDir, { recursive: true });
-  const tmp = `${dataFile}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify({ settings, lastSentDay }, null, 1));
-  fs.renameSync(tmp, dataFile);
+  ecrireTexte(dataFile, JSON.stringify({ settings, lastSentDay }, null, 1));
 }
 
 export function state(): State {

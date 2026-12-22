@@ -3,6 +3,7 @@
 import { ipcMain } from "electron";
 import fs from "node:fs";
 import path from "node:path";
+import { ecrireTexte, lireJson } from "../../../commun/fichier-sur.ts";
 import { todayISO } from "../core/counts.ts";
 import { ajouterPerf, ajuster, enregistrer, importerProfil, ligneSport, nettoyerSport, regler, reglerSemaine, seanceDuJour, SPORT_DEPART, creneau, type Ajustement, type BlocReglage, type Occupation, type Perf, type SeanceFaite, type SportData, type TypeSeance } from "../core/sport.ts";
 import { sportView, type SportView } from "../core/sportvue.ts";
@@ -21,7 +22,8 @@ let envoyes = new Set<string>();
 const file = () => path.join(ctx.dataDir, "sport.json");
 
 function load() {
-  try { data = nettoyerSport(JSON.parse(fs.readFileSync(file(), "utf8"))); } catch { data = { ...SPORT_DEPART }; }
+  const lu = lireJson(file());
+  if (lu === undefined) { data = { ...SPORT_DEPART }; } else try { data = nettoyerSport(lu); } catch { data = { ...SPORT_DEPART }; }
   // Profil de départ privé (charges, perfs), posé à côté des données : importé une fois, puis renommé.
   // Gardé ensuite : si les réglages ont disparu (effacés par une ancienne version pendant une synchro), on le
   // réimporte (sans jamais écraser un réglage existant).
@@ -38,10 +40,7 @@ function load() {
   }
 }
 function save() {
-  fs.mkdirSync(ctx.dataDir, { recursive: true });
-  const tmp = `${file()}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 1));
-  fs.renameSync(tmp, file());
+  ecrireTexte(file(), JSON.stringify(data, null, 1));
 }
 function commit(next: SportData) {
   data = next;

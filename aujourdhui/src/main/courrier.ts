@@ -5,6 +5,7 @@
 import { ipcMain, safeStorage } from "electron";
 import fs from "node:fs";
 import path from "node:path";
+import { ecrireTexte, lireJson } from "../../../commun/fichier-sur.ts";
 import { lireMails, tester, type ImapConfig } from "./imap-client.ts";
 import { ajouterMailImap, expediteurAutorise } from "./fac.ts";
 import type { CourrierView } from "../renderer/api-types.ts";
@@ -41,13 +42,11 @@ let enCours = false;
 const file = () => path.join(ctx.dataDir, "courrier.json");
 
 function load() {
-  try { etat = { ...DEFAUT, ...JSON.parse(fs.readFileSync(file(), "utf8")) }; } catch { etat = { ...DEFAUT }; }
+  const lu = lireJson(file());
+  if (lu === undefined) { etat = { ...DEFAUT }; } else try { etat = { ...DEFAUT, ...(lu as object) }; } catch { etat = { ...DEFAUT }; }
 }
 function save() {
-  fs.mkdirSync(ctx.dataDir, { recursive: true });
-  const tmp = `${file()}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(etat, null, 1));
-  fs.renameSync(tmp, file());
+  ecrireTexte(file(), JSON.stringify(etat, null, 1));
 }
 function maj(p: Partial<Etat>) {
   etat = { ...etat, ...p };

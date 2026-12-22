@@ -4,6 +4,7 @@ import { ipcMain } from "electron";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { ecrireTexte, lireJson } from "../../../commun/fichier-sur.ts";
 import type { SourceCount } from "../core/counts.ts";
 import { mesures } from "../core/mesures.ts";
 import { avancement, catalogue, changer, cocher, journee, nettoyerObjectifs, notificationsDues, OBJECTIFS_VIDES, preparer, reglerObjectifs, saisir, serie, type Mesures, type ObjectifsData, type Reglages } from "../core/objectifs.ts";
@@ -45,13 +46,11 @@ export function objectifsSources() {
 const lire = (f: string) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return undefined; } };
 
 function load() {
-  try { data = nettoyerObjectifs(JSON.parse(fs.readFileSync(file(), "utf8"))); } catch { data = { ...OBJECTIFS_VIDES }; }
+  const lu = lireJson(file());
+  if (lu === undefined) { data = { ...OBJECTIFS_VIDES }; } else try { data = nettoyerObjectifs(lu); } catch { data = { ...OBJECTIFS_VIDES }; }
 }
 function save() {
-  fs.mkdirSync(ctx.dataDir, { recursive: true });
-  const tmp = `${file()}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 1));
-  fs.renameSync(tmp, file());
+  ecrireTexte(file(), JSON.stringify(data, null, 1));
 }
 function commit(next: ObjectifsData) {
   if (next === data) return;

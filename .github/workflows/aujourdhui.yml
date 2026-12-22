@@ -7,6 +7,9 @@ on:
   push:
     paths:
       - 'aujourdhui/**'
+      - 'commun/**'
+      - 'recettes/src/**'
+      - 'telecommande/src/core/montre.ts'
       - 'mobile/src/shared/merge.ts'
       - 'mobile/src/shared/manga.ts'
       - 'mobile/src/shared/e2e.ts'

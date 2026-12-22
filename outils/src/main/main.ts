@@ -7,6 +7,7 @@ import { app, BrowserWindow, clipboard, desktopCapturer, dialog, globalShortcut,
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { ecrireTexte, lireJson } from "../../../commun/fichier-sur.ts";
 import QRCode from "qrcode";
 import { formatDuration, parse, pickOutput, wifiQrText, type PowerMode, type ToolId } from "../core/commands.ts";
 import { byName, choreStatus, dueAlerts, formatDay, hostOf, inDays, iso, normalizeSuivi, normalizeUrl, parseBookmark, purgeBookmarks, reduceSuivi, rollDeadline, sinceText, splitNameDate, daysBetween, toIcs, type Suivi, type SuiviAction } from "../core/suivi.ts";
@@ -76,7 +77,7 @@ if (!testReport && !app.requestSingleInstanceLock()) {
 
 function load() {
   try {
-    const raw = JSON.parse(fs.readFileSync(dataFile, "utf8"));
+    const raw = (lireJson(dataFile) ?? {}) as Record<string, any>;
     const s = raw.settings ?? {};
     settings = {
       shortcut: typeof s.shortcut === "string" && s.shortcut ? s.shortcut : DEFAULTS.shortcut,
@@ -92,24 +93,16 @@ function load() {
 }
 
 function save() {
-  fs.mkdirSync(dataDir, { recursive: true });
-  const tmp = `${dataFile}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify({ settings, power }, null, 1));
-  fs.renameSync(tmp, dataFile);
+  ecrireTexte(dataFile, JSON.stringify({ settings, power }, null, 1));
 }
 
 function loadSuivi() {
-  for (const f of [suiviFile, `${suiviFile}.bak`]) {
-    try { suivi = normalizeSuivi(JSON.parse(fs.readFileSync(f, "utf8"))); return; } catch { /* suivant */ }
-  }
+  const lu = lireJson(suiviFile);
+  if (lu !== undefined) suivi = normalizeSuivi(lu);
 }
 
 function saveSuivi() {
-  fs.mkdirSync(dataDir, { recursive: true });
-  const tmp = `${suiviFile}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(suivi, null, 1));
-  if (fs.existsSync(suiviFile)) fs.copyFileSync(suiviFile, `${suiviFile}.bak`);
-  fs.renameSync(tmp, suiviFile);
+  ecrireTexte(suiviFile, JSON.stringify(suivi, null, 1));
 }
 
 export function suiviAction(a: SuiviAction) {

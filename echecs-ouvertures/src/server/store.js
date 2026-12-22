@@ -8,12 +8,22 @@ function createStore(dataDir) {
   const safe = (s) => String(s).toLowerCase().replace(/[^a-z0-9_.-]/g, '_');
 
   function readJson(file, fallback) {
-    try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return fallback; }
+    for (const f of [file, `${file}.bak`]) {
+      let texte;
+      try { texte = fs.readFileSync(f, 'utf8'); } catch (e) { continue; }
+      try { return JSON.parse(texte); } catch (e) {
+        // Fichier abîmé : mis de côté (jamais écrasé en silence), puis la copie de secours prend le relais.
+        if (f === file) try { fs.copyFileSync(f, `${file}.abime`); } catch (e2) { /* disque plein */ }
+      }
+    }
+    return fallback;
   }
   function writeJson(file, data) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(data));
+    // Version précédente gardée en secours, sauf si elle est abîmée (coupée ou remplie de zéros).
+    try { if (/[}\]]\s*$/.test(fs.readFileSync(file, 'utf8').slice(-20))) fs.copyFileSync(file, `${file}.bak`); } catch (e) { /* premier enregistrement */ }
     fs.renameSync(tmp, file);
   }
   const playerDir = (u) => path.join(dataDir, 'joueurs', safe(u));

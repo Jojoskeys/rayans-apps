@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { ecrireTexte, lireJson } from "../../../commun/fichier-sur.ts";
 import { todayISO, type SourceCount } from "../core/counts.ts";
 import { cinqPrieres } from "../core/prieres.ts";
 import { ajouterJours, ajouterTache, cocherTache, JOURNEE_VIDE, marquerEnvoye, minutesRevision, modifierTache, nettoyerJournee, planDu, planDuJour, rangerTaches, reglerJournee, supprimerTache, textePlan, type JourneeData, type ReglagesJournee, type Repas, type Tache } from "../core/journee.ts";
@@ -43,13 +44,11 @@ export function recettesFile(): string {
 }
 
 function load() {
-  try { data = nettoyerJournee(JSON.parse(fs.readFileSync(file(), "utf8"))); } catch { data = { ...JOURNEE_VIDE, taches: [], envoyes: [] }; }
+  const lu = lireJson(file());
+  if (lu === undefined) { data = { ...JOURNEE_VIDE, taches: [], envoyes: [] }; } else try { data = nettoyerJournee(lu); } catch { data = { ...JOURNEE_VIDE, taches: [], envoyes: [] }; }
 }
 function save() {
-  fs.mkdirSync(ctx.dataDir, { recursive: true });
-  const tmp = `${file()}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 1));
-  fs.renameSync(tmp, file());
+  ecrireTexte(file(), JSON.stringify(data, null, 1));
 }
 function commit(next: JourneeData) {
   if (next === data) return;
