@@ -3,6 +3,7 @@ import { Chessground } from 'chessground';
 import { Chess } from 'chess.js';
 import chessutil from '../core/chessutil.js';
 import scoring from '../core/scoring.js';
+import { campHtml } from './bilan-view.js';
 
 const { playUciLine, formatLine, frSan } = chessutil;
 const { formatScore, scoreWin } = scoring;
@@ -58,7 +59,7 @@ export function createCoachView({ api, toast, getPlayer, openInGame, openExercis
   function opponentLine(g) {
     const white = g.white.username.toLowerCase() === String(getPlayer()).toLowerCase();
     const res = g.result === '1/2-1/2' ? 'nulle' : (g.result === '1-0') === white ? 'gagnée' : 'perdue';
-    return `${white ? '⚪' : '⚫'} contre ${esc((white ? g.black : g.white).username)} <span class="muted">· ${jour(g.endTime)} · ${res}</span>`;
+    return `${campHtml(white)} contre ${esc((white ? g.black : g.white).username)} <span class="muted">· ${jour(g.endTime)} · ${res}</span>`;
   }
 
   function reviewCard(d) {

@@ -7,6 +7,7 @@ import scoring from '../core/scoring.js';
 import classifyMod from '../core/classify.js';
 import phasesMod from '../core/phases.js';
 import { TIME_CLASSES } from './bilan-view.js';
+import { campHtml } from './bilan-view.js';
 
 const { selectExercises } = exMod;
 const { playUciLine, formatLine, frSan } = chessutil;
@@ -104,8 +105,8 @@ export function createExercises({ api, toast, getPlayer, openInGame }) {
     });
     cg.setAutoShapes([]);
     const opp = ex.opponent || {};
-    $('ex-top').innerHTML = `${ex.color === 'w' ? '⚫' : '⚪'} ${esc(opp.username || '?')} <span class="muted">(${opp.rating || '?'})</span>`;
-    $('ex-bottom').innerHTML = `${ex.color === 'w' ? '⚪' : '⚫'} ${esc(getPlayer())} <span class="muted">(${ex.elo || '?'})</span>`;
+    $('ex-top').innerHTML = `${campHtml(ex.color !== 'w')} ${esc(opp.username || '?')} <span class="muted">(${opp.rating || '?'})</span>`;
+    $('ex-bottom').innerHTML = `${campHtml(ex.color === 'w')} ${esc(getPlayer())} <span class="muted">(${ex.elo || '?'})</span>`;
     if (E.solution) cg.setAutoShapes([{ orig: ex.best.uci.slice(0, 2), dest: ex.best.uci.slice(2, 4), brush: 'green' }]);
   }
 

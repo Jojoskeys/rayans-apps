@@ -46,7 +46,7 @@ Pour savoir quel Mac vous avez : menu  › « À propos de ce Mac » › ligne �
 
 ## 4. Analyser une partie
 
-La profondeur d'analyse (22 par défaut) se règle dans **Réglages** ou dans la carte « Analyse en arrière-plan ».
+La profondeur d'analyse (22 par défaut) se règle dans **Réglages** ou dans « Analyse en arrière-plan » (à déplier dans le menu).
 
 
 1. Cliquez sur une partie dans l'historique, puis sur **Analyser** (environ 1 minute pour 25 coups ;
@@ -64,19 +64,19 @@ La profondeur d'analyse (22 par défaut) se règle dans **Réglages** ou dans la
 
 ## 5. Analyser plusieurs parties en arrière-plan
 
-1. Dans la carte **Analyse en arrière-plan**, choisissez le nombre de parties (les plus récentes non encore
+1. Dépliez **Analyse en arrière-plan** dans le menu, choisissez le nombre de parties (les plus récentes non encore
    analysées), éventuellement une cadence et une couleur, puis la **profondeur** : 22 est la référence ; 16 ou 18
    vont plusieurs fois plus vite mais trouvent un peu moins d'erreurs. Après quelques coups, l'application affiche
    la vitesse mesurée sur votre ordinateur et le temps restant.
 2. Cliquez sur **Ajouter à la file**. Les parties sont analysées une par une ; vous pouvez continuer à utiliser
-   l'application. Dans l'historique, « ⏳ en file » marque les parties en attente.
+   l'application. Dans l'historique, « en file » marque les parties en attente.
 3. **Pause** arrête le calcul (rien n'est perdu), **Reprendre** le relance, **Vider la file** retire tout
    (deux clics pour confirmer). Si vous fermez l'application, la file est gardée et revient en pause.
 4. **Analyser** sur une partie la fait passer en premier.
 
 ## 6. Bilan
 
-Cliquez sur l'onglet **Bilan** (en haut). Filtres : cadence, couleur, période, regroupement par mois, trimestre ou année.
+Cliquez sur l'onglet **Bilan** (la tour, dans le menu de gauche). Filtres : cadence, couleur, période, regroupement par mois, trimestre ou année.
 
 - **Elo de performance** : calculé sur vos résultats (gains, nulles, pertes) contre le classement de vos
   adversaires, pour toutes vos parties importées. Avec son intervalle de confiance à 95 % : plus il y a de parties,

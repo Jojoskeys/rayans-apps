@@ -8,27 +8,16 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">♞ Analyse Échecs</div>
-  <nav class="tabs" role="tablist" aria-label="Vue">
-    <button class="tab active" id="tab-partie" role="tab" aria-selected="true">Partie</button>
-    <button class="tab" id="tab-bilan" role="tab" aria-selected="false">Bilan</button>
-    <button class="tab" id="tab-exos" role="tab" aria-selected="false">Exercices</button>
-    <button class="tab" id="tab-coach" role="tab" aria-selected="false">Coach</button>
-  </nav>
-  <div class="engine" id="engine-badge">Moteur : démarrage…</div>
-  <button class="ghost" id="btn-settings" aria-expanded="false">Réglages</button>
-</header>
-<section id="settings" class="settings" hidden>
-  <label>Assouplissement sous 1400 Elo : <input type="range" id="set-leniency" min="0" max="50" step="5"> <span id="set-leniency-val"></span></label>
-  <label><input type="checkbox" id="set-cloud"> Consulter Lichess cloud-eval (positions connues)</label>
-  <label><input type="checkbox" id="set-tb"> Consulter la table de finales Lichess (≤ 7 pièces)</label>
-  <label>Profondeur d’analyse : <select id="set-depth" class="depth-select"></select> <span class="muted small">(nouvelles analyses et coups explorés ; une analyse déjà faite garde sa profondeur)</span></label>
-  <p class="muted">Les réglages de classement s’appliquent immédiatement, sans recalcul. MultiPV <b id="set-multipv"></b>. Données : <span id="set-datadir"></span></p>
-</section>
 <main class="layout">
   <aside class="sidebar">
-    <form id="import-form" class="card">
+    <header class="brand">Analyse Échecs</header>
+    <nav class="tabs" role="tablist" aria-label="Vue">
+      <button class="tab active" id="tab-partie" role="tab" aria-selected="true"><i class="pc knight" aria-hidden="true"></i>Partie</button>
+      <button class="tab" id="tab-bilan" role="tab" aria-selected="false"><i class="pc rook" aria-hidden="true"></i>Bilan</button>
+      <button class="tab" id="tab-exos" role="tab" aria-selected="false"><i class="pc queen" aria-hidden="true"></i>Exercices</button>
+      <button class="tab" id="tab-coach" role="tab" aria-selected="false"><i class="pc king" aria-hidden="true"></i>Coach</button>
+    </nav>
+    <form id="import-form">
       <label for="pseudo">Pseudo Chess.com</label>
       <div class="row">
         <input id="pseudo" autocomplete="off" spellcheck="false" placeholder="ex. MagnusCarlsen" required>
@@ -40,17 +29,20 @@
         <button type="button" class="ghost" id="btn-import-cancel">Interrompre</button>
       </div>
     </form>
-    <div class="card" id="queue-card">
-      <div class="card-title">Analyse en arrière-plan</div>
-      <form id="lot-form" class="lot">
-        <div class="row">Les <select id="lot-n" aria-label="Nombre de parties"><option>5</option><option selected>10</option><option>25</option><option>50</option><option>100</option><option>250</option></select> dernières parties non analysées</div>
-        <div class="row">
-          <select id="lot-cadence" aria-label="Cadence du lot"><option value="">Toutes cadences</option><option value="bullet">Bullet</option><option value="blitz">Blitz</option><option value="rapid">Rapide</option><option value="daily">Quotidienne</option></select>
-          <select id="lot-couleur" aria-label="Couleur du lot"><option value="">Deux couleurs</option><option value="w">Blancs</option><option value="b">Noirs</option></select>
-        </div>
-        <div class="row">Profondeur <select id="lot-depth" class="depth-select" aria-label="Profondeur d’analyse"></select> <button type="submit" id="btn-lot">Ajouter à la file</button></div>
-        <div id="lot-estim" class="muted small"></div>
-      </form>
+    <div class="queue" id="queue-card">
+      <details id="lot-details">
+        <summary>Analyse en arrière-plan</summary>
+        <form id="lot-form" class="lot">
+          <div class="row">Les <select id="lot-n" aria-label="Nombre de parties"><option>5</option><option selected>10</option><option>25</option><option>50</option><option>100</option><option>250</option></select> dernières non analysées</div>
+          <div class="lot-pair">
+            <select id="lot-cadence" aria-label="Cadence du lot"><option value="">Toutes cadences</option><option value="bullet">Bullet</option><option value="blitz">Blitz</option><option value="rapid">Rapide</option><option value="daily">Quotidienne</option></select>
+            <select id="lot-couleur" aria-label="Couleur du lot"><option value="">Deux couleurs</option><option value="w">Blancs</option><option value="b">Noirs</option></select>
+          </div>
+          <label class="row">Profondeur <select id="lot-depth" class="depth-select"></select></label>
+          <button type="submit" id="btn-lot">Ajouter à la file</button>
+          <div id="lot-estim" class="muted small"></div>
+        </form>
+      </details>
       <div id="queue-status" class="status" aria-live="polite"></div>
       <div class="progress" id="queue-progress" hidden><div></div></div>
       <div class="row" id="queue-actions" hidden>
@@ -59,14 +51,28 @@
         <button type="button" class="ghost" id="q-clear">Vider la file</button>
       </div>
     </div>
-    <div class="card list-card">
-      <div class="row between">
+    <div class="list-card">
+      <div class="list-tools">
         <select id="player-select" aria-label="Joueur"></select>
-        <input id="game-filter" placeholder="Filtrer (adversaire, cadence)…" aria-label="Filtrer les parties">
+        <input id="game-filter" type="search" placeholder="Filtrer…" title="Adversaire, cadence ou date" aria-label="Filtrer les parties">
       </div>
       <div id="game-count" class="muted small"></div>
       <ul id="games" class="games" aria-label="Historique des parties"></ul>
     </div>
+    <footer class="menu-foot">
+      <div class="engine" id="engine-badge">Moteur : démarrage…</div>
+      <button class="ghost" id="btn-settings" aria-expanded="false" aria-controls="settings">Réglages</button>
+    </footer>
+    <section id="settings" class="settings" aria-label="Réglages" hidden>
+      <label>Profondeur d’analyse <select id="set-depth" class="depth-select"></select></label>
+      <p class="muted small">Pour les nouvelles analyses et les coups explorés. Une analyse déjà faite garde sa profondeur.</p>
+      <label for="set-leniency">Assouplissement sous 1400 Elo</label>
+      <input type="range" id="set-leniency" min="0" max="50" step="5">
+      <span id="set-leniency-val" class="muted small"></span>
+      <label><input type="checkbox" id="set-cloud"> Consulter Lichess cloud-eval (positions connues)</label>
+      <label><input type="checkbox" id="set-tb"> Consulter la table de finales Lichess (7 pièces ou moins)</label>
+      <p class="muted small">Le classement des coups change tout de suite, sans recalcul. MultiPV <b id="set-multipv"></b>.<br>Données : <span id="set-datadir"></span></p>
+    </section>
   </aside>
   <section class="bilan" id="bilan" hidden>
     <div class="card row filters">

@@ -64,7 +64,7 @@ async function start() {
     minWidth: Math.min(1000, zone.width),
     minHeight: Math.min(680, zone.height),
     title: 'Analyse Échecs',
-    backgroundColor: '#1d1f24',
+    backgroundColor: '#15241e',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

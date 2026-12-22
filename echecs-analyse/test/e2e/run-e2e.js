@@ -214,6 +214,7 @@ async function main() {
   await page.selectOption('#lot-cadence', 'blitz');
   await page.selectOption('#lot-depth', '12');
   await page.waitForTimeout(500);
+  await page.click('#lot-details summary');
   await page.click('#btn-lot');
   await page.waitForSelector('#games li:has-text("en file")', { timeout: 10000 });
   const t3 = Date.now();

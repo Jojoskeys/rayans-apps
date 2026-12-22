@@ -7,7 +7,7 @@ import classifyMod from '../core/classify.js';
 import chessutil from '../core/chessutil.js';
 import { createExercises } from './exercices-view.js';
 import { createCoachView } from './coach-view.js';
-import { renderPerf, renderBilan, periodOptions, periodRange, TIME_CLASSES } from './bilan-view.js';
+import { renderPerf, renderBilan, periodOptions, periodRange, TIME_CLASSES, campHtml } from './bilan-view.js';
 
 const { formatScore, scoreWin } = scoring;
 const { buildClaudePrompt } = promptMod;
@@ -220,7 +220,7 @@ function renderEval() {
 function playerLine(color) {
   if (!S.game) return '';
   const p = color === 'w' ? S.game.white : S.game.black;
-  return `${color === 'w' ? '⚪' : '⚫'} ${esc(p.username)} <span class="muted">(${p.rating || '?'})</span>`;
+  return `${campHtml(color === 'w')} ${esc(p.username)} <span class="muted">(${p.rating || '?'})</span>`;
 }
 
 function renderPlayers() {
@@ -281,7 +281,7 @@ function renderSummary() {
       const n = p.counts[k].length;
       return `<button data-color="${c}" data-cat="${k}" ${n ? '' : 'disabled'} aria-label="${esc(CATEGORIES[k].label)} · ${n}"><span><span class="badge cat-${k}">${esc(CATEGORIES[k].symbol || ' ')}</span> ${esc(CATEGORIES[k].label)}</span><span>${n}</span></button>`;
     }).join('');
-    return `<div class="pl"><h3>${c === 'w' ? '⚪' : '⚫'} ${esc(p.username)}</h3>
+    return `<div class="pl"><h3>${campHtml(c === 'w')} ${esc(p.username)}</h3>
       <div class="acc" data-acc="${c}">${fmtAcc(p.accuracy)}</div>
       <div class="muted small">Précision · ${p.evaluatedMoves} coup(s) pris en compte${p.evaluatedMoves && p.evaluatedMoves < 10 ? ' (peu de coups : valeur indicative)' : ''}</div>
       ${estTxt}
@@ -508,26 +508,36 @@ function renderGames() {
   const me = (S.player || '').toLowerCase();
   const list = S.games.filter((g) => !f || `${g.white.username} ${g.black.username} ${g.timeClass} ${g.date}`.toLowerCase().includes(f));
   $('game-count').textContent = `${list.length} partie(s)${f ? ` sur ${S.games.length}` : ''}`;
+  if (!S.game) $('game-head').innerHTML = `<div class="muted">${S.games.length ? 'Choisissez une partie dans la liste pour la revoir.' : 'Entrez votre pseudo Chess.com dans le menu, puis importez vos parties.'}</div>`;
+  let mois = '';
   $('games').innerHTML = list.slice(0, 600).map((g) => {
     const white = g.white.username.toLowerCase() === me;
     const opp = white ? g.black : g.white;
-    let res = 'draw'; let txt = '½';
-    if (g.result === '1-0') { res = white ? 'win' : 'loss'; txt = white ? 'Gain' : 'Perte'; }
-    if (g.result === '0-1') { res = white ? 'loss' : 'win'; txt = white ? 'Perte' : 'Gain'; }
-    if (g.result === '1/2-1/2') txt = 'Nulle';
-    const d = g.endTime ? new Date(g.endTime * 1000).toLocaleDateString('fr-FR') : g.date;
+    let res = 'draw'; let txt = 'Nulle';
+    if (g.result === '1-0') { res = white ? 'win' : 'loss'; txt = white ? 'Gagné' : 'Perdu'; }
+    if (g.result === '0-1') { res = white ? 'loss' : 'win'; txt = white ? 'Perdu' : 'Gagné'; }
+    const date = g.endTime ? new Date(g.endTime * 1000) : null;
+    const d = date ? date.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }) : g.date;
+    const m = date ? date.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : 'Date inconnue';
+    const titre = m === mois ? '' : `<li class="mois">${esc(m)}</li>`;
+    mois = m;
     const queued = queuedIds().has(g.id);
-    const an = (g.analysis ? (g.analysis.complete ? ` · ✓ analysée${g.analysis.depth && g.analysis.depth !== settingsDepth() ? ` (prof. ${g.analysis.depth})` : ''}` : ' · analyse partielle') : '') + (queued ? ' · ⏳ en file' : '');
-    return `<li data-id="${esc(g.id)}" class="${g.id === S.gameId ? 'active' : ''}"><span class="opp">${white ? '⚪' : '⚫'} vs ${esc(opp.username)} (${opp.rating || '?'})</span><span class="res ${res}">${txt}</span>
-      <span class="meta">${esc(d)} · ${esc(g.timeClass || '')} · ${Math.ceil(g.plyCount / 2)} coups${an}</span></li>`;
+    const a = g.analysis;
+    const an = queued ? 'en file'
+      : a && a.complete ? (a.depth && a.depth !== settingsDepth() ? `✓ profondeur ${a.depth}` : '✓ analysée')
+        : a ? 'analyse partielle' : '';
+    const cadence = TIME_CLASSES[g.timeClass] || g.timeClass || '';
+    return `${titre}<li data-id="${esc(g.id)}" tabindex="0" class="${g.id === S.gameId ? 'active' : ''}">${campHtml(white)}<span class="opp">${esc(opp.username)} <span class="elo">${opp.rating || '?'}</span></span><span class="res ${res}">${txt}</span>
+      <span class="meta"><span>${esc(d)}, ${esc(cadence.toLowerCase())}, ${Math.ceil(g.plyCount / 2)} coups</span><span class="an">${an}</span></span></li>`;
   }).join('');
 }
 $('games').addEventListener('click', (e) => {
-  const li = e.target.closest('li');
+  const li = e.target.closest('li[data-id]');
   if (!li) return;
   if (S.view !== 'partie') setView('partie');
   openGame(li.dataset.id);
 });
+$('games').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.click(); });
 
 async function openGame(id, keepPly) {
   const r = await api(`/api/partie/${encodeURIComponent(id)}`);
@@ -774,9 +784,10 @@ function pollImport() {
 }
 
 // ---------- Réglages ----------
-$('btn-settings').addEventListener('click', () => {
-  const s = $('settings'); s.hidden = !s.hidden; $('btn-settings').setAttribute('aria-expanded', String(!s.hidden));
-});
+function toggleSettings(open) { $('settings').hidden = !open; $('btn-settings').setAttribute('aria-expanded', String(open)); }
+$('btn-settings').addEventListener('click', () => toggleSettings($('settings').hidden));
+document.addEventListener('click', (e) => { if (!$('settings').hidden && !e.target.closest('#settings, #btn-settings')) toggleSettings(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('settings').hidden) { e.stopPropagation(); toggleSettings(false); $('btn-settings').focus(); } }, true);
 function renderSettings() {
   const s = S.etat.settings;
   $('set-leniency').value = Math.round(s.leniency * 100);
@@ -807,16 +818,19 @@ for (const id of ['set-depth', 'lot-depth']) $(id).addEventListener('change', (e
 function updateBadge() {
   const eng = S.etat.engine;
   const rel = S.etat.stockfishRelease;
-  $('engine-badge').textContent = eng.available
-    ? `Moteur : ${eng.name} natif${rel ? ` (version stable officielle ${rel.tag})` : ''} · ${eng.threads} fil(s) · profondeur ${S.etat.settings.depth} · MultiPV ${S.etat.settings.multipv}`
-    : `Moteur indisponible : ${eng.error}`;
+  const b = $('engine-badge');
+  b.classList.toggle('ok', !!eng.available); b.classList.toggle('bad', !eng.available);
+  b.textContent = eng.available ? `${eng.name}, profondeur ${S.etat.settings.depth}` : `Moteur indisponible : ${eng.error}`;
+  b.title = eng.available
+    ? `${eng.name} natif${rel ? ` (version stable officielle ${rel.tag})` : ''} · ${eng.threads} fil(s) · profondeur ${S.etat.settings.depth} · MultiPV ${S.etat.settings.multipv}`
+    : b.textContent;
 }
 
 // ---------- Démarrage ----------
 async function init() {
   try {
     S.etat = await api('/api/etat');
-  } catch (e) { $('engine-badge').textContent = `Erreur : ${e.message}`; return; }
+  } catch (e) { $('engine-badge').textContent = `Erreur : ${e.message}`; $('engine-badge').classList.add('bad'); return; }
   renderSettings();
   const players = S.etat.players;
   if (players.length) { $('btn-import').textContent = 'Mettre à jour'; $('pseudo').value = players[0].username; }

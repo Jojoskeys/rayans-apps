@@ -7,6 +7,8 @@ const { performanceBy, gameRecord, periodKey } = perfMod;
 const { aggregateBilan, matchFilters } = bilanMod;
 const { PHASE_LABELS } = phasesMod;
 
+// Pastille du camp joué (dessinée en CSS : les emojis changent d'un système à l'autre).
+export const campHtml = (white) => `<i class="camp ${white ? 'w' : 'b'}" role="img" aria-label="${white ? 'Blancs' : 'Noirs'}"></i>`;
 export const TIME_CLASSES = { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapide', daily: 'Quotidienne', inconnue: 'Inconnue' };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (v, d = 1) => (v === null || v === undefined || !Number.isFinite(v) ? '—' : v.toFixed(d).replace('.', ','));
@@ -165,7 +167,7 @@ export function renderBilan(box, summaries, me, f, grain, matchingTotal) {
   const accVals = b.byPeriod.map((p) => ({ y: p.accuracy, lo: p.accuracyCI != null ? p.accuracy - p.accuracyCI : null, hi: p.accuracyCI != null ? p.accuracy + p.accuracyCI : null, tip: `${periodLabel(p.key)} : précision moyenne ${pct(p.accuracy)}${p.accuracyCI != null ? ` ± ${num(p.accuracyCI)}` : ''}, ${p.games} partie(s)` }));
   const gafVals = b.byPeriod.map((p) => ({ y: p.gaffesPerGame, tip: `${periodLabel(p.key)} : ${num(p.gaffesPerGame, 2)} gaffe(s) par partie (${p.gaffes} sur ${p.games} partie(s))` }));
   const phaseRows = b.byPhase.map((p) => `<tr><td>${esc(PHASE_LABELS[p.phase])}</td><td class="r">${p.games}</td><td class="r">${p.moves}</td><td class="r">${pct(p.accuracy)}</td><td class="r">${num(p.gaffesPer100, 1)}</td><td class="r">${num(p.erreursPer100, 1)}</td><td class="r">${num(p.imprecisionsPer100, 1)}</td></tr>`).join('');
-  const worst = b.worst.filter((w) => w.gaffes || w.erreurs).map((w) => `<li><button class="linkish" data-open="${esc(w.id)}">${new Date(w.endTime * 1000).toLocaleDateString('fr-FR')} · ${w.color === 'w' ? '⚪' : '⚫'} vs ${esc(w.opponent.username)} · ${esc(TIME_CLASSES[w.timeClass] || w.timeClass || '')} · ${w.score === 1 ? 'gain' : w.score === 0 ? 'perte' : 'nulle'}</button> <span class="muted">${w.gaffes} gaffe(s), ${w.erreurs} erreur(s), précision ${pct(w.accuracy, 0)}</span></li>`).join('');
+  const worst = b.worst.filter((w) => w.gaffes || w.erreurs).map((w) => `<li><button class="linkish" data-open="${esc(w.id)}">${new Date(w.endTime * 1000).toLocaleDateString('fr-FR')} · ${campHtml(w.color === 'w')} vs ${esc(w.opponent.username)} · ${esc(TIME_CLASSES[w.timeClass] || w.timeClass || '')} · ${w.score === 1 ? 'gain' : w.score === 0 ? 'perte' : 'nulle'}</button> <span class="muted">${w.gaffes} gaffe(s), ${w.erreurs} erreur(s), précision ${pct(w.accuracy, 0)}</span></li>`).join('');
   box.innerHTML = `${head}
     <div class="tiles">
       <div class="tile"><div class="tv">${o.games}</div><div class="tl">parties analysées<br><span class="muted">sur ${matchingTotal} correspondantes</span></div></div>
