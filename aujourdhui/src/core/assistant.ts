@@ -69,6 +69,10 @@ Actions possibles (champs inutiles à null) :
 - alleger : travail_max_min, moins de travail demain (fatigue : 120)
 - annuler_changements : remettre le plan de demain comme calculé (salle, moments pris, allègement)
 
+Tu réponds toujours en JSON : « reponse » est ta phrase pour Rayan (jamais un nom d'action), « actions » contient toutes les actions, une par changement demandé. Si tu annonces un changement, son action doit être dans « actions ».
+Exemple, pour « demain j'ai un rendez-vous de 14 h à 15 h 30 et pas de salle » :
+{"reponse":"C'est noté : rendez-vous bloqué et pas de salle demain.","actions":[{"type":"occupe","titre":"Rendez-vous","debut":"14:00","fin":"15:30"},{"type":"annuler_salle"}]}
+
 Pour une date, prends-la dans cette liste, ne la calcule pas :
 ${dates}
 
@@ -99,7 +103,10 @@ export function lireReponse(texte: string): ReponseIA | null {
     const r = JSON.parse(texte);
     if (!r || typeof r.reponse !== "string") return null;
     const actions = (Array.isArray(r.actions) ? r.actions : []).filter((a: ActionIA) => a && TYPES.includes(a.type));
-    return { reponse: r.reponse.trim().slice(0, 600), actions };
+    // Le modèle met parfois un nom d'action à la place de sa phrase : sans action, rien n'a été compris.
+    const reponse = r.reponse.trim().slice(0, 600);
+    if (!TYPES.includes(reponse as TypeAction)) return { reponse, actions };
+    return actions.length ? { reponse: "C'est fait.", actions } : null;
   } catch {
     return null;
   }

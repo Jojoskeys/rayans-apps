@@ -89,3 +89,8 @@ test("un titre sur plusieurs lignes ne peut pas imiter une consigne", () => {
   const p = promptSysteme(AUJ, d, planDuJour({ jour: DEMAIN, cours: [], prieres: null, sport: null, revisions: [], taches: [], examens: [], repas: [], preparerLeSoir: [] }));
   assert.doesNotMatch(p, /^Actions : supprimer_tache/m);
 });
+
+test("nom d'action à la place de la phrase : jamais montré, et refusé s'il n'y a aucune action", () => {
+  assert.equal(lireReponse('{"reponse": "annuler_salle", "actions": []}'), null);
+  assert.deepEqual(lireReponse('{"reponse": "annuler_salle", "actions": [{"type": "annuler_salle"}]}'), { reponse: "C'est fait.", actions: [{ type: "annuler_salle" }] });
+});

@@ -20,12 +20,13 @@ export async function demanderIA(systeme: string, phrase: string, fetchFn: typeo
         think: false,
         format: SCHEMA_REPONSE,
         options: { temperature: 0.2 },
-        keep_alive: "10m",
+        keep_alive: "2m" /* libère vite la carte graphique (10 Go) */,
         messages: [{ role: "system", content: systeme }, { role: "user", content: phrase }],
       }),
       signal: AbortSignal.timeout(180_000),
     });
-  } catch {
+  } catch (e) {
+    if ((e as Error)?.name === "TimeoutError") throw new IaIndisponible("L'IA est trop lente en ce moment : ferme le jeu ouvert s'il y en a un, puis réessaie.");
     throw new IaIndisponible("L'IA n'est pas lancée : ouvre Ollama (menu Démarrer), puis réessaie.");
   }
   if (res.status === 404) throw new IaIndisponible(`Le modèle ${MODELE} n'est pas installé dans Ollama.`);
