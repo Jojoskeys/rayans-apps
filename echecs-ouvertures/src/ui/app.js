@@ -4,6 +4,7 @@ import { Chess } from 'chess.js';
 import R from '../core/repertoire.js';
 import chessutil from '../core/chessutil.js';
 import scoring from '../core/scoring.js';
+import { creerApprendre } from './apprendre.js';
 
 const { playUciLine, formatLine, frSan, STANDARD_FEN } = chessutil;
 const { formatScore } = scoring;
@@ -35,7 +36,7 @@ function toast(msg, bad) {
 }
 function openLink(url) { if (window.bureau) window.bureau.ouvrirLien(url); else window.open(url, '_blank', 'noopener'); }
 
-const S = { player: null, view: 'rep', rep: null, drills: null, states: {}, list: [], idx: 0, cur: null, attempt: null, solution: false, firstDone: false, firstResult: null, busy: false };
+const S = { player: null, view: 'ap', rep: null, drills: null, states: {}, list: [], idx: 0, cur: null, attempt: null, solution: false, firstDone: false, firstResult: null, busy: false };
 
 function savePlayer(p) { if ((p || '').toLowerCase() !== S.player) S.rep = null; S.player = p ? p.toLowerCase() : null; try { localStorage.setItem('joueur', p || ''); } catch (e) { /* */ } }
 
@@ -59,12 +60,14 @@ const openingLine = (sans) => (sans.length ? formatLine(STANDARD_FEN, sans) : '(
 // ---------- Vues ----------
 function setView(v) {
   S.view = v;
-  $('view-rep').hidden = v !== 'rep'; $('view-ex').hidden = v !== 'ex';
-  $('tab-rep').classList.toggle('active', v === 'rep'); $('tab-ex').classList.toggle('active', v === 'ex');
-  $('tab-rep').setAttribute('aria-selected', v === 'rep'); $('tab-ex').setAttribute('aria-selected', v === 'ex');
-  if (v === 'rep') loadRep().catch((e) => toast(e.message, true));
+  for (const t of ['ap', 'rep', 'ex']) { $(`view-${t}`).hidden = v !== t; $(`tab-${t}`).classList.toggle('active', v === t); $(`tab-${t}`).setAttribute('aria-selected', String(v === t)); }
+  document.querySelector('.layout').dataset.vue = v;
+  if (v === 'ap') apprendre.ouvrir().catch((e) => toast(e.message, true));
+  else if (v === 'rep') loadRep().catch((e) => toast(e.message, true));
   else { cg.redrawAll(); loadDrills().catch((e) => toast(e.message, true)); }
 }
+const apprendre = creerApprendre({ api, toast });
+$('tab-ap').onclick = () => setView('ap');
 $('tab-rep').onclick = () => setView('rep');
 $('tab-ex').onclick = () => setView('ex');
 
@@ -188,8 +191,8 @@ function resetBoard() {
   cg.set({ fen: d.fen, orientation: orient, turnColor: c.turn() === 'w' ? 'white' : 'black', check: c.inCheck(), lastMove: prev, movable: { color: orient, dests: destsFor(d.fen) } });
   cg.setAutoShapes(S.solution ? solutionShapes(d) : []);
   const o = d.occurrences[0].opponent || {};
-  $('ex-top').innerHTML = `${d.color === 'w' ? '⚫' : '⚪'} <span class="muted">Adversaire${d.occurrences.length > 1 ? 's' : ''} :</span> ${esc(o.username || '?')}${d.occurrences.length > 1 ? ` <span class="muted">et ${d.occurrences.length - 1} autre(s)</span>` : ''}`;
-  $('ex-bottom').innerHTML = `${d.color === 'w' ? '⚪' : '⚫'} ${esc(S.player)}`;
+  $('ex-top').innerHTML = `<i class="camp ${d.color === 'w' ? 'b' : 'w'}"></i> <span class="muted">Adversaire${d.occurrences.length > 1 ? 's' : ''} :</span> ${esc(o.username || '?')}${d.occurrences.length > 1 ? ` <span class="muted">et ${d.occurrences.length - 1} autre(s)</span>` : ''}`;
+  $('ex-bottom').innerHTML = `<i class="camp ${d.color}"></i> ${esc(S.player)}`;
 }
 
 // Flèches : vert = meilleur coup de Stockfish, bleu = 2e choix s'il est presque aussi bon.
@@ -366,7 +369,8 @@ function pollAnalyse() {
 }
 
 function refresh() {
-  if (S.view === 'rep') loadRep().catch((e) => toast(e.message, true));
+  if (S.view === 'ap') apprendre.ouvrir().catch((e) => toast(e.message, true));
+  else if (S.view === 'rep') loadRep().catch((e) => toast(e.message, true));
   else loadDrills().catch((e) => toast(e.message, true));
 }
 
@@ -374,7 +378,7 @@ function refresh() {
 (async () => {
   try {
     const e = await api('/api/etat');
-    $('engine-badge').textContent = e.engine.available ? `Moteur : ${e.engine.name || 'Stockfish'}` : `Moteur indisponible : ${e.engine.error || ''}`;
+    $('engine-badge').textContent = e.engine.available ? `${e.engine.name || 'Stockfish'} est prêt` : `Moteur indisponible : ${e.engine.error || ''}`;
     $('an-depth').innerHTML = e.depths.map((d) => `<option value="${d}"${d === e.settings.depth ? ' selected' : ''}>${d}</option>`).join('');
     $('data-dir').textContent = `Données : ${e.dataDir} · version ${e.appVersion}`;
     let saved = '';

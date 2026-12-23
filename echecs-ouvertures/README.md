@@ -1,6 +1,21 @@
 # Rayan's Ouvertures
 
-Application de bureau (Electron) pour travailler **ses propres ouvertures** à partir de ses parties Chess.com.
+Application de bureau (Electron) pour apprendre une ouverture par cœur et travailler **ses propres ouvertures** à
+partir de ses parties Chess.com.
+
+## Apprendre : la Caro-Kann
+
+Onglet « Apprendre » : 7 chapitres, 108 lignes, 301 positions, avec **un coup principal** par position et une
+explication en français. On découvre une ligne coup par coup, on la joue de mémoire, ou on joue « tout mélangé ».
+Un autre bon coup est signalé comme jouable sans compter comme une faute ; une erreur montre sa punition, puis
+revient en fin de séance. Révision espacée : 1, 3, 7, 21, 60 jours.
+
+- Le cours s'écrit dans `src/cours/caro-kann.txt`. `npm run build:cours` vérifie qu'il y a une seule réponse par
+  position, une explication partout et une réponse à chaque coup blanc de la base lichess-org/chess-openings, puis
+  note tous les coups noirs avec Stockfish et écrit `data/cours-caro-kann.json`. L'app juge ensuite sans moteur.
+- L'avancement est gardé comme celui d'un joueur fictif `_cours` : la synchronisation iPhone le suit déjà.
+
+## Vos parties
 
 1. **Import** : entrez votre pseudo Chess.com ; les parties terminées sont récupérées par l'API publique
    (sans compte ni clé), mois par mois, comme dans Analyse Échecs.

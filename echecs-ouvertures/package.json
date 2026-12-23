@@ -9,6 +9,7 @@
   "private": true,
   "scripts": {
     "build:ui": "node scripts/build-ui.js",
+    "build:cours": "node scripts/build-cours.js",
     "fetch:stockfish": "node scripts/fetch-stockfish.js",
     "start": "npm run build:ui && electron .",
     "test": "node --test test/unit/*.test.js",

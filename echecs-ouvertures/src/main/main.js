@@ -61,7 +61,7 @@ async function start() {
     minWidth: 1000,
     minHeight: 680,
     title: "Rayan's Ouvertures",
-    backgroundColor: '#1d1f24',
+    backgroundColor: '#15241e',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

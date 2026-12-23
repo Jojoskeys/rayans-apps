@@ -121,3 +121,18 @@ test('parcours complet : import Chess.com simulé → analyse → répertoire �
     await s.close();
   }
 });
+
+test('cours : la réponse est enregistrée, sans créer de joueur visible ; clé invalide refusée', async () => {
+  const dir = tmp();
+  const s = await startServer({ dataDir: path.join(dir, 'donnees'), uiDir: path.join(dir, 'ui'), openingsFile: OPENINGS_FILE, engine: fakeEngine() });
+  try {
+    const headers = { Host: `127.0.0.1:${s.port}`, 'X-Jeton': s.token, 'Content-Type': 'application/json' };
+    const cle = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -';
+    const post = (body) => req(s.port, '/api/cours/reponse', { method: 'POST', headers, body: JSON.stringify(body) });
+    assert.equal((await post({ cle: '__proto__', reussi: true })).status, 400);
+    assert.equal((await post({ cle, reussi: 'oui' })).status, 400);
+    assert.equal(JSON.parse((await post({ cle, reussi: true })).body).etat.box, 1);
+    assert.equal(JSON.parse((await req(s.port, '/api/cours', { headers })).body).etats[cle].box, 1);
+    assert.deepEqual(JSON.parse((await req(s.port, '/api/joueurs', { headers })).body), []);
+  } finally { await s.close(); }
+});

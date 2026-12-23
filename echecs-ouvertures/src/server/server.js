@@ -17,6 +17,7 @@ const { createAnalyzer, DEPTHS, DEFAULT_SETTINGS } = require('./analyzer');
 const { createOpenings } = require('../core/openings');
 const { Chess } = require('../core/chessutil');
 const R = require('../core/repertoire');
+const C = require('../core/cours');
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
@@ -162,6 +163,15 @@ function startServer(opts) {
         store.saveDrillStates(u, states);
       }
       return send(res, 200, { correct: verdict.accepted, reason: verdict.reason, san: mv.san, score, state });
+    }
+    if (m === 'GET' && p === '/api/cours') return send(res, 200, { etats: store.loadDrillStates(C.JOUEUR_COURS) });
+    if (m === 'POST' && p === '/api/cours/reponse') {
+      const b = await readBody(req);
+      if (typeof b.cle !== 'string' || !C.CLE_RE.test(b.cle) || typeof b.reussi !== 'boolean') return send(res, 400, { error: 'Paramètres invalides' });
+      const etats = store.loadDrillStates(C.JOUEUR_COURS);
+      etats[b.cle] = C.repondre(etats[b.cle], b.reussi);
+      store.saveDrillStates(C.JOUEUR_COURS, etats);
+      return send(res, 200, { etat: etats[b.cle] });
     }
     return send(res, 404, { error: 'Route inconnue' });
   }

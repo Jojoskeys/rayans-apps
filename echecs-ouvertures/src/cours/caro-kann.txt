@@ -1,0 +1,148 @@
+# Cours « Caro-Kann » (Noirs). Lu par scripts/build-cours.js, qui vérifie chaque coup et note tous les coups avec Stockfish.
+# Format : « == id | nom | coups des Blancs | plan », « @nom = coups » (début réutilisable), « - nom de la ligne : coups ».
+# {…} explique le coup noir qui précède. Chaque position noire a UNE réponse et une explication, écrite une seule fois.
+
+@caro = e4 c6 {Tu prépares d5. Le pion c6 soutiendra le centre, et ton fou de cases blanches pourra encore sortir, ce qui n’est pas le cas dans la Française.}
+@d4 = @caro d4 d5 {Tu attaques e4 tout de suite. Les Blancs doivent choisir : avancer, échanger, défendre ou soutenir.}
+
+== avance | Variante d’avance | 3. e5 | Sors ton fou en f5 avant de jouer e6, puis attaque la base de la chaîne de pions blanche avec c5. Tes pièces vont en c6 et e7.
+@av = @d4 e5 Bf5 {Le coup clé : le fou sort avant e6, sinon il resterait enfermé derrière tes pions.}
+@court = @av Nf3 e6 {Tu consolides d5 et ouvres la voie au fou f8. Ton fou f5 est déjà dehors.} Be2 c5 {La poussée libératrice : tu attaques d4, la base de la chaîne blanche.}
+- Variante courte, 6. Fe3 et petit roque : @court Be3 cxd4 {Tu échanges au centre pour gagner du temps et ouvrir la colonne c.} Nxd4 Ne7 {Le cavalier va en e7 car f6 est contrôlé par le pion e5. Il soutient aussi f5.} O-O Nbc6 {Tu attaques d4 et e5, et tu finis le développement de l’aile dame.} Bb5 a6 {Tu forces le fou à se décider.} Bxc6+ bxc6 {Ton centre devient très solide et tu gardes la paire de fous.}
+- Variante courte, 6. Fe3 et 8. c4 : @court Be3 cxd4 Nxd4 Ne7 c4 Nbc6 {Tu développes en attaquant d4. Ne te presse pas de prendre en c4 : cela aiderait le fou blanc.} Qa4 a6 {Tu empêches un cavalier ou un fou blanc de venir en b5.}
+- Variante courte, 6. Fe3 et 8. Cd2 : @court Be3 cxd4 Nxd4 Ne7 Nd2 Nbc6 {Même plan : la pression monte sur d4 et e5.} N2f3 Be4 {Le fou s’installe au centre et vise le cavalier f3, qui protège d4 et e5.}
+- Variante courte, 6. 0-0 et 7. c3 : @court O-O Nc6 {Tu ajoutes un attaquant sur d4.} c3 cxd4 {Tu fixes le pion d4 : il restera une cible.} cxd4 Nge7 {L’autre cavalier vient en e7, d’où il peut aller en f5 ou c8.} Nc3 Be4 {Tu proposes l’échange d’un défenseur de d4.}
+- Variante courte, 6. 0-0 et 7. Fe3 : @court O-O Nc6 Be3 cxd4 {Tu ouvres le jeu pendant que les Blancs n’ont pas joué c4.} Nxd4 Nxd4 {Tu échanges : avec un peu moins d’espace, simplifier te va bien.} Bxd4 Ne7 {Le cavalier ira en c6 pour attaquer le fou d4.}
+- Variante courte, 6. c3 : @court c3 Nc6 {Tu gardes la tension et vises d4. Tu pourras prendre en d4 plus tard.}
+- Variante Tal, 4. h4 et 5. c4 : @av h4 h5 {À ne pas oublier ! Après 4…e6, 5. g4 puis h5 enfermerait ton fou. Avec h5, tu arrêtes g4.} c4 e6 {Tu soutiens d5.} Nc3 dxc4 {Tu cèdes le centre pour gagner la belle case d5 pour tes pièces.} Bxc4 Nd7 {Le cavalier prépare Cb6, qui attaque le fou et contrôle d5.} Bg5 Be7 {Tu proposes l’échange des fous pour finir ton développement.} Qd2 Qb6 {La dame attaque d4 et b2.}
+- Variante Tal, 5. Fg5 : @av h4 h5 Bg5 Qb6 {Le fou a quitté la défense de b2 : ta dame attaque b2 et d4.} Bd3 Bxd3 {Tu échanges ton fou contre le meilleur fou d’attaque des Blancs.} Qxd3 Qa6 {Tu proposes l’échange des dames : sans dames, l’espace blanc est moins dangereux.} Qxa6 Nxa6 {Finale confortable. Tu joueras e6, puis c5.}
+- Variante Tal, 5. Fd3 : @av h4 h5 Bd3 Bxd3 {Tu échanges les fous de cases blanches.} Qxd3 Qa5+ {Échec utile : la dame va ensuite en a6 pour s’échanger.} Nd2 e6 {Tu soutiens d5.} Nf3 Qa6 {Tu proposes l’échange des dames, comme prévu.}
+- Attaque Van der Wiel, 7. h4 : @av Nc3 e6 {Tu soutiens d5 avant que les pions blancs avancent.} g4 Bg6 {Le fou recule sur sa diagonale.} Nge2 c5 {À une attaque sur le côté, on répond au centre.} h4 h5 {Tu empêches h5, qui enfermerait ton fou.} Nf4 Bh7 {Tu sauves ton fou. Le pion h5 n’est pas le plus important.} Nxh5 Nc6 {Tu as donné un pion, mais tu attaques d4 et les pions blancs avancés sont fragiles.}
+- Attaque Van der Wiel, 7. Fe3 : @av Nc3 e6 g4 Bg6 Nge2 c5 Be3 Nc6 {Tu attaques d4 une fois de plus.} dxc5 Nxe5 {Tu prends le pion e5 : le centre blanc a disparu.}
+- Attaque Bayonet, 4. g4 : @av g4 Be4 {Tu provoques f3, qui affaiblit le roi blanc.} f3 Bg6 {Mission accomplie : le fou revient et f3 gêne le cavalier blanc.} h4 h5 {Tu empêches h5.} e6 Qd6 {Ne prends pas e6 trop vite. La dame menace un échec en g3, là où les Blancs se sont affaiblis.}
+- 4. Fd3 : @av Bd3 Bxd3 {Tu échanges ton fou contre le bon fou blanc : très bonne nouvelle pour toi.} Qxd3 e6 {Tes pions vont sur cases blanches sans regret : ce fou n’est plus là.} Nf3 Qa5+ {L’idée est d’amener la dame en a6.} Bd2 Qa6 {Tu proposes l’échange des dames.} Qxa6 Nxa6 {Finale facile à jouer : c5 viendra.}
+- 4. c3 : @av c3 e6 {Développement normal, d5 est solide.} Be2 c5 {Toujours la même poussée contre d4.} Be3 cxd4 {Tu échanges pour fixer le pion d4.} cxd4 Qb6 {La dame attaque b2, que le fou e3 ne défend plus, et vise d4.}
+- 4. c4 : @av c4 e6 {Tu soutiens d5 sans te presser.} Nc3 Ne7 {Le cavalier soutient d5 et vise f5 et c6.} Nf3 dxc4 {Maintenant que tu es prêt, tu libères la case d5.} Bxc4 Nd5 {Un cavalier superbe au centre : aucun pion blanc ne peut plus le chasser.}
+- 4. Ce2 : @av Ne2 e6 {Tu avances ton plan sans t’inquiéter pour le fou.} Ng3 Bg6 {Le fou recule et garde sa diagonale.} h4 h5 {Tu arrêtes h5.} Bd3 Bxd3 {Tu échanges les fous de cases blanches.} Qxd3 c5 {Et voilà la poussée habituelle.}
+- 4. f4 : @av f4 e6 {Tu soutiens d5.} Nf3 c5 {Tu attaques d4 pendant que les Blancs poussent des pions.} Be3 Qb6 {Tu attaques b2 et d4 en même temps.}
+- 4. Cd2 : @av Nd2 e6 {Développement normal.} Nb3 Nd7 {Les Blancs ont freiné c5 avec Cb3 : tu la prépares avec le cavalier.} Nf3 h6 {Tu gardes une case de repli en h7 pour ton fou.} Be2 c5 {La poussée arrive quand même.}
+- 4. b4 : @av b4 e6 {Tu ouvres la diagonale du fou f8, qui vise b4.} c3 a5 {Tu attaques aussitôt la chaîne b4-c3.}
+
+== classique | Variante classique | 3. Cc3 ou 3. Cd2 | Prends en e4, sors le fou en f5 puis en g6. Joue h6 contre h4, place Cd7, e6, Cgf6, roque, et cherche c5 plus tard.
+@cl = @d4 Nc3 dxe4 {Tu prends : après la reprise, ton fou c8 est libre de sortir.} Nxe4 Bf5 {Le fou sort en attaquant le cavalier e4 : tu gagnes un temps.}
+@cl2 = @d4 Nd2 dxe4 {3. Cd2 donne la même position que 3. Cc3 après l’échange en e4.} Nxe4 Bf5
+@clg = @cl Ng3 Bg6 {Le fou recule là où il reste actif et protège ton roque.}
+@clh = @clg h4 h6 {Obligatoire : sans h6, le pion h5 enfermerait ton fou.} Nf3 Nd7 {Tu empêches Ce5, qui attaquerait le fou g6.}
+@clp = @clh h5 Bh7 {Le fou a sa case de repli grâce à h6.} Bd3 Bxd3 {Tu échanges : moins de pièces, ta position solide te suffit.} Qxd3 e6 {Une forteresse : les pions c6 et e6 tiennent d5.}
+- Ligne principale, grand roque blanc : @clp Bd2 Ngf6 {Développement naturel, le cavalier vise e4.} O-O-O Be7 {Tu prépares le roque.} Kb1 O-O {Tu peux roquer court : ton roi y est bien défendu.} Ne4 Nxe4 {Tu échanges pour soulager ta position.} Qxe4 Nf6 {Tu attaques la dame et gagnes un temps.}
+- Ligne principale, 11. Ff4 : @cl2 Ng3 Bg6 h4 h6 Nf3 Nd7 h5 Bh7 Bd3 Bxd3 Qxd3 e6 Bf4 Qa5+ {Échec gênant : les Blancs doivent s’interposer et perdent du temps.} Bd2 Bb4 {Tu cloues le fou d2 et tu provoques c3.} c3 Be7 {Le fou revient : c3 prive les Blancs d’une bonne case.} c4 Qc7 {La dame rentre sur une bonne case, loin des menaces.}
+- 8. Fd3 sans h5 : @clh Bd3 Bxd3 {Même échange que dans la ligne principale.} Qxd3 e6 {Tu ouvres la diagonale du fou f8.} Bf4 Qa5+ {Même idée : l’échec dérange les Blancs.}
+- 7. h5 tout de suite : @clg h4 h6 h5 Bh7 {Rien n’a changé : le fou est à l’abri en h7.} Nf3 Nd7 {Tu empêches Ce5 et tu rejoins la ligne principale.}
+- 7. Ch3 : @clg h4 h6 Nh3 Bh7 {Tu évites Cf4, qui attaquerait ton fou en g6.}
+- 7. f4 : @clg h4 h6 f4 e6 {Tu contrôles f5 et développes ton fou f8.}
+- 6. Cf3 calme : @clg Nf3 Nd7 {Tu empêches Ce5.} Bd3 e6 {Tu laisses les Blancs échanger : hxg6 t’ouvrirait la colonne h.} O-O Ngf6 {Tu termines ton développement et tu roqueras.}
+- 6. Fc4 : @clg Bc4 e6 {Tu fermes la diagonale du fou c4 vers f7.} N1e2 Nf6 {Développement naturel.} Nf4 Bd6 {Le fou vise le cavalier f4 et prépare le roque.}
+- 6. Ch3 (Flohr) : @clg Nh3 Nf6 {Développement simple.} Nf4 e5 {Tu frappes au centre pendant que le roi blanc y est encore.}
+- 6. f4 (Maróczy) : @clg f4 e6 {Tu contrôles f5.} Nf3 Bd6 {Tu vises le pion f4.}
+- 6. C1e2 : @clg N1e2 e6 {Tu prépares le développement du fou f8.} Nf4 Bd6 {Tu attaques le cavalier f4.}
+- 5. Cc5 : @cl Nc5 b6 {Tu chasses le cavalier, qui attaquait b7.} Nb3 e6 {Les Blancs ont perdu du temps, tu te développes.} Nf3 Nf6 {Tout va bien : toutes tes pièces ont une bonne case.}
+- 5. Fd3, un pion offert : @cl Bd3 Qxd4 {Prends le pion : il est gratuit, ta dame n’est pas en danger.} Nf3 Qd8 {La dame rentre à la maison avec un pion de plus.}
+- 5. Df3 : @cl Qf3 e6 {Tu protèges ton fou f5 et développes l’autre.}
+- 5. Cg5 : @cl Ng5 Nf6 {Tu te développes et tu surveilles e4 et g4.}
+- Gambit 4. f3 : @d4 Nc3 dxe4 f3 exf3 {Accepte le gambit : tu as un pion et une position saine.} Nxf3 Nf6 {Développe-toi vite, c’est la bonne réponse à un gambit.} Bc4 Bf5 {Le fou sort avant e6, comme toujours dans la Caro-Kann.}
+- Gambit 4. Fc4 : @d4 Nc3 dxe4 Bc4 Nf6 {Tu protèges le pion e4.} f3 b5 {Tu chasses le fou avant qu’il devienne dangereux.} Bb3 e6 {Tu bloques la diagonale vers f7.}
+
+== echange | Variante d’échange | 3. exd5 | Structure simple : Cc6, Cf6, Fg4, e6 et Fd6. Plus tard, avance tes pions b5-b4 pour affaiblir c3.
+@ex = @d4 exd5 cxd5 {Reprends avec le pion c : la colonne c s’ouvre pour ta tour.}
+@exd = @ex Bd3 Nc6 {Tu attaques d4.} c3 Nf6 {Développement naturel, tu contrôles e4 et g4.}
+- 6. Ff4 et 7. Db3 (ligne principale) : @exd Bf4 Bg4 {Tu sors le fou avant e6 et tu gênes les Blancs.} Qb3 Qd7 {Tu défends b7 et tu gardes tout protégé.} Nd2 e6 {Le fou g4 est dehors, tu peux fermer la porte.} Ngf3 Bxf3 {Tu échanges un défenseur de d4 et e5.} Nxf3 Bd6 {Tu échanges le bon fou de cases noires des Blancs.} Bxd6 Qxd6 {Position égale. Ton plan : roque, puis Tab8 et b5-b4.}
+- 6. Ff4 et 7. Cf3, le pion b7 : @exd Bf4 Bg4 Nf3 e6 {Ton fou est sorti, tu soutiens d5.} Qb3 Bd6 {Ne défends pas b7 : prendre ce pion coûterait trop de temps aux Blancs.} Bxd6 Qxd6 {La dame reprend et regarde f4.} Qxb7 Rb8 {La tour gagne un temps sur la dame et attaque b2.} Qa6 Bxf3 {Tu casses le roque blanc. Ensuite, la tour prend en b2.}
+- 6. h3 : @exd h3 e5 {Les Blancs ont empêché Fg4 : tu en profites pour ouvrir le centre.} dxe5 Nxe5 {Ton cavalier est très actif et attaque le fou d3.} Nf3 Nxd3+ {Tu gagnes la paire de fous.} Qxd3 Bd6 {Tu te développes et prépares le roque.} O-O O-O {Tu as un pion isolé en d5, mais deux fous actifs.}
+- 6. Cf3 : @exd Nf3 Bg4 {Tu cloues le cavalier qui défend d4.} O-O e6 {Tu soutiens d5 et ouvres le fou f8.} Nbd2 Bd6 {Bonne case : le fou vise h2.}
+- 5. Cf3 : @ex Bd3 Nc6 Nf3 Bg4 {Tu cloues le cavalier et vises d4.} c3 e6 {Développement calme, tout est solide.}
+- 4. Cf3 et Fb5 : @ex Nf3 Nc6 {Le cavalier va sur sa meilleure case.} Bb5 e6 {Tu te développes sans craindre l’échange en c6.} O-O Bd6 {Tu prépares le roque.}
+- 4. Cf3 et c3 : @ex Nf3 Nc6 c3 Bg4 {Tu sors le fou avant e6.} Be2 e6 {Développement naturel.}
+- 4. Ff4 : @ex Bf4 Nc6 {Tu attaques d4.} c3 Nf6 {Tu contrôles e4.} Nf3 Bg4 {Le clouage habituel.} Nbd2 e6 {Tu prépares Fd6 pour échanger le fou f4.}
+- 4. Ff4 et Fd3 : @ex Bf4 Nc6 c3 Nf6 Bd3 Bg4
+- 4. c3 : @ex c3 Nc6 {Tu attaques d4.} Bf4 Nf6
+- 4. c3 et Fd3 : @ex c3 Nc6 Bd3 Nf6
+- 4. g4 : @ex g4 Nc6 {Pas de panique : tu attaques d4 et les pions blancs avancés resteront faibles.}
+
+== panov | Attaque Panov | 4. c4 après l’échange | Les Blancs auront souvent un pion isolé en d4. Bloque-le en d5 avec un cavalier, développe Fb4 et Cc6, puis roque.
+@pa = @ex c4 Nf6 {Tu défends d5 en te développant.}
+@pe = @pa Nc3 e6 {La réponse la plus solide : d5 est bien soutenu.}
+@pm = @pe Nf3 Bb4 {Tu cloues le cavalier c3, qui attaque d5.}
+- Ligne principale, 8. Fd2 : @pm cxd5 Nxd5 {Le cavalier bloque le pion isolé d4 et attaque c3.} Bd2 Nc6 {Tu attaques d4.} Bd3 O-O {Ton roi est à l’abri.} O-O Be7 {Le fou a fini son travail : il revient protéger le roi.}
+- Ligne principale, 8. Dc2 : @pm cxd5 Nxd5 Qc2 Nc6 {Tu attaques d4, qui manque de défenseurs.} Bd3 Ba5 {Tu gardes le clouage et évites a3.} a3 h6 {La dame et le fou visent h7 : tu enlèves cette idée avant de roquer.} O-O O-O {Ton roi est à l’abri. Ta cible reste le pion isolé d4.}
+- 7. Fd3 : @pm Bd3 dxc4 {Attends que le fou ait bougé pour prendre : il doit rejouer.} Bxc4 O-O {Roque avant tout.} O-O b6 {Tu prépares Fb7, sur la grande diagonale.} Bg5 Bb7 {Le fou contrôle d5 et e4.}
+- 7. Fg5 : @pm Bg5 h6 {Tu demandes au fou ce qu’il veut.} Bxf6 Qxf6 {Tu as la paire de fous et la dame est active.}
+- 6. c5 : @pe c5 Be7 {Tu te développes sans te presser.} Nf3 O-O {Roi à l’abri d’abord.} Bd3 b6 {Puis tu attaques la chaîne de pions blanche.}
+- 6. Fg5 : @pe Bg5 Be7 {Tu enlèves le clouage.} Nf3 O-O {Tu roques, d5 tient bien.}
+- 5. c5 : @pa c5 e5 {Les Blancs ont lâché la pression sur d5 : frappe au centre !} dxe5 Ne4 {Le cavalier central attaque c5 et vise f2.}
+- 5. cxd5 : @pa cxd5 Nxd5 {Tu reprends avec un cavalier très bien placé.} Nc3 Nc6 {Tu attaques d4.} Nf3 Bg4 {Tu cloues un défenseur de d4.}
+- 5. Cf3 : @pa Nf3 Nc6 {Tu attaques d4.} Nc3 Bg4 {Tu cloues le cavalier : d4 devient fragile.} cxd5 Nxd5 {Le cavalier reprend et bloque d4.}
+
+== fantaisie | Variante fantaisie | 3. f3 | Prends en e4, puis joue e5 aussitôt : f3 a affaibli la diagonale e1-h4 et le roi blanc.
+@fa = @d4 f3 dxe4 {Tu ouvres le jeu pour profiter de l’affaiblissement f3.}
+@fe = @fa fxe4 e5 {Le coup à retenir ! Tu attaques d4 et tu menaces un échec en h4.}
+- Ligne principale, 6. Fc4 : @fe Nf3 Bg4 {Tu cloues le cavalier qui défend d4 et e5. Ne prends pas d4 : 5…exd4 6. Fc4 donne une forte attaque aux Blancs.} Bc4 Nd7 {Tu protèges e5. Le sacrifice Fxf7+ suivi de Cxe5+ échoue : le cavalier d7 reprend.} O-O Ngf6 {Tu attaques e4.} c3 Bd6 {Tu soutiens e5 et prépares le roque.}
+- 6. c3 : @fe Nf3 Bg4 c3 Nd7 {Tu défends e5.} Bd3 Bd6 {Tu soutiens encore e5, puis Cgf6 et le roque.}
+- Piège : 5. dxe5 ? : @fe dxe5 Qh4+ {L’échec que f3 a permis !} g3 Qxe4+ {La dame attaque le roi ET la tour h1.} Qe2 Qxh1 {Tu gagnes la tour. N’échange surtout pas les dames.}
+- 5. Fe3 : @fe Be3 Qh4+ {Tu profites de la diagonale ouverte.} g3 Qxe4 {Tu gagnes un pion et attaques la tour h1.}
+- 4. Cc3 : @fa Nc3 exf3 {Un pion est un pion : prends-le.} Nxf3 Nf6
+
+== cavaliers | Deux cavaliers | 2. Cc3 puis 3. Cf3 | Sors le fou en g4, échange-le en f3, puis construis e6, Cf6 et Cbd7 : très solide.
+@c1 = @caro Nc3 d5 {Même idée que d’habitude : tu attaques e4.}
+@cv = @c1 Nf3 Bg4 {Tu cloues le cavalier. Attention, 3…dxe4 4. Cxe4 Ff5 5. Cg3 serait moins bon ici : Ce5 arrive vite.}
+@ch = @cv h3 Bxf3 {Tu échanges. Les Blancs ont deux fous, mais ta position est sans faiblesse.} Qxf3 e6 {Tu construis ton mur c6-d5-e6.}
+- 6. d4 : @ch d4 Nf6 {Tu attaques e4.} Bd3 dxe4 {Tu ouvres au bon moment.} Nxe4 Nxe4 {Tu échanges pour simplifier.} Qxe4 Nd7 {Ce cavalier ira en f6 en attaquant la dame.}
+- 6. g3 : @ch g3 Nf6 {Développement naturel.} Bg2 Nbd7 {Tes cavaliers se soutiennent.}
+- 6. d3 : @ch d3 Nf6 {Tu attaques e4.} Bd2 Nbd7 {Tout est solide. Ensuite Fd6 ou Fb4, puis le roque.}
+- 4. d4 : @cv d4 e6 {Tu soutiens d5, le fou est déjà dehors.} h3 Bxf3 {L’échange habituel.} Qxf3 Nf6
+- 4. exd5 : @cv exd5 cxd5 {Reprends avec le pion c.} h3 Bxf3 {Tu échanges le cavalier.} Qxf3 e6 {Défends d5 tout de suite ! 6…Cc6 ? perdrait le pion d5.}
+- 4. Fe2 : @cv Be2 e6 {Tu te développes calmement.} O-O Nf6 {Tu attaques e4.}
+- 3. exd5 : @c1 exd5 cxd5 {Reprends avec le pion c.} d4 Nc6 {Tu attaques d4.} Nf3 Bg4 {Le fou sort avant e6.}
+- 3. Df3 : @c1 Qf3 d4 {Tu gagnes de l’espace en attaquant le cavalier c3.} Bc4 Nf6 {Tu bloques la diagonale de la dame vers f7.}
+- 3. d4 : @c1 d4 dxe4
+- 3. d3 : @c1 d3 d4 {Tu gagnes un temps sur le cavalier.} Nce2 e5 {Tu prends tout le centre.}
+- 3. g4 : @c1 g4 d4 {Tu chasses le cavalier et prends l’espace.} Nce2 Bxg4 {Le pion g4 n’est pas défendu : ton fou c8 le prend.}
+- 3. h3 : @c1 h3 dxe4 {Les Blancs ont joué un coup lent : ouvre le jeu.} Nxe4 Nf6 {Tu te développes en attaquant le cavalier.}
+
+== rares | Coups rares des Blancs | 2. c4, 2. d3, 2. Cf3… | Réponds presque toujours d5, puis développe-toi simplement. Beaucoup de ces coups reviennent à une variante que tu connais.
+@c4 = @caro c4 d5 {Tu attaques le centre, comme d’habitude.}
+@c4e = @c4 exd5 cxd5 {Reprends avec le pion c.}
+@c4x = @c4e cxd5 Nf6 {Ne te presse pas avec la dame : le cavalier va reprendre d5.}
+- 2. c4, 5. Cc3 : @c4x Nc3 Nxd5 {Tu récupères le pion avec une bonne pièce au centre.} Nf3 Nc6 {Développement naturel.} d4 Bg4
+- 2. c4, 5. Fb5+ : @c4x Bb5+ Nbd7 {Tu pares l’échec en te développant. Tu reprendras d5 ensuite.} Nc3 a6 {Tu forces le fou à se décider.}
+- 2. c4, 5. Da4+ : @c4x Qa4+ Nbd7 {Tu pares l’échec. Le pion d5 finira par tomber.} Nc3 g6 {Tu prépares Fg7 et le roque, puis Cb6 pour reprendre d5.}
+- 2. c4, 3. cxd5 : @c4 cxd5 cxd5 {Tu reprends et attaques encore e4.} exd5 Nf6
+- 2. c4, 4. Db3 : @c4 cxd5 cxd5 Qb3 dxe4 {Le pion e4 n’est plus défendu : prends-le.}
+- 2. c4, 3. e5 : @c4 e5 d4 {Tu prends l’espace et tu gênes le développement blanc.}
+- 2. c4, 3. d4 : @c4 d4 dxe4 {Les Blancs ne peuvent pas reprendre tout de suite.} Nc3 Nf6 {Tu défends ton pion de plus.} f3 exf3 {Tu gardes l’avantage d’un pion.} Nxf3 Bg4 {Tu attaques d4 en clouant le cavalier.}
+- 2. c4, Panov par un autre chemin : @c4e d4 Nf6
+- 2. d3, attaque est-indienne : @caro d3 d5 {Tu prends ta part du centre.} Nd2 e5 {Les Blancs sont lents : prends tout le centre.} Ngf3 Bd6 {Tu protèges e5.} g3 Nf6 {Tu attaques e4.} Bg2 O-O {Roi à l’abri.} O-O Re8 {La tour soutient e5.}
+- 2. d3, 3. Cc3 : @caro d3 d5 Nc3 d4
+- 2. d3, 3. Cf3 : @caro d3 d5 Nf3 dxe4 {Tu proposes l’échange des dames, qui empêche les Blancs de roquer.}
+- 2. Cf3, 3. exd5 : @caro Nf3 d5 {Toujours le même coup.} exd5 cxd5 {Reprends avec le pion c.} Ne5 Nc6 {Tu attaques tout de suite le cavalier avancé.} d4 e6 {Tu soutiens d5 et prépares Fd6.}
+- 2. Cf3, 3. exd5 et 4. d4 : @caro Nf3 d5 exd5 cxd5 d4 Nc6
+- 2. Cf3, 3. e5 : @caro Nf3 d5 e5 Bg4 {Le fou sort avant e6 et cloue le cavalier.} d4 e6 {Tu soutiens d5.} Be2 c5 {Tu attaques la chaîne, comme dans l’avance.}
+- 2. Cf3, 3. d3 : @caro Nf3 d5 d3 dxe4 dxe4 Qxd1+ {Le roi blanc devra reprendre et ne pourra plus roquer.} Kxd1 Nf6 {Tu attaques e4. Finale très agréable.}
+- Piège 4. Cg5 : @caro Nf3 d5 d3 dxe4 Ng5 exd3 {Prends le pion, mais attention à la suite.} Bxd3 e5 {Surtout pas 5…Cf6 ?? : 6. Cxf7 ! Rxf7 7. Fg6+ gagne ta dame.}
+- 2. Cf3, 3. d4 : @caro Nf3 d5 d4 dxe4 {Le pion e4 n’est pas défendu.} Ng5 Nf6 {Tu gardes ton pion.} Bc4 e6 {Tu protèges f7.}
+- 2. Cf3, 3. Cc3 : @caro Nf3 d5 Nc3 Bg4
+- 2. f4 : @caro f4 d5 {Tu attaques e4.} e5 Bf5 {Comme dans l’avance : le fou d’abord.} Nf3 e6 {Puis le pion e6.} d4 c5
+- 2. Fc4 : @caro Bc4 d5 {Tu gagnes un temps sur le fou.} exd5 cxd5 {Tu attaques encore le fou.} Bb3 Nf6 {Développement naturel, d5 est protégé.} d4 Nc6 {Tu attaques d4.}
+- 2. Fc4, 3. Fb3 : @caro Bc4 d5 Bb3 dxe4 {Un pion gratuit.} Qh5 g6 {Tu pares la menace en f7 en attaquant la dame.}
+- 2. b3 : @caro b3 d5 {Tu attaques e4.} Bb2 dxe4 {Prends, tu seras un pion devant pour un moment.} Nc3 Nf6 {Tu défends e4.} Qe2 Bf5 {Tu défends e4 encore une fois.}
+- 2. Ce2, 3. e5 et Cg3 : @caro Ne2 d5 {Le même coup, encore.} e5 Bf5 {Le fou sort d’abord.} Ng3 Bg6 {Il recule en restant actif.}
+- 2. Ce2, 4. d4 : @caro Ne2 d5 e5 Bf5 d4 e6
+- 2. Dh5 : @caro Qh5 Nf6 {La seule fois où tu ne joues pas d5 : tu gagnes d’abord un temps sur la dame.}
+- 2. b4, 3. e5 : @caro b4 d5 {Tu occupes le centre.} e5 Bf5 {Le fou sort d’abord.} d4 e6
+- 2. b4, 3. b5 : @caro b4 d5 b5 dxe4 {Prends : les Blancs perdent du temps avec leur pion b.} bxc6 Nxc6 {Tu te développes avec un pion de plus.}
+- 2. g4, 3. Fg2 : @caro g4 d5 {Tu attaques e4 et ouvres la diagonale vers g4.} Bg2 Nf6 {Tu attaques e4 et g4 en même temps.} e5 Nxg4 {Un pion gratuit.}
+- 2. g4, 3. Cc3 : @caro g4 d5 Nc3 d4
+- 3. Fd3 : @d4 Bd3 dxe4 {Tu échanges au centre.} Bxe4 Nf6 {Tu gagnes un temps sur le fou.} Bf3 Bf5 {Développement actif.}
+- 3. Fe3 (gambit) : @d4 Be3 dxe4 {Le pion est à prendre.} Nd2 Nf6 {Tu défends e4.}
+- 3. c4 : @d4 c4 dxe4
+- 3. De2 : @d4 Qe2 dxe4 {Tu échanges au centre.} Qxe4 Nf6 {Tu gagnes un temps sur la dame.}
+- 3. Cf3 : @d4 Nf3 dxe4

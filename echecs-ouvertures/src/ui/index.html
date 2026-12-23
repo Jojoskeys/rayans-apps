@@ -8,16 +8,16 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">♞ Rayan's Ouvertures</div>
-  <nav class="tabs" role="tablist" aria-label="Vue">
-    <button class="tab active" id="tab-rep" role="tab" aria-selected="true">Répertoire</button>
-    <button class="tab" id="tab-ex" role="tab" aria-selected="false">Entraînement</button>
-  </nav>
-  <div class="engine" id="engine-badge">Moteur : démarrage…</div>
-</header>
-<main class="layout">
+<main class="layout" data-vue="ap">
   <aside class="sidebar">
+    <header class="brand">Rayan's Ouvertures</header>
+    <nav class="tabs" role="tablist" aria-label="Vue">
+      <button class="tab active" id="tab-ap" role="tab" aria-selected="true"><span class="cg-wrap pc" aria-hidden="true"><piece class="black pawn"></piece><piece class="white pawn"></piece></span>Apprendre</button>
+      <button class="tab" id="tab-rep" role="tab" aria-selected="false"><span class="cg-wrap pc" aria-hidden="true"><piece class="black rook"></piece><piece class="white rook"></piece></span>Répertoire</button>
+      <button class="tab" id="tab-ex" role="tab" aria-selected="false"><span class="cg-wrap pc" aria-hidden="true"><piece class="black knight"></piece><piece class="white knight"></piece></span>Entraînement</button>
+    </nav>
+    <div class="ap-carte" id="ap-carte"></div>
+    <div class="parties">
     <form id="import-form" class="card">
       <label for="pseudo">Pseudo Chess.com</label>
       <div class="row">
@@ -43,13 +43,23 @@
       <div class="progress" id="an-progress" hidden><div></div></div>
     </div>
     <div class="muted small" id="data-dir"></div>
+    </div>
+    <footer class="menu-foot"><div class="engine" id="engine-badge">Moteur : démarrage…</div></footer>
   </aside>
 
-  <section id="view-rep" class="view">
+  <section id="view-ap" class="view ap-view">
+    <div class="board-col">
+      <div class="player-line" id="ap-titre"></div>
+      <div class="board-wrap"><div id="ap-board"></div></div>
+    </div>
+    <div class="ap-side" id="ap-panel" aria-live="polite"></div>
+  </section>
+
+  <section id="view-rep" class="view" hidden>
     <div class="card" id="rep-summary"></div>
     <div class="rep-cols">
-      <div><h2>⚪ Avec les Blancs</h2><div id="rep-w" class="rep-list"></div></div>
-      <div><h2>⚫ Avec les Noirs</h2><div id="rep-b" class="rep-list"></div></div>
+      <div><h2><i class="camp w"></i> Avec les Blancs</h2><div id="rep-w" class="rep-list"></div></div>
+      <div><h2><i class="camp b"></i> Avec les Noirs</h2><div id="rep-b" class="rep-list"></div></div>
     </div>
   </section>
 

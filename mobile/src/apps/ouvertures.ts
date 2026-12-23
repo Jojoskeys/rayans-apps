@@ -12,6 +12,8 @@ import R from "../../../echecs-ouvertures/src/core/repertoire.js";
 // @ts-expect-error module CommonJS sans types
 import O from "../../../echecs-ouvertures/src/core/openings.js";
 // @ts-expect-error module CommonJS sans types
+import C from "../../../echecs-ouvertures/src/core/cours.js";
+// @ts-expect-error module CommonJS sans types
 import I from "../../../echecs-ouvertures/src/server/importer.js";
 // @ts-expect-error module CommonJS sans types
 import A from "../../../echecs-ouvertures/src/server/analyzer.js";
@@ -166,7 +168,7 @@ async function route(path: string, query: URLSearchParams, body: Obj | null): Pr
   switch (path) {
     case "/api/etat": {
       const mine = localStore.listPlayers();
-      const fromPc = Object.keys(pub.players ?? {}).filter((k) => !mine.some((p) => p.key === k)).map((k) => ({ username: pub.players[k].username ?? k, key: k, lastImport: null }));
+      const fromPc = Object.keys(pub.players ?? {}).filter((k) => k !== C.JOUEUR_COURS && !mine.some((p) => p.key === k)).map((k) => ({ username: pub.players[k].username ?? k, key: k, lastImport: null }));
       return json({
         appVersion: "mobile", engine: { available: true, name: engine.name }, stockfishRelease: null,
         settings: localStore.loadSettings(), depths: A.DEPTHS,
@@ -222,6 +224,16 @@ async function route(path: string, query: URLSearchParams, body: Obj | null): Pr
     }
     case "/api/exercices":
       return json({ drills: isLocal ? (await local()).drillsFor(u) : player?.drills ?? [], states: localStore.loadDrillStates(u) });
+    case "/api/cours":
+      return json({ etats: localStore.loadDrillStates(C.JOUEUR_COURS) });
+    case "/api/cours/reponse": {
+      const cle = String(body?.cle ?? "");
+      if (!C.CLE_RE.test(cle)) return json({ error: "Paramètres invalides" }, 400);
+      const etats = localStore.loadDrillStates(C.JOUEUR_COURS);
+      etats[cle] = C.repondre(etats[cle], !!body?.reussi);
+      localStore.saveDrillStates(C.JOUEUR_COURS, etats);
+      return json({ etat: etats[cle] });
+    }
     case "/api/exercices/reponse": {
       const drills: Obj[] = isLocal ? (await local()).drillsFor(u) : player?.drills ?? [];
       const d = drills.find((x) => x.id === body?.id);
@@ -264,11 +276,16 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
 // Mise en page téléphone : une colonne, le pseudo et l'analyse en haut.
 const css = document.createElement("style");
 css.textContent = `
-  .topbar { flex-wrap: wrap; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; }
   .engine { display: none !important; }
-  .layout { display: block; height: auto; padding: 10px; }
-  .sidebar { margin-bottom: 10px; }
-  .ex-view { grid-template-columns: 1fr; }
+  .layout { display: block; height: auto; padding: 0; }
+  .sidebar { padding-top: env(safe-area-inset-top); border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+  .ap-carte { max-height: none; }
+  /* La table de tournoi garde ses couleurs, quels que soient le thème et la couleur choisis pour l'accueil. */
+  html:root:root body { --accent: #e3c08a; background: var(--bg) !important; color: var(--text); }
+  .menu-foot { display: none; }
+  .view { padding: 10px 10px 100px; }
+  .ap-session .ap-carte, .ap-session .brand { display: none; }
+  .ex-view, .ap-view { grid-template-columns: 1fr; }
   .board-wrap { max-width: 100%; }
   .rep-cols { grid-template-columns: 1fr; }
   input, select { font-size: 16px; }`;
