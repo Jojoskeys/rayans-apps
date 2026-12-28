@@ -1,9 +1,0 @@
-# Version d'essai et verrous de Studio
-SakuraClash-essais.rbxlx
-*.lock
-films/**/*.mp4
-films/**/*.wav
-films/**/*.png
-films/prises/
-films/**/__pycache__/
-films/**/qa/

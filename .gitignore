@@ -14,3 +14,6 @@ blender/cartes/**/*.blend1
 blender/cartes/**/textures/
 blender/cartes/**/*.exr
 blender/cartes/**/*.hdr
+
+# Jeu gardé hors du dépôt public
+/sakura-clash/
