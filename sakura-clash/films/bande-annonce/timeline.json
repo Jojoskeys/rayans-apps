@@ -1,0 +1,340 @@
+{
+ "meta": {
+  "w": 1920,
+  "h": 1080,
+  "fps": 60,
+  "dur": 40.8,
+  "clock": "music",
+  "register": "kinetic",
+  "loop": false,
+  "bpm": 100,
+  "meter": "4/4",
+  "bars": 17,
+  "t0": 0,
+  "grid": "designed",
+  "hookWaiver": "ouverture à froid demandée : la défaite d'abord, l'accroche à 2,5 s"
+ },
+ "objects": [
+  {
+   "id": "homura",
+   "role": "hero",
+   "what": "Homura, battu puis vainqueur"
+  },
+  {
+   "id": "soleil",
+   "role": "constant",
+   "what": "soleil couchant"
+  }
+ ],
+ "scenes": [
+  {
+   "id": "defaite",
+   "start": 0,
+   "end": 2.4,
+   "beats": {
+    "ko": 1.2
+   },
+   "cueRef": {
+    "ko": "temps 2"
+   },
+   "transitionOut": {
+    "type": "cut",
+    "dur": 0,
+    "why": "il tombe, puis se relève",
+    "bridge": "homura"
+   }
+  },
+  {
+   "id": "arene",
+   "start": 2.4,
+   "end": 7.2,
+   "beats": {
+    "entree": 2.4
+   },
+   "cueRef": {
+    "entree": "temps 4"
+   },
+   "transitionOut": {
+    "type": "cut",
+    "dur": 0,
+    "why": "de l'arène à l'entraînement",
+    "bridge": "homura"
+   }
+  },
+  {
+   "id": "dojo",
+   "start": 7.2,
+   "end": 9.6,
+   "beats": {
+    "coup": 7.2
+   },
+   "cueRef": {
+    "coup": "temps 12"
+   },
+   "transitionOut": {
+    "type": "cut",
+    "dur": 0,
+    "why": "ce qu'il a appris",
+    "bridge": "homura"
+   }
+  },
+  {
+   "id": "homura",
+   "start": 9.6,
+   "end": 14.4,
+   "beats": {
+    "un": 10.8,
+    "deux": 13.2
+   },
+   "cueRef": {
+    "un": "temps 18",
+    "deux": "temps 22"
+   },
+   "transitionOut": {
+    "type": "cut",
+    "dur": 0,
+    "why": "combattant suivant",
+    "bridge": "homura"
+   }
+  },
+  {
+   "id": "shiden",
+   "start": 14.4,
+   "end": 19.2,
+   "beats": {
+    "un": 15.6,
+    "deux": 18.0
+   },
+   "cueRef": {
+    "un": "temps 26",
+    "deux": "temps 30"
+   },
+   "transitionOut": {
+    "type": "cut",
+    "dur": 0,
+    "why": "combattant suivant",
+    "bridge": "homura"
+   }
+  },
+  {
+   "id": "setsu",
+   "start": 19.2,
+   "end": 24.0,
+   "beats": {
+    "un": 20.4,
+    "deux": 22.8
+   },
+   "cueRef": {
+    "un": "temps 34",
+    "deux": "temps 38"
+   },
+   "transitionOut": {
+    "type": "cut",
+    "dur": 0,
+    "why": "combattant suivant",
+    "bridge": "homura"
+   }
+  },
+  {
+   "id": "kage",
+   "start": 24.0,
+   "end": 28.8,
+   "beats": {
+    "un": 25.2,
+    "deux": 27.6
+   },
+   "cueRef": {
+    "un": "temps 42",
+    "deux": "temps 46"
+   },
+   "transitionOut": {
+    "type": "cut",
+    "dur": 0,
+    "why": "tous à la fois",
+    "bridge": "homura"
+   }
+  },
+  {
+   "id": "montee",
+   "start": 28.8,
+   "end": 32.4,
+   "beats": {
+    "a": 28.8,
+    "b": 30.0,
+    "c": 30.6,
+    "d": 31.2,
+    "e": 31.5,
+    "f": 31.8,
+    "g": 32.1
+   },
+   "cueRef": {
+    "a": "temps 48",
+    "b": "temps 50",
+    "c": "temps 51",
+    "d": "temps 52",
+    "e": "temps 52",
+    "f": "temps 53",
+    "g": "temps 54"
+   },
+   "transitionOut": {
+    "type": "cut",
+    "dur": 0,
+    "why": "tout s'arrête",
+    "bridge": "homura"
+   }
+  },
+  {
+   "id": "eveil",
+   "start": 32.4,
+   "end": 33.6,
+   "beats": {
+    "eveil": 33.0
+   },
+   "cueRef": {
+    "eveil": "temps 55"
+   },
+   "transitionOut": {
+    "type": "cut",
+    "dur": 0,
+    "why": "il est prêt",
+    "bridge": "homura"
+   }
+  },
+  {
+   "id": "ultime",
+   "start": 33.6,
+   "end": 36.0,
+   "beats": {
+    "choc": 34.8
+   },
+   "cueRef": {
+    "choc": "temps 58"
+   },
+   "transitionOut": {
+    "type": "cut",
+    "dur": 0,
+    "why": "le nom du jeu",
+    "bridge": "homura"
+   }
+  },
+  {
+   "id": "titre",
+   "start": 36.0,
+   "end": 40.8,
+   "beats": {
+    "gong": 36.0
+   },
+   "cueRef": {
+    "gong": "temps 60"
+   },
+   "transitionOut": {
+    "type": "cut",
+    "dur": 0,
+    "why": "fin",
+    "bridge": "homura"
+   }
+  }
+ ],
+ "cuts": [
+  2.4,
+  7.2,
+  9.6,
+  12.0,
+  14.4,
+  16.8,
+  19.2,
+  21.6,
+  24.0,
+  26.4,
+  28.8,
+  30.0,
+  30.6,
+  31.2,
+  31.5,
+  31.8,
+  32.1,
+  32.4,
+  33.6,
+  36.0
+ ],
+ "hero": {
+  "t": 34.8,
+  "what": "Soleil Levant, K.O."
+ },
+ "silences": [
+  {
+   "from": 32.5,
+   "to": 32.95
+  }
+ ],
+ "texts": [
+  {
+   "id": "accroche",
+   "text": "EN TROIS MINUTES, DEVIENS CELUI QU'ON REDOUTE",
+   "from": 2.6,
+   "to": 7.1,
+   "role": "hook",
+   "px": 92
+  },
+  {
+   "id": "robots",
+   "text": "Adversaires : robots",
+   "from": 2.6,
+   "to": 7.1,
+   "px": 48
+  },
+  {
+   "id": "dojo",
+   "text": "APPRENDS EN SIX GESTES",
+   "from": 7.3,
+   "to": 9.5,
+   "px": 92
+  },
+  {
+   "id": "homura",
+   "text": "HOMURA feu",
+   "from": 9.7,
+   "to": 14.3,
+   "px": 120
+  },
+  {
+   "id": "shiden",
+   "text": "SHIDEN foudre",
+   "from": 14.5,
+   "to": 19.1,
+   "px": 120
+  },
+  {
+   "id": "setsu",
+   "text": "SETSU glace",
+   "from": 19.3,
+   "to": 23.9,
+   "px": 120
+  },
+  {
+   "id": "kage",
+   "text": "KAGE ombre",
+   "from": 24.1,
+   "to": 28.7,
+   "px": 120
+  },
+  {
+   "id": "titre",
+   "text": "SAKURA CLASH",
+   "from": 36.1,
+   "to": 40.7,
+   "role": "term",
+   "px": 250
+  },
+  {
+   "id": "appel",
+   "text": "ENTRE DANS LE SANCTUAIRE",
+   "from": 36.8,
+   "to": 40.7,
+   "px": 72
+  }
+ ],
+ "terms": [
+  "SAKURA CLASH"
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "name": "SakuraClash-essais",
+ "tree": {
+  "$className": "DataModel",
+  "ReplicatedStorage": {
+   "Shared": {
+    "$path": "src/shared"
+   },
+   "Plans": {
+    "$path": "essais/Plans.luau"
+   }
+  },
+  "ServerScriptService": {
+   "Server": {
+    "$path": "src/server"
+   },
+   "$properties": {
+    "LoadStringEnabled": true
+   },
+   "Essai": {
+    "$path": "essais/Essai.server.luau"
+   },
+   "Plateau": {
+    "$path": "essais/Plateau.server.luau"
+   }
+  },
+  "Players": {
+   "$properties": {
+    "CharacterAutoLoads": false,
+    "RespawnTime": 3
+   }
+  },
+  "StarterPlayer": {
+   "$properties": {
+    "CameraMaxZoomDistance": 24,
+    "CameraMinZoomDistance": 8,
+    "EnableMouseLockOption": true
+   },
+   "StarterPlayerScripts": {
+    "Client": {
+     "$path": "src/client"
+    },
+    "Plateau": {
+     "$path": "essais/Plateau.client.luau"
+    }
+   }
+  },
+  "Workspace": {
+   "$properties": {
+    "FallenPartsDestroyHeight": -200,
+    "StreamingEnabled": false
+   }
+  },
+  "Lighting": {
+   "$properties": {
+    "ClockTime": 17.6,
+    "Technology": "Future"
+   }
+  },
+  "ServerStorage": {
+   "EssaiCombat": {
+    "$path": "essais/combat.luau"
+   },
+   "EssaiSaisons": {
+    "$path": "essais/saisons.luau"
+   }
+  }
+ }
+}
