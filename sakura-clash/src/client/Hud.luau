@@ -68,6 +68,10 @@ local slots = {}
 for i = 1, 4 do slots[i] = slot("Skill" .. i, 78) Hud.buttons[i] = slots[i].b end
 local names = {}
 for i = 1, 4 do names[i] = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.fromOffset(86, 28), TextSize = 13, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, FontFace = U.bold, ZIndex = 3, Parent = slots[i].b }, { U.outline(1.5) }) end
+-- place de chaque technique dans un combo
+local ROLE = { start = { T("DÉPART", "STARTER"), Color3.fromRGB(120, 230, 150) }, ext = { T("RELANCE", "EXTENDER"), U.gold }, fin = { T("FIN", "FINISHER"), U.red }, spec = { T("SPÉCIAL", "SPECIAL"), U.dim } }
+local roles = {}
+for i = 1, 4 do roles[i] = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(1, 0, 0, 13), TextSize = 11, FontFace = U.bold, ZIndex = 3, Parent = slots[i].b }, { U.outline(1.5) }) end
 local extra = { dash = slot("Dash", 62, "»"), awaken = slot("Awaken", 62, "覚") }
 local thumb = { m1 = slot("M1", 104, "拳"), block = slot("Block", 70, "守") }
 for k, s in extra do Hud.buttons[k] = s.b end
@@ -143,7 +147,8 @@ shout.UIStroke.Transparency, under.UIStroke.Transparency = 1, 1
 local combo = new("TextLabel", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -40, 0.5, 0), Size = UDim2.fromOffset(260, 80), TextXAlignment = Enum.TextXAlignment.Right, FontFace = U.title, TextSize = 60, TextColor3 = U.gold, RichText = true, Visible = false, Parent = gui }, { U.outline(3) })
 combo.UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 local comboN, comboD, comboAt = 0, 0, 0
-function Hud.combo(dmg)
+function Hud.combo(dmg, tag, v)
+	Hud.route(tag, v)
 	comboN, comboD = (now() - comboAt > 1.4) and 1 or comboN + 1, (now() - comboAt > 1.4) and dmg or comboD + dmg
 	comboAt = now()
 	if comboN < 2 then return end
@@ -151,6 +156,54 @@ function Hud.combo(dmg)
 	combo.Text = string.format('%d <font size="24" color="#FAF2E8">%s · %d</font>', comboN, T("COUPS", "HITS"), math.round(comboD))
 	combo.TextSize = 78
 	tween(combo, 0.16, { TextSize = 60 }, Enum.EasingStyle.Back)
+end
+-- Carnet de combos du dojo : les suites à essayer, qui s'allument au fur et à mesure.
+local book = new("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 60), Size = UDim2.fromOffset(330, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 0.2, Visible = false, Parent = gui }, { corner(12), U.stroke(U.sakura, 2, 0.4), new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 12) }), new("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }) })
+local routes, routeId, routeFoe = {}, nil, nil
+local WORD = { tilt = "↑", slam = "↓", launch = "↑↑", air = "↓↓" }
+local function chip(parent, i, text, color)
+	return new("TextLabel", { LayoutOrder = i, Size = UDim2.fromOffset(28, 28), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0.6, BackgroundColor3 = U.ink, Text = text, TextColor3 = color, FontFace = U.bold, TextSize = 17, Parent = parent }, { corner(6), new("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }), U.stroke(color, 1.5, 0.5) })
+end
+local function writeBook(id)
+	routeId, routes = id, {}
+	for _, c in book:GetChildren() do if c:IsA("GuiObject") then c:Destroy() end end
+	new("TextLabel", { LayoutOrder = 0, Size = UDim2.new(1, 0, 0, 24), Text = T("COMBOS À TROUVER", "COMBOS TO FIND"), TextXAlignment = Enum.TextXAlignment.Left, FontFace = U.title, TextSize = 20, TextColor3 = U.sakura, Parent = book })
+	new("TextLabel", { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 34), Text = T("Mannequin rouge : ton combo tient. Flèche : saut + coup.", "Red dummy: your combo holds. Arrow: jump + hit."), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextSize = 14, TextColor3 = U.dim, Parent = book })
+	for n, seq in Config.Routes[id] or {} do
+		local row = new("Frame", { LayoutOrder = n + 1, Size = UDim2.new(1, 0, 0, 28), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = book }, { new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Wraps = true, Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }) })
+		local r = { seq = seq, at = 1, n = 0, chips = {} }
+		for i, x in seq do
+			local s = type(x) == "string" and tonumber(string.match(x, "^s(%d)$"))
+			local ro = s and ROLE[Config.Roster[id].skills[s].role]
+			r.chips[i] = chip(row, i, type(x) == "number" and "×" .. x or s and Hud.icons[id][s] or WORD[x], ro and ro[2] or type(x) == "number" and U.paper or U.gold)
+		end
+		routes[n] = r
+	end
+end
+local function lit(r) for i, c in r.chips do c.BackgroundTransparency = i < r.at and 0 or 0.6 c.BackgroundColor3 = i < r.at and U.red or U.ink end end
+function Hud.route(tag, v)
+	if not book.Visible or not tag then return end
+	routeFoe = v
+	for _, r in routes do
+		if r.done then continue end
+		local want = r.seq[r.at]
+		if tag == r.seq[r.at - 1] then continue end -- une technique à plusieurs coups ne compte qu'une fois
+		if type(want) == "number" and tag == "m" then
+			r.n += 1
+			if r.n >= want then r.at, r.n = r.at + 1, 0 end
+		elseif tag == want then r.at, r.n = r.at + 1, 0
+		else
+			r.at, r.n = 1, 0
+			if tag == r.seq[1] then r.at = 2 elseif tag == "m" and type(r.seq[1]) == "number" then r.n = 1 end
+		end
+		if r.at > #r.seq then
+			r.done = true
+			task.delay(1.6, function() r.done, r.at, r.n = nil, 1, 0 lit(r) end)
+			Hud.shout(T("COMBO !", "COMBO!"), "", U.gold, 1)
+			Sfx.play("gong", nil, 0.4, 1.4)
+		end
+		lit(r)
+	end
 end
 local feedN = 0
 function Hud.feed(a, b, mine)
@@ -185,7 +238,7 @@ local skip = new("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDi
 Hud.skip = skip
 -- flèche au-dessus du mannequin visé par l'étape
 local arrow = new("BillboardGui", { Name = "Fleche", ResetOnSpawn = false, Size = UDim2.fromOffset(60, 60), StudsOffset = Vector3.new(0, 0, 2.5), LightInfluence = 0, Enabled = false, Parent = pg }, { new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(26, 26), Rotation = 45, BackgroundColor3 = U.sakura }, { corner(5), U.stroke(U.ink, 3) }) })
-local GOAL = { [1] = "Mannequin_libre", [3] = "Mannequin_attaque", [4] = "Mannequin_libre" }
+local GOAL = { [1] = "Mannequin_libre", [2] = "Mannequin_libre", [4] = "Mannequin_attaque", [5] = "Mannequin_libre" }
 local function point(n)
 	local m = GOAL[n] and workspace.Fighters:FindFirstChild(GOAL[n])
 	arrow.Adornee, arrow.Enabled = m and m:FindFirstChild("Head"), m ~= nil
@@ -197,7 +250,8 @@ local function tutorial()
 	if n == 0 then return end
 	local k = Hud.key
 	local S = {
-		{ T("Frappe le mannequin", "Hit the dummy"), k("m1") .. T(" ×4 : le quatrième coup projette.", " ×4: the fourth blow sends it flying."), 4 },
+		{ T("Frappe le mannequin", "Hit the dummy"), k("m1") .. T(" ×5 : le cinquième coup projette.", " ×5: the fifth blow sends it flying."), 5 },
+		{ T("Ton premier combo", "Your first combo"), k("m1") .. " ×3, " .. T("puis SAUT + ", "then JUMP + ") .. k("m1") .. T(" : il reste au sol. Continue à frapper !", ": it stays down. Keep hitting!"), 3 },
 		{ T("Esquive", "Dash"), k("dash") .. T(" en te déplaçant : tu es intouchable un instant.", " while moving: you can't be hit for a moment."), 2 },
 		{ T("Garde un coup", "Block a hit"), T("Va devant le mannequin qui attaque (à droite) et maintiens ", "Face the attacking dummy (on the right) and hold ") .. k("block") .. ".", 1 },
 		{ T("Lance une technique", "Use a skill"), T("Vise le mannequin et appuie sur ", "Aim at the dummy and press ") .. (touch() and T("la première icône", "the first icon") or k(1)) .. ".", 1 },
@@ -206,9 +260,9 @@ local function tutorial()
 	}
 	local s = S[n]
 	if not s then return end
-	tutStep.Text = T("ENTRAÎNEMENT ", "TRAINING ") .. n .. " / 6"
+	tutStep.Text = T("ENTRAÎNEMENT ", "TRAINING ") .. n .. " / 7"
 	tutTitle.Text, tutText.Text = s[1], s[2]
-	local done = (n - 1 + math.min(1, (me:GetAttribute("TutCount") or 0) / s[3])) / 6
+	local done = (n - 1 + math.min(1, (me:GetAttribute("TutCount") or 0) / s[3])) / 7
 	tween(tutBar, 0.3, { Size = UDim2.new(done, -40 * done, 0, 5) })
 end
 me:GetAttributeChangedSignal("Tut"):Connect(function() tutorial() if (me:GetAttribute("Tut") or 0) > 1 then Sfx.play("gong", nil, 0.25, 1.6) end end)
@@ -326,12 +380,21 @@ RunService.RenderStepped:Connect(function()
 		for i = 1, 4 do
 			slots[i].icon.Text, slots[i].icon.TextColor3 = Hud.icons[id][i], info.light
 			names[i].Text = P(info.skills[i])
+			local ro = ROLE[info.skills[i].role] or { T("ULTIME", "ULTIMATE"), info.light }
+			roles[i].Text, roles[i].TextColor3 = ro[1], ro[2]
 		end
 		lastHp = h.Health
 		layout()
 		tutorial()
 	end
-	if h.Health < lastHp - 0.5 then Hud.hurt() end
+		local dojo = zone == "dojo" and ((me:GetAttribute("Tut") or 0) == 0 or me:GetAttribute("Tut") == 2) and not touch()
+		book.Visible = dojo
+		if dojo and routeId ~= m:GetAttribute("Fighter") then writeBook(m:GetAttribute("Fighter")) end
+		if routeFoe and (not routeFoe.Parent or (routeFoe:GetAttribute("Stun") or 0) + 0.2 < t) then -- le combo est tombé
+			routeFoe = nil
+			for _, r in routes do if not r.done then r.at, r.n = 1, 0 lit(r) end end
+		end
+		if h.Health < lastHp - 0.5 then Hud.hurt() end
 	lastHp = h.Health
 	hpText.Text = math.ceil(h.Health) .. " / " .. h.MaxHealth
 	setBar(hp, h.Health / h.MaxHealth)

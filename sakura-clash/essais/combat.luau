@@ -1,11 +1,13 @@
 -- Essai de toutes les techniques et règles de combat, chaque paire dans son coin, en même temps.
 local Rig = require(game.ReplicatedStorage.Shared.Rig)
 local now, out, wait_, n = Combat.now, {}, 0, 0
+local suivi, vrai = {}, Combat.onHit -- journal des coups reçus, par victime
+Combat.onHit = function(a, v, kind, tag) if suivi[v] then table.insert(suivi[v], tostring(tag) .. "@" .. math.round((v.root.Position - a.root.Position).Magnitude) .. (v.down > now() and "!" or "")) end return vrai(a, v, kind, tag) end
 while not Combat.live do task.wait(0.2) end
 local function pair(idA, idB, dist)
 	n += 1
 	local o = Vector3.new(-600 + n * 90, 200, -900)
-	local g = Instance.new("Part") g.Anchored, g.Size, g.Position, g.Parent = true, Vector3.new(84, 2, 84), o - Vector3.new(0, 1, 0), workspace.Map
+	local g = Instance.new("Part") g.Anchored, g.Size, g.Position, g.Parent = true, Vector3.new(84, 2, 240), o - Vector3.new(0, 1, 0), workspace.Map
 	local function mk(id, z)
 		local m = Rig.make(id)
 		m.Name = "Essai" .. n
@@ -60,17 +62,45 @@ essai("garde", function() local a, b, d, fin = pair("Homura", "Shiden", 5) Comba
 essai("garde_dos", function() local a, b, d, fin = pair("Homura", "Shiden", 5) b.root.CFrame = CFrame.lookAt(b.root.Position, b.root.Position + d) Combat.block(b, true) task.wait(0.3) Combat.m1(a, d, false) task.wait(0.3) local x = `vie={b.hum.Health} (doit baisser)` fin() return x end)
 essai("parade", function() local a, b, d, fin = pair("Homura", "Shiden", 5) Combat.m1(a, d, false) task.wait(0.05) Combat.block(b, true) task.wait(0.25) local x = `vie={b.hum.Health} attaquant_sonne={r1(a.stun - now())}` fin() return x end)
 essai("garde_brisee", function() local a, b, d, fin = pair("Homura", "Shiden", 5) b.guard = 10 Combat.block(b, true) task.wait(0.3) Combat.m1(a, d, false) task.wait(0.25) local x = `vie={b.hum.Health} sonne={r1(b.stun - now())} garde={b.blocking}` fin() return x end)
-essai("quatre_coups", function() local a, b, d, fin = pair("Homura", "Shiden", 5) for i = 1, 4 do Combat.m1(a, d, false) task.wait(0.31) end task.wait(0.2) local x = `vie={b.hum.Health} a_terre={b.down > now()}` fin() return x end)
-essai("uppercut_aerien", function()
-	local a, b, d, fin = pair("Homura", "Shiden", 5)
-	for i = 1, 4 do Combat.m1(a, d, i == 4) task.wait(i < 4 and 0.31 or 0.36) end
-	local ya, yb, air = a.root.Position.Y - 200, b.root.Position.Y - 200, a.airUntil
-	Combat.m1(a, Combat.flat(b.root.Position - a.root.Position), true) task.wait(0.35)
-	local x = `hauteur_att={r1(ya)} hauteur_vic={r1(yb)} fenetre={air ~= nil} vie={r1(b.hum.Health)} a_terre={b.down > now()} `
-	task.wait(0.4) x ..= `hauteur_fin={r1(b.root.Position.Y - 200)}` fin() return x
-end)
+essai("cinq_coups", function() local a, b, d, fin = pair("Homura", "Shiden", 5) for i = 1, 5 do Combat.m1(a, d, false) task.wait(0.31) end task.wait(0.1) local x = `vie={r1(b.hum.Health)} a_terre={b.down > now()} (doit etre true)` fin() return x end)
+-- Chaque combo du carnet, joué touche par touche : la victime ne doit jamais redevenir libre avant la fin.
+for _, id in Config.Order do for n, seq in Config.Routes[id] do
+	essai("combo_" .. id .. n, function()
+		local a, b, d, fin = pair(id, id == "Homura" and "Kage" or "Homura", 5)
+		b.immortal, suivi[b] = true, {}
+		local log, miss, dealt, t0 = {}, {}, 0, now()
+		local function act(fn, tag, wait0)
+			local t1, hp, n0 = now(), b.hum.Health, #log
+			while now() - t1 < 1.2 do
+				local dir = Combat.flat(b.root.Position - a.root.Position)
+				local before = a.act
+				fn(dir)
+				if a.act ~= before then break end
+				task.wait()
+			end
+			if b.stun <= now() and #log > 0 then table.insert(miss, "libre avant " .. tag) end
+			local t2 = now()
+			while now() - t2 < 1.4 and b.hum.Health >= hp - 0.01 do task.wait() end
+			dealt += math.max(0, hp - b.hum.Health)
+			if b.hum.Health >= hp - 0.01 then table.insert(miss, tag .. " rate a " .. r1((a.root.Position - b.root.Position).Magnitude) .. " dy " .. r1(b.root.Position.Y - a.root.Position.Y)) end
+			b.hum.Health = 100
+			table.insert(log, tag)
+		end
+		for k, x in seq do
+			if type(x) == "number" then for i = 1, x do act(function(dir) Combat.m1(a, dir, false) end, "m" .. i) end
+			elseif string.sub(x, 1, 1) == "s" and #x == 2 then
+				local s = tonumber(string.sub(x, 2))
+				act(function(dir) Combat.skill(a, s, dir) end, x)
+				local t3 = now() while now() - t3 < 1.3 and a.free <= t3 - 0.02 and k < #seq do task.wait() end
+			else act(function(dir) Combat.m1(a, dir, true) end, x) end
+		end
+		local x = `{#miss == 0 and "OK" or "!! " .. table.concat(miss, " ; ") .. " [" .. table.concat(suivi[b], " ") .. "]"} coups={#log} duree={r1(now() - t0)}s`
+		fin() return x
+	end)
+end end
 essai("burst", function() local a, b, d, fin = pair("Homura", "Shiden", 5) Combat.m1(a, d, false) task.wait(0.25) local s = b.stun > now() Combat.dash(b, d) local s2 = b.stun > now() task.wait(0.4) local x = `sonne_avant={s} apres={s2} ecart={r1((a.root.Position - b.root.Position).Magnitude)} attente={r1(b.burst - now())}` fin() return x end)
 essai("esquive_intouchable", function() local a, b, d, fin = pair("Homura", "Shiden", 5) Combat.m1(a, d, false) task.wait(0.03) Combat.dash(b, Vector3.xAxis) task.wait(0.3) local x = `vie={b.hum.Health}` fin() return x end)
 essai("ko", function() local a, b, d, fin = pair("Homura", "Shiden", 5) local got local old = Combat.onKill Combat.onKill = function(x, y, h) if y == b then got = x == a else old(x, y, h) end end b.lastHurt = now() b.hum.Health = 2 Combat.m1(a, d, false) task.wait(0.4) Combat.onKill = old local x = `ko_annonce={got} mort={b.dead}` fin() return x end)
 while wait_ > 0 do task.wait(0.1) end
+Combat.onHit = vrai
 return out

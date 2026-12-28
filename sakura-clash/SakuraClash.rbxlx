@@ -38,9 +38,9 @@ C.AwakeSpeed = 25
 C.M1 = {
 	startup = 0.13,
 	interval = 0.3,
-	endlag = 0.55, -- après le 4e coup
+	endlag = 0.55, -- après le 5e coup
 	reset = 1.1, -- l'enchaînement repart à zéro
-	damage = { 3, 3, 3, 5 },
+	damage = { 3, 3, 3, 3, 5 },
 	stun = 0.5,
 	reach = 6.5,
 	width = 5.5,
@@ -49,7 +49,18 @@ C.Dash = { cooldown = 1.8, time = 0.22, speed = 78, iframes = 0.2 }
 C.Block = { max = 100, m1 = 12, regen = 14, regenDelay = 1.5, parry = 0.16, parryStun = 0.95, breakStun = 1.7 }
 C.Burst = { cooldown = 25, radius = 12 }
 C.Awake = { time = 20, damage = 1.2, cooldown = 0.65 }
-C.ComboLimit = 14 -- au-delà, la victime est projetée et protégée
+C.ComboLimit = 26 -- garde-fou : au-delà, la victime est projetée et protégée
+-- Suites au saut : chacune relance le combo, mais une seule fois par combo (« used » garde t, s, l, a).
+C.Follow = {
+	tilt = { key = "t", lag = 0.4, stun = 1, clip = "upper" }, -- 2 coups, puis saut + coup : soulève
+	slam = { key = "s", lag = 0.42, stun = 1.1, clip = "smash" }, -- 3 coups, puis saut + coup : écrase au sol
+	launch = { key = "l", lag = 0.55, stun = 1.15, clip = "upper" }, -- 4 coups, puis saut + coup : envoie en l'air
+	air = { key = "a", lag = 0.45, stun = 1.25, clip = "slamdown" }, -- le coup donné en l'air après l'envol
+}
+function C.follow(i: number, jump: boolean, used: string): string?
+	local k = jump and ({ [3] = "tilt", [4] = "slam", [5] = "launch" })[i]
+	return if k and not string.find(used, C.Follow[k].key) then k else nil
+end
 C.Energy = { deal = 1.25, take = 0.7 }
 -- La Couronne des saisons
 C.Point = { ko = 1, king = 2 }
@@ -65,7 +76,7 @@ function C.dashSpeed(zone: string?)
 end
 C.Reward = { ko = 25, assist = 10, round = 30, win = 100, tutorial = 150 }
 
-export type Skill = { fr: string, en: string, dfr: string, den: string, cd: number, busy: number, clip: string, ult: boolean? }
+export type Skill = { role: string?, fr: string, en: string, dfr: string, den: string, cd: number, busy: number, clip: string, ult: boolean? }
 
 local function rgb(r, g, b) return Color3.fromRGB(r, g, b) end
 
@@ -77,9 +88,9 @@ C.Roster = {
 		bio = { fr = "Fonce, colle l'adversaire et l'étouffe sous les coups. Idéal pour débuter.", en = "Rushes in and smothers the enemy with blows. Best pick for beginners." },
 		color = rgb(255, 106, 48), light = rgb(255, 205, 120), dark = rgb(120, 22, 20), set = "fist",
 		skills = {
-			{ fr = "Poing Comète", en = "Comet Fist", dfr = "Charge en ligne droite et projette.", den = "Straight charge that sends flying.", cd = 7, busy = 0.75, clip = "comet" },
-			{ fr = "Volée de Braises", en = "Ember Volley", dfr = "Huit frappes rapides devant toi.", den = "Eight rapid strikes in front of you.", cd = 10, busy = 1.25, clip = "volley" },
-			{ fr = "Pilier Ardent", en = "Blazing Pillar", dfr = "Frappe le sol, tout autour s'envole.", den = "Slams the ground and launches everyone nearby.", cd = 13, busy = 0.9, clip = "slam" },
+			{ fr = "Poing Comète", en = "Comet Fist", dfr = "Charge en ligne droite et projette.", den = "Straight charge that sends flying.", role = "fin", cd = 7, busy = 0.75, clip = "comet" },
+			{ fr = "Volée de Braises", en = "Ember Volley", dfr = "Huit frappes rapides devant toi.", den = "Eight rapid strikes in front of you.", role = "ext", cd = 10, busy = 1.25, clip = "volley" },
+			{ fr = "Pilier Ardent", en = "Blazing Pillar", dfr = "Frappe le sol, tout autour s'envole.", den = "Slams the ground and launches everyone nearby.", role = "start", cd = 13, busy = 0.9, clip = "slam" },
 			{ fr = "Soleil Levant", en = "Rising Sun", dfr = "Ultime : un soleil s'écrase devant toi.", den = "Ultimate: a sun crashes in front of you.", cd = 5, busy = 1.7, clip = "sun", ult = true },
 		},
 	},
@@ -89,9 +100,9 @@ C.Roster = {
 		bio = { fr = "Traverse l'arène en un éclair et punit la moindre erreur.", en = "Crosses the arena in a flash and punishes every mistake." },
 		color = rgb(96, 170, 255), light = rgb(225, 240, 255), dark = rgb(28, 34, 86), set = "blade",
 		skills = {
-			{ fr = "Éclair Tranchant", en = "Flash Cut", dfr = "Traverse et coupe tout sur la ligne.", den = "Dashes through and cuts everything in line.", cd = 8, busy = 0.7, clip = "flash" },
-			{ fr = "Lame d'Orage", en = "Storm Crescent", dfr = "Un croissant de foudre à distance.", den = "A ranged crescent of lightning.", cd = 9, busy = 0.6, clip = "crescent" },
-			{ fr = "Contre-Foudre", en = "Thunder Counter", dfr = "Si on te frappe, tu ripostes dans le dos.", den = "Get hit and you strike back from behind.", cd = 14, busy = 0.95, clip = "counter" },
+			{ fr = "Éclair Tranchant", en = "Flash Cut", dfr = "Traverse et coupe tout sur la ligne.", den = "Dashes through and cuts everything in line.", role = "start", cd = 8, busy = 0.7, clip = "flash" },
+			{ fr = "Lame d'Orage", en = "Storm Crescent", dfr = "Un croissant de foudre à distance.", den = "A ranged crescent of lightning.", role = "ext", cd = 9, busy = 0.6, clip = "crescent" },
+			{ fr = "Contre-Foudre", en = "Thunder Counter", dfr = "Si on te frappe, tu ripostes dans le dos.", den = "Get hit and you strike back from behind.", role = "spec", cd = 14, busy = 0.95, clip = "counter" },
 			{ fr = "Mille Éclairs", en = "Thousand Bolts", dfr = "Ultime : dix coupes, puis le tonnerre.", den = "Ultimate: ten cuts, then the thunder.", cd = 5, busy = 1.9, clip = "thousand", ult = true },
 		},
 	},
@@ -101,9 +112,9 @@ C.Roster = {
 		bio = { fr = "Ralentit, enferme et gèle. Garde ses ennemis à distance.", en = "Slows, traps and freezes. Keeps enemies at a distance." },
 		color = rgb(120, 225, 245), light = rgb(240, 253, 255), dark = rgb(38, 74, 122), set = "fist",
 		skills = {
-			{ fr = "Lances de Givre", en = "Frost Lances", dfr = "Trois éclats qui ralentissent.", den = "Three shards that slow enemies.", cd = 7, busy = 0.6, clip = "cast" },
-			{ fr = "Mur de Glace", en = "Ice Wall", dfr = "Un rempart jaillit et repousse.", den = "A rampart bursts out and pushes back.", cd = 13, busy = 0.7, clip = "raise" },
-			{ fr = "Gel Absolu", en = "Absolute Freeze", dfr = "Un souffle qui gèle sur place.", den = "A breath that freezes enemies solid.", cd = 15, busy = 0.8, clip = "breath" },
+			{ fr = "Lances de Givre", en = "Frost Lances", dfr = "Trois éclats qui ralentissent.", den = "Three shards that slow enemies.", role = "start", cd = 7, busy = 0.6, clip = "cast" },
+			{ fr = "Mur de Glace", en = "Ice Wall", dfr = "Un rempart jaillit et repousse.", den = "A rampart bursts out and pushes back.", role = "fin", cd = 13, busy = 0.7, clip = "raise" },
+			{ fr = "Gel Absolu", en = "Absolute Freeze", dfr = "Un souffle qui gèle sur place.", den = "A breath that freezes enemies solid.", role = "ext", cd = 15, busy = 0.8, clip = "breath" },
 			{ fr = "Hiver Éternel", en = "Endless Winter", dfr = "Ultime : tout gèle, puis tout éclate.", den = "Ultimate: everything freezes, then shatters.", cd = 5, busy = 1.9, clip = "sun", ult = true },
 		},
 	},
@@ -113,12 +124,20 @@ C.Roster = {
 		bio = { fr = "Disparaît, surgit dans le dos et vole la vie. Pour joueurs patients.", en = "Vanishes, appears behind you and steals life. For patient players." },
 		color = rgb(170, 84, 255), light = rgb(236, 205, 255), dark = rgb(24, 14, 38), set = "blade",
 		skills = {
-			{ fr = "Pas de l'Ombre", en = "Shadow Step", dfr = "Surgit derrière la cible la plus proche.", den = "Appears behind the nearest target.", cd = 8, busy = 0.55, clip = "stab" },
-			{ fr = "Griffes du Néant", en = "Void Claws", dfr = "Cinq griffes qui te soignent.", den = "Five claws that heal you.", cd = 11, busy = 0.95, clip = "claws" },
-			{ fr = "Voile de Fumée", en = "Smoke Veil", dfr = "Invisible, puis prochain coup renforcé.", den = "Invisible, then your next hit is stronger.", cd = 16, busy = 0.35, clip = "vanish" },
+			{ fr = "Pas de l'Ombre", en = "Shadow Step", dfr = "Surgit derrière la cible la plus proche.", den = "Appears behind the nearest target.", role = "start", cd = 8, busy = 0.55, clip = "stab" },
+			{ fr = "Griffes du Néant", en = "Void Claws", dfr = "Cinq griffes qui te soignent.", den = "Five claws that heal you.", role = "ext", cd = 11, busy = 0.95, clip = "claws" },
+			{ fr = "Voile de Fumée", en = "Smoke Veil", dfr = "Invisible, puis prochain coup renforcé.", den = "Invisible, then your next hit is stronger.", role = "spec", cd = 16, busy = 0.35, clip = "vanish" },
 			{ fr = "Éclipse", en = "Eclipse", dfr = "Ultime : un trou noir aspire puis explose.", den = "Ultimate: a black hole pulls in, then bursts.", cd = 5, busy = 1.8, clip = "sun", ult = true },
 		},
 	},
+}
+
+-- Combos à essayer au dojo : un nombre = coups simples, un mot = suite au saut, s1 à s4 = techniques.
+C.Routes = {
+	Homura = { { 3, "slam", 5 }, { 3, "slam", 3, "s2", 3, "s1" }, { "s3", 2, "tilt", 3, "slam", 4, "launch", "air", "s2", "s1" } },
+	Shiden = { { 3, "slam", 5 }, { "s1", 3, "slam", 3, "s2" }, { 2, "tilt", 3, "slam", 4, "launch", "air", "s1", 5 } },
+	Setsu = { { 3, "slam", 5 }, { "s3", 3, "slam", 3, "s2" }, { 2, "tilt", 3, "slam", 4, "launch", "air", "s3", 3, "s2" } },
+	Kage = { { 3, "slam", 5 }, { "s1", 3, "slam", 3, "s2" }, { 2, "tilt", 3, "slam", 4, "launch", "air", "s2", 5 } },
 }
 
 -- Sons sous licence de la bibliothèque Roblox (Pro Sound Effects, KPM, Juice Music).
@@ -473,7 +492,7 @@ function Bots.think(f)
 	if d > 14 and d < 34 and roll > 0.985 - 0.01 * lvl then Combat.dash(f, dir) return end
 	if d < 7 and math.abs(to.Y) < 6 and t > (f.rest or 0) then
 		if t > (f.nextM1 or 0) then
-			Combat.m1(f, dir, f.idx == 3 and rng:NextNumber() < 0.25)
+			Combat.m1(f, dir, f.idx >= 2 and rng:NextNumber() < (lvl == 0 and 0.08 or 0.3))
 			f.nextM1 = t + (lvl == 0 and 0.42 or 0.31)
 			if f.idx == 0 or rng:NextNumber() < 0.06 then f.rest = t + (lvl == 0 and rng:NextNumber(1.3, 2.2) or rng:NextNumber(0.3, 1.1) / lvl) end
 		end
@@ -530,7 +549,7 @@ function Combat.add(model: Model, player: Player?, opts)
 		model = model, hum = model.Humanoid, root = model.HumanoidRootPart, player = player, id = model:GetAttribute("Fighter"),
 		guard = Config.Block.max, energy = 0, stun = 0, busy = 0, cds = {}, idx = 0, lastM1 = 0, act = 0, ifr = now() + 2,
 		slow = 0, awake = 0, down = 0, burst = 0, hits = 0, blockAt = 0, blockEnd = 0, lastHurt = 0, dash = 0, allow = now() + 2,
-		by = {}, trail = {}, kos = 0, pts = 0, born = now(), power = 1, counter = 0, veil = 0, chain = 0,
+		by = {}, trail = {}, kos = 0, pts = 0, born = now(), power = 1, counter = 0, veil = 0, chain = 0, used = "", link = 0, free = 0,
 	}
 	for k, v in opts or {} do f[k] = v end
 	local a = Instance.new("Attachment")
@@ -556,7 +575,16 @@ function Combat.push(f, vel: Vector3, time: number, up: boolean?)
 	lv.Parent = f.root
 	f.lv = lv
 	f.allow = math.max(f.allow, now() + time + 0.9)
-	task.delay(time, function() lv:Destroy() end)
+	task.delay(time, function()
+		local mine = lv.Parent ~= nil
+		lv:Destroy()
+		-- fin nette : sans cela, un corps poussé vers le bas glisse sans fin
+		if mine and not f.player and vel.Y < 1 and f.root.Parent then f.root.AssemblyLinearVelocity *= Vector3.yAxis end
+	end)
+end
+-- Vitesse pour plaquer au sol en « time » secondes, sans enfoncer le corps dedans.
+function Combat.fall(f, time: number): Vector3
+	return Vector3.new(0, -math.clamp((f.root.Position.Y - Combat.ground(f.root.Position).Y - 3) / time, 0, 120), 0)
 end
 function Combat.stopPush(f) if f.lv then f.lv:Destroy() f.lv = nil end end
 
@@ -571,9 +599,10 @@ end
 local function put(f, key, value) f[string.lower(key)] = value f.model:SetAttribute(key, value) end
 Combat.put = put
 
-function Combat.can(f)
+-- cancel : une technique ou une esquive coupe la fin d'un coup qui a touché
+function Combat.can(f, cancel: boolean?)
 	local t = now()
-	return Combat.alive(f) and Combat.live and t >= f.stun and t >= f.busy - 0.08 and t >= f.down
+	return Combat.alive(f) and Combat.live and t >= f.stun and t >= f.down and (t >= f.busy - 0.08 or cancel and f.link >= f.lastM1 and f.link > 0 and f.swing == true)
 end
 
 function Combat.unblock(f)
@@ -666,6 +695,7 @@ function Combat.knock(v, vel: Vector3, time: number) -- projeté puis au sol, pr
 	put(v, "Stun", t + 1.15)
 	v.ifr = t + 1.6
 	v.hits = 0
+	put(v, "Used", "")
 	Combat.push(v, vel, time, true)
 end
 
@@ -707,9 +737,10 @@ function Combat.hit(a, v, s)
 		return false
 	end
 	-- Dégâts : réduits quand l'enchaînement s'allonge
-	if t > v.stun + 0.25 then v.hits = 0 end
-	if not s.tick then v.hits += 1 end
-	local dmg = s.dmg * math.max(0.4, 1 - 0.07 * math.max(0, v.hits - 4)) * a.power
+	if t > v.stun + 0.25 then v.hits = 0 if v.used ~= "" then put(v, "Used", "") end end
+	if not s.tick then v.hits += s.weight or 1 end
+	local tag = s.tag or a.tag
+	local dmg = s.dmg * math.max(0.3, 1 - 0.06 * math.max(0, v.hits - 4)) * a.power
 	if v.player and a.bot then dmg *= v.mercy or 1 end
 	if t < a.awake then dmg *= Config.Awake.damage end
 	if a.veilHit and t < a.veilHit then dmg += 6 a.veilHit = nil Combat.reveal(a) end
@@ -723,8 +754,9 @@ function Combat.hit(a, v, s)
 	local left = v.hum.Health - dmg
 	local lethal = left <= 0
 	if v.immortal and lethal then left, lethal = v.hum.MaxHealth, false end
-	Combat.cue("hit", not s.env and a.model or false, v.model, s.kind or "punch", math.round(dmg * 10) / 10, s.heavy or s.down or false, lethal)
-	Combat.onHit(a, v, s.kind)
+	Combat.cue("hit", not s.env and a.model or false, v.model, s.kind or "punch", math.round(dmg * 10) / 10, s.heavy or s.down or false, lethal, tag)
+	Combat.onHit(a, v, s.kind, tag)
+	if s.free then put(a, "Busy", math.min(a.busy, t + s.free)) put(a, "Free", a.busy) end -- la technique a touché : on peut enchaîner
 	if lethal then
 		v.dead = true
 		v.hum.Health = 0
@@ -754,21 +786,31 @@ local function face(f, dir)
 	if not f.player then f.root.CFrame = CFrame.lookAt(f.root.Position, f.root.Position + dir) end
 end
 
+-- Recentrage : la cible est ramenée à longueur de bras, sinon un long combo la pousse hors de portée.
+function Combat.gather(f, v, dir: Vector3): Vector3
+	local d = v.root.Position - f.root.Position
+	local side = Vector3.new(d.X, 0, d.Z) - dir * d:Dot(dir)
+	return dir * math.clamp((4.6 - d:Dot(dir)) / 0.1, -34, 30) - side / 0.2
+end
+
 function Combat.m1(f, dir: Vector3, up: boolean)
 	local t = now()
 	if not Combat.can(f) or f.blocking then return end
 	dir = flat(dir)
 	if t - f.lastM1 > Config.M1.reset then f.idx = 0 end
-	f.idx = f.idx % 4 + 1
+	f.idx = f.idx % 5 + 1
 	f.lastM1 = t
 	f.act += 1
+	f.swing = true
 	local i = f.idx
-	local air = f.airUntil and t < f.airUntil
-	local last = i == 4 or air
-	put(f, "Busy", t + (last and Config.M1.endlag or Config.M1.interval))
+	local foe = Combat.nearest(f, 12)
+	local how = f.airUntil and t < f.airUntil and "air" or Config.follow(i, up, foe and t < foe.stun + 0.25 and foe.used or "")
+	local air, w = how == "air", how and Config.Follow[how]
+	local last = i == 5 or how
+	put(f, "Busy", t + (w and w.lag or last and Config.M1.endlag or Config.M1.interval))
 	face(f, dir)
 	local set = Config.Roster[f.id] and Config.Roster[f.id].set or "fist"
-	local clip = air and "slamdown" or (i == 4 and up) and "upper" or set .. i
+	local clip = w and w.clip or set .. i
 	if last then f.idx = 0 end
 	Combat.cue("clip", f.model, clip, t, "swing")
 	if not f.player and not air then Combat.push(f, dir * 14, 0.12) end
@@ -776,24 +818,29 @@ function Combat.m1(f, dir: Vector3, up: boolean)
 	-- le client a déjà lancé le geste : on rattrape une partie de son trajet
 	Combat.after(f, math.max(0.03, Config.M1.startup - Combat.lag(f) * 0.6), function()
 		local kind = set == "blade" and "cut" or "punch"
-		for _, v in Combat.box(f, f.root.Position, dir, Config.M1.reach, Config.M1.width, air and 9 or 6) do
-			local s = { dmg = Config.M1.damage[i], stun = Config.M1.stun, kind = kind, guard = Config.Block.m1, push = dir * 15, time = 0.1 }
-			if air then
-				s.dmg, s.down, s.push, s.time, s.kind = 6, true, dir * 20 + Vector3.new(0, -110, 0), 0.2, "slam"
-				f.airUntil = nil
-				f.model:SetAttribute("Air", nil)
-			elseif i == 4 and up then
-				s.stun, s.push, s.time, s.up, s.heavy = 1.0, dir * 6 + Vector3.new(0, 52, 0), 0.16, true, true
-			elseif i == 4 then
-				s.down, s.push = true, dir * 62 + Vector3.new(0, 24, 0)
-			end
-			if Combat.hit(f, v, s) and i == 4 and up and not air then
-				Combat.push(f, dir * 6 + Vector3.new(0, 52, 0), 0.16, true) -- l'attaquant suit en l'air
-				f.airUntil = now() + 0.95
-				f.model:SetAttribute("Air", f.airUntil)
-				put(f, "Busy", now() + 0.18)
+		for _, v in Combat.box(f, f.root.Position, dir, Config.M1.reach, Config.M1.width, air and 11 or 9) do
+			local s = { dmg = Config.M1.damage[i], stun = Config.M1.stun, kind = kind, guard = Config.Block.m1, push = Combat.gather(f, v, dir), time = 0.1, tag = how or "m" }
+			if w then s.dmg, s.stun, s.up, s.heavy = 5, w.stun, true, true end
+			if how == "tilt" then s.push, s.time = s.push + Vector3.new(0, 30, 0), 0.1
+			elseif how == "slam" then s.push, s.kind = s.push + Combat.fall(v, 0.1), "slam"
+			elseif how == "launch" then s.push, s.time = dir * 6 + Vector3.new(0, 52, 0), 0.16
+			elseif air then s.push, s.time, s.kind = s.push * 0.5 + Combat.fall(v, 0.16), 0.16, "slam"
+			elseif i == 5 then s.down, s.push = true, dir * 62 + Vector3.new(0, 24, 0) end
+			if Combat.hit(f, v, s) then
+				put(f, "Link", now())
+				if w and Combat.alive(v) then
+					if v.down > now() then continue end
+					put(v, "Used", v.used .. w.key)
+				end
+				if how == "launch" then -- l'attaquant suit en l'air
+					Combat.push(f, dir * 6 + Vector3.new(0, 52, 0), 0.16, true)
+					f.airUntil = now() + 0.95
+					f.model:SetAttribute("Air", f.airUntil)
+					put(f, "Busy", now() + 0.18) put(f, "Free", f.busy)
+				elseif air then Combat.push(f, Combat.fall(f, 0.2), 0.2, true) end
 			end
 		end
+		if air then f.airUntil = nil f.model:SetAttribute("Air", nil) end
 	end)
 end
 
@@ -811,7 +858,8 @@ end
 function Combat.dash(f, dir: Vector3)
 	local t = now()
 	if t < f.stun and t >= f.down and Combat.alive(f) and Combat.live then return Combat.burst(f) end
-	if not Combat.can(f) or t < f.dash - 0.1 then return end
+	if not Combat.can(f, true) or t < f.dash - 0.1 then return end
+	f.swing = false
 	Combat.unblock(f)
 	dir = flat(dir)
 	f.dash = t + Config.Dash.cooldown
@@ -864,13 +912,16 @@ function Combat.skill(f, slot: number, dir: Vector3)
 	local t = now()
 	local info = Config.Roster[f.id]
 	local s = info and info.skills[slot]
-	if not s or not Combat.can(f) or t < (f.cds[slot] or 0) - 0.1 then return end
+	if not s or not Combat.can(f, true) or t < (f.cds[slot] or 0) - 0.1 then return end
 	if s.ult and t >= f.awake then return end
 	Combat.unblock(f)
+	f.swing, f.tag, f.airUntil = false, "s" .. slot, nil
+	f.model:SetAttribute("Air", nil)
 	dir = flat(dir)
 	f.act += 1
 	f.idx = 0
 	local cd = s.cd * (t < f.awake and Config.Awake.cooldown or 1)
+	if f.zone == "dojo" then cd = math.min(cd, 2.5) end -- au dojo, on répète ses combos sans attendre
 	f.cds[slot] = t + cd
 	f.model:SetAttribute("CD" .. slot, t + cd)
 	put(f, "Busy", t + s.busy)
@@ -1161,13 +1212,13 @@ local function makeDummy(kind, pos)
 	end)
 end
 
----------------------------------------------------------------- tutoriel (6 gestes)
+---------------------------------------------------------------- tutoriel (7 gestes)
 local function step(p, n)
 	local s = sessions[p]
 	s.tut, s.count = n, 0
 	p:SetAttribute("Tut", n)
-	if (n == 5 or n == 6) and s.f then Combat.energy(s.f, 100) end
-	if n == 7 then
+	if (n == 6 or n == 7) and s.f then Combat.energy(s.f, 100) end
+	if n == 8 then
 		local d = Data.get(p)
 		p:SetAttribute("Tut", 0)
 		s.tut = 0
@@ -1186,15 +1237,16 @@ end
 Combat.onAct = function(f, name)
 	local p = f.player
 	if not p then return end
-	if name == "dash" then progress(p, 2, 2)
-	elseif name == "skill1" then progress(p, 4, 1)
-	elseif name == "awaken" then progress(p, 5, 1)
-	elseif name == "skill4" then progress(p, 6, 1) end
+	if name == "dash" then progress(p, 3, 2)
+	elseif name == "skill1" then progress(p, 5, 1)
+	elseif name == "awaken" then progress(p, 6, 1)
+	elseif name == "skill4" then progress(p, 7, 1) end
 end
-Combat.onHit = function(a, v, kind)
-	if a.player and (kind == "punch" or kind == "cut") then progress(a.player, 1, 4) end
-	if v.player and kind == "block" then progress(v.player, 3, 1) end
-	if a.player and kind == "parry" then progress(a.player, 3, 1) end
+Combat.onHit = function(a, v, kind, tag)
+	if a.player and (kind == "punch" or kind == "cut") then progress(a.player, 1, 5) end
+	if a.player and tag == "m" and string.find(v.used, "s") then progress(a.player, 2, 3) end -- trois coups placés après l'écrasement
+	if v.player and kind == "block" then progress(v.player, 4, 1) end
+	if a.player and kind == "parry" then progress(a.player, 4, 1) end
 	if v.bot then v.grudge = a end
 end
 
@@ -1284,7 +1336,7 @@ task.spawn(function()
 			for _, f in Bots.list do if not f.dead and Combat.now() - f.lastHurt > 3 then removeBot(f) break end end
 		end
 		for _, s in sessions do -- étapes de l'Éveil : la jauge ne peut pas manquer au débutant
-			if (s.tut == 5 or s.tut == 6) and s.f and now() > s.f.awake then Combat.energy(s.f, 100) end
+			if (s.tut == 6 or s.tut == 7) and s.f and now() > s.f.awake then Combat.energy(s.f, 100) end
 		end
 		for _, f in Combat.all do
 			if f.root.Position.Y < -14 and not f.dead then Combat.warp(f, f.zone == "dojo" and CFrame.new(Map.Dojo + Vector3.new(0, 4, 18)) or spawnPoint()) end
@@ -1811,8 +1863,8 @@ S.Homura[2] = function(f, dir)
 		after(f, 0.08 + i * 0.11, function()
 			if i < 8 then push(f, dir * 11, 0.09) end
 			for _, v in box(f, f.root.Position, dir, 7.5, 6.5) do
-				hit(f, v, i < 8 and { dmg = 1.3, stun = 0.4, push = dir * 11, time = 0.09, kind = "fire", guard = 6 }
-					or { dmg = 4, down = true, push = dir * 66 + UP * 24, kind = "fire", guard = 12 })
+				hit(f, v, i < 8 and { dmg = 1.3, stun = 0.45, weight = 0.4, push = dir * 11, time = 0.09, kind = "fire", guard = 6 }
+					or { dmg = 4, stun = 0.95, free = 0.12, heavy = true, push = C.gather(f, v, dir), kind = "fire", guard = 12 })
 			end
 		end)
 	end
@@ -1820,11 +1872,12 @@ end
 S.Homura[3] = function(f)
 	push(f, UP * 34, 0.12, true)
 	after(f, 0.16, function() push(f, UP * -90, 0.12, true) end)
+	local near = C.nearest(f, 13)
 	after(f, 0.28, function()
 		local g = C.ground(f.root.Position)
 		cue("pillar", g, 13)
 		for _, v in sphere(f, f.root.Position, 13) do
-			hit(f, v, { dmg = 10, stun = 1.05, up = true, heavy = true, push = UP * 56, time = 0.16, kind = "fire", guard = 40 })
+			hit(f, v, { dmg = 8, stun = 1.25, free = 0.3, up = true, heavy = true, push = UP * 30 + (v == near and C.flat(f.root.Position - v.root.Position) * math.max(0, (v.root.Position - f.root.Position).Magnitude - 4) * 6 or Vector3.zero), time = 0.16, kind = "fire", guard = 40 })
 		end
 	end)
 end
@@ -1849,7 +1902,7 @@ S.Shiden[1] = function(f, dir)
 		C.warp(f, CFrame.lookAt(from + dir * d, from + dir * (d + 1)))
 		cue("flash", f.model, from, from + dir * d)
 		for _, v in box(f, from, dir, d + 2, 5) do
-			hit(f, v, { dmg = 10, stun = 0.85, kind = "bolt", heavy = true, push = dir * 8, guard = 32 })
+			hit(f, v, { dmg = 8, stun = 1.05, free = 0.22, kind = "bolt", heavy = true, push = dir * 8, guard = 32 })
 		end
 	end)
 end
@@ -1858,7 +1911,7 @@ S.Shiden[2] = function(f, dir)
 		local from = f.root.Position + dir * 3
 		cue("crescent", from, dir, 85, 0.75)
 		shoot(f, from, dir, 85, 0.75, 4.2, function(v)
-			hit(f, v, { dmg = 9, stun = 0.75, push = dir * 28, time = 0.14, kind = "bolt", guard = 26 })
+			hit(f, v, { dmg = 8, stun = 0.95, free = 0.15, push = dir * 20, time = 0.12, kind = "bolt", guard = 26 })
 		end)
 	end)
 end
@@ -1876,7 +1929,8 @@ function S.riposte(f, a)
 	local from = f.root.Position
 	C.warp(f, CFrame.lookAt(back, Vector3.new(a.root.Position.X, back.Y, a.root.Position.Z)))
 	cue("flash", f.model, from, back)
-	cue("clip", f.model, "blade4", C.now(), "skill")
+	cue("clip", f.model, "blade5", C.now(), "skill")
+	f.tag = "s3"
 	after(f, 0.13, function()
 		local d = C.flat(a.root.Position - f.root.Position)
 		hit(f, a, { dmg = 13, down = true, pierce = true, push = d * 70 + UP * 26, kind = "bolt" })
@@ -1909,7 +1963,7 @@ S.Setsu[1] = function(f, dir)
 			local d = CFrame.Angles(0, math.rad(i * 9), 0):VectorToWorldSpace(dir)
 			cue("lance", from, d, 95, 0.6)
 			shoot(f, from, d, 95, 0.6, 3, function(v)
-				if hit(f, v, { dmg = 4, stun = 0.6, push = dir * 14, kind = "ice", guard = 13 }) then C.chill(v, 2.5) end
+				if hit(f, v, { dmg = 4, stun = 0.9, free = 0.1, weight = 0.5, push = dir * 10, kind = "ice", guard = 13 }) then C.chill(v, 2.5) end
 			end, true)
 		end
 	end)
@@ -1936,7 +1990,7 @@ S.Setsu[3] = function(f, dir)
 			after(f, i * 0.1, function()
 				for _, v in box(f, f.root.Position, dir, 17, 10) do
 					if v.model:GetAttribute("Frozen") and v.frozen > C.now() then continue end
-					if hit(f, v, { dmg = 7, stun = 1.4, kind = "ice", guard = 38 }) then C.freeze(v, 1.4) end
+					if hit(f, v, { dmg = 7, stun = 1.4, free = 0.2, kind = "ice", guard = 38 }) then C.freeze(v, 1.4) end
 				end
 			end)
 		end
@@ -1976,7 +2030,7 @@ S.Kage[1] = function(f, dir)
 		after(f, 0.12, function()
 			local d = v and C.flat(v.root.Position - f.root.Position) or dir
 			for _, x in box(f, f.root.Position, d, 7, 5) do
-				hit(f, x, { dmg = 8, stun = 0.8, kind = "shadow", heavy = true, push = d * 10, guard = 28 })
+				hit(f, x, { dmg = 8, stun = 0.95, free = 0.18, kind = "shadow", heavy = true, push = d * 8, guard = 28 })
 			end
 		end)
 	end)
@@ -1987,8 +2041,8 @@ S.Kage[2] = function(f, dir)
 			push(f, dir * 16, 0.1)
 			cue("claw", f.model, dir, i)
 			for _, v in box(f, f.root.Position, dir, 8, 7.5) do
-				if hit(f, v, i < 5 and { dmg = 2.2, stun = 0.45, push = dir * 15, kind = "shadow", guard = 8 }
-					or { dmg = 4, down = true, push = dir * 58 + UP * 22, kind = "shadow", guard = 12 }) then
+				if hit(f, v, i < 5 and { dmg = 2.2, stun = 0.5, weight = 0.6, push = dir * 15, kind = "shadow", guard = 8 }
+					or { dmg = 4, stun = 0.95, free = 0.12, heavy = true, push = C.gather(f, v, dir), kind = "shadow", guard = 12 }) then
 					f.hum.Health = math.min(f.hum.MaxHealth, f.hum.Health + 1.5)
 				end
 			end
@@ -2243,7 +2297,12 @@ C.fist3 = clip(0.42, { -- crochet du genou
 	{ 0.12, { Root = { 14, 10, 0, 0, 0.35, -0.8 }, Waist = { -26, 12, 0 }, RS = { 10, 0, 40 }, RE = { 80 }, LS = { 10, 0, -40 }, LE = { 80 }, RH = { 112, 0, 0 }, RK = { -118 }, RA = { -30 }, LH = { -18 }, LK = { -6 }, LA = { -30 } } },
 	{ 0.25, { Root = { 10, 8, 0, 0, 0.2, -0.7 }, Waist = { -20, 10, 0 }, RS = { 14, 0, 36 }, RE = { 80 }, LS = { 14, 0, -36 }, LE = { 80 }, RH = { 100, 0, 0 }, RK = { -110 }, LH = { -14 }, LK = { -8 } } },
 })
-C.fist4 = clip(0.62, { -- coup de pied retourné
+C.fist4 = clip(0.42, { -- coup de coude en crochet
+	{ 0.05, mix(lungeR, { Root = { -4, 26, 0, 0, -0.35, 0 }, Waist = { 0, 44, 0 }, Neck = { 0, -50, 0 }, LS = { 70, 0, -70 }, LE = { 130 }, RS = { 40, 0, 10 }, RE = { 110 } }) },
+	{ 0.12, mix(lungeL, { Root = { -10, -34, 0, 0, -0.45, -0.8 }, Waist = { -4, -52, 0 }, Neck = { 0, 62, 0 }, LS = { 94, 0, -28 }, LE = { 128 }, RS = { -30, 0, 34 }, RE = { 90 } }) },
+	{ 0.26, mix(lungeL, { Root = { -8, -30, 0, 0, -0.42, -0.7 }, Waist = { -4, -46, 0 }, Neck = { 0, 56, 0 }, LS = { 90, 0, -24 }, LE = { 126 }, RS = { -26, 0, 30 }, RE = { 90 } }) },
+})
+C.fist5 = clip(0.62, { -- coup de pied retourné
 	{ 0.06, { Root = { 0, 70, 0, 0, -0.2, 0 }, Waist = { -10, 30, 0 }, Neck = { 0, -60, 0 }, RS = { 40, 0, 40 }, RE = { 90 }, LS = { 40, 0, -40 }, LE = { 90 }, RH = { 50 }, RK = { -100 }, LH = { 0 }, LK = { -20 } } },
 	{ 0.13, { Root = { 0, 100, 34, 0, 0, -0.9 }, Waist = { 0, 10, 16 }, Neck = { 0, -70, 0 }, RS = { 10, 0, 70 }, RE = { 30 }, LS = { 10, 0, -50 }, LE = { 60 }, RH = { 6, 0, 104 }, RK = { 0 }, RA = { -20 }, LH = { 0, 0, -30 }, LK = { -12 } } },
 	{ 0.36, { Root = { 0, 92, 26, 0, -0.1, -0.8 }, Waist = { 0, 10, 12 }, Neck = { 0, -66, 0 }, RS = { 10, 0, 60 }, RE = { 40 }, LS = { 10, 0, -46 }, LE = { 60 }, RH = { 6, 0, 92 }, RK = { -10 }, LH = { 0, 0, -24 }, LK = { -14 } } },
@@ -2264,7 +2323,17 @@ C.blade3 = clip(0.42, { -- estoc
 	{ 0.12, mix(lungeR, { Root = { -20, 20, 0, 0, -0.7, -1.2 }, Waist = { -8, 40, 0 }, Neck = { 10, -50, 0 }, RS = { 100, 0, 50 }, RE = { 0 }, RW = { -92 }, LS = { -50, 0, -30 }, LE = { 10 } }) },
 	{ 0.26, mix(lungeR, { Root = { -18, 20, 0, 0, -0.66, -1.1 }, Waist = { -8, 38, 0 }, Neck = { 10, -50, 0 }, RS = { 98, 0, 48 }, RE = { 4 }, RW = { -92 }, LS = { -46, 0, -30 }, LE = { 10 } }) },
 })
-C.blade4 = clip(0.62, { -- tour complet
+C.blade4 = clip(0.42, { -- remontée en diagonale
+	{ 0.05, mix(lungeR, { Root = { -12, 34, 0, 0, -0.8, 0 }, Waist = { -10, 40, 0 }, Neck = { 0, -60, 0 }, RS = { 10, 0, -40 }, RE = { 30 }, RW = { -50 }, LS = { 30, 0, -40 }, LE = { 50 } }) },
+	{ 0.13, mix(lungeL, { Root = { 2, -22, 0, 0, -0.2, -0.8 }, Waist = { 8, -40, 0 }, Neck = { 0, 56, 0 }, RS = { 140, 0, 50 }, RE = { 0 }, RW = { -30 }, LS = { -30, 0, -40 }, LE = { 30 } }) },
+	{ 0.26, mix(lungeL, { Root = { 2, -24, 0, 0, -0.22, -0.7 }, Waist = { 8, -44, 0 }, Neck = { 0, 56, 0 }, RS = { 150, 0, 60 }, RE = { 10 }, RW = { -26 }, LS = { -28, 0, -40 }, LE = { 34 } }) },
+})
+C.smash = clip(0.55, { -- les deux bras retombent : la cible est plaquée au sol
+	{ 0.06, mix(lungeL, { Root = { 12, 0, 0, 0, 0.1, 0.2 }, Waist = { 26, 0, 0 }, Neck = { 10 }, RS = { 192, 0, 8 }, RE = { 50 }, LS = { 192, 0, -8 }, LE = { 50 } }) },
+	{ 0.13, mix(wide, { Root = { -34, 0, 0, 0, -1, -0.7 }, Waist = { -44, 0, 0 }, Neck = { 40 }, RS = { 52, 0, -6 }, RE = { 4 }, RW = { -50 }, LS = { 52, 0, 6 }, LE = { 4 }, LW = { -50 } }) },
+	{ 0.32, mix(wide, { Root = { -30, 0, 0, 0, -0.9, -0.6 }, Waist = { -38, 0, 0 }, Neck = { 36 }, RS = { 46, 0, -4 }, RE = { 8 }, RW = { -50 }, LS = { 46, 0, 4 }, LE = { 8 }, LW = { -50 } }) },
+})
+C.blade5 = clip(0.62, { -- tour complet
 	{ 0.05, mix(wide, { Root = { -6, -90, 0, 0, -0.6, 0 }, Waist = { 0, -40, 0 }, RS = { 80, 0, 80 }, RE = { 10 }, RW = { -60 }, LS = { 80, 0, -20 }, LE = { 60 } }) },
 	{ 0.13, mix(wide, { Root = { -10, 40, 0, 0, -0.7, -0.6 }, Waist = { -10, 40, 0 }, RS = { 84, 0, 20 }, RE = { 0 }, RW = { -70 }, LS = { -20, 0, -60 }, LE = { 20 } }) },
 	{ 0.36, mix(wide, { Root = { -10, 60, 0, 0, -0.7, -0.6 }, Waist = { -10, 50, 0 }, Neck = { 0, -70, 0 }, RS = { 60, 0, -20 }, RE = { 10 }, RW = { -66 }, LS = { -24, 0, -56 }, LE = { 20 } }) },
@@ -2565,7 +2634,7 @@ local function mine(m) return m and m ~= nil and m == me.Character end
 local KIND = { fire = rgb(255, 130, 50), bolt = rgb(120, 190, 255), ice = rgb(150, 235, 255), shadow = rgb(190, 100, 255), punch = rgb(255, 214, 140), cut = rgb(230, 240, 255), slam = rgb(255, 214, 140) }
 
 -- Traînées de coups -----------------------------------------------------
-local TILT = { fist1 = 12, fist2 = -12, fist3 = 80, fist4 = 0, blade1 = -34, blade2 = 14, blade3 = 90, blade4 = 0, upper = 90, slamdown = 90 }
+local TILT = { fist1 = 12, fist2 = -12, fist3 = 80, fist4 = 18, fist5 = 0, blade1 = -34, blade2 = 14, blade3 = 90, blade4 = 42, blade5 = 0, smash = 90, upper = 90, slamdown = 90 }
 function Fx.swing(m, clip)
 	local r = rootOf(m)
 	if not r or not TILT[clip] then return end
@@ -2574,7 +2643,7 @@ function Fx.swing(m, clip)
 	Sfx.play(blade and "blade" or "swing", r.Position, 0.32, blade and 1.15 or 1.05)
 	task.delay(0.07, function()
 		if not r.Parent then return end
-		local wideHit = clip == "fist4" or clip == "blade4"
+		local wideHit = clip == "fist5" or clip == "blade5"
 		local cf = r.CFrame * CFrame.new(0, 0.5, -0.6) * CFrame.Angles(0, 0, math.rad(TILT[clip]))
 		if clip == "fist1" or clip == "fist2" or clip == "blade3" then
 			local s = part(Vector3.new(0.5, 0.5, 3), r.CFrame * CFrame.new(clip == "fist2" and -0.3 or 0.3, 0.7, -3.2), c:Lerp(WHITE, 0.4))
@@ -2607,6 +2676,7 @@ function H.hit(a, v, kind, dmg, heavy, lethal)
 	if kind == "slam" then rocks(r.Position, 5, 12) shock(ground(r.Position) or pos, rgb(255, 240, 220), 16) end
 	local down = (v:GetAttribute("Down") or 0) > workspace:GetServerTimeNow()
 	Animate.play(v, lethal and "dead" or (heavy and not down and "hit2") or down and "fly" or (math.random() < 0.5 and "hit1" or "hit2"))
+	if kind == "slam" and not down and not lethal then Animate.play(v, "down", 0, 0.9) end -- écrasé au sol, mais encore attrapable
 	if down and not lethal then task.delay(0.42, function() if v.Parent and Animate.playing(v) == "fly" then Animate.play(v, "down") end end) end
 	local pause = lethal and 0.14 or heavy and 0.09 or 0.045 -- arrêt sur impact
 	Animate.pause(v, pause)
@@ -3000,6 +3070,15 @@ function Fx.attach(m)
 	ink.Adornee, ink.OutlineColor, ink.OutlineTransparency, ink.FillTransparency, ink.DepthMode, ink.Parent = m, U.ink, 0.1, 1, Enum.HighlightDepthMode.Occluded, box
 	inked[m] = ink
 	m.Destroying:Once(function() inked[m] = nil ink:Destroy() if shield then shield:Destroy() end end)
+	if m:GetAttribute("Dummy") then -- rouge : le combo tient ; vert : il est tombé
+		local c
+		c = RunService.Heartbeat:Connect(function()
+			if not m.Parent then c:Disconnect() return end
+			local t = workspace:GetServerTimeNow()
+			local held = (m:GetAttribute("Stun") or 0) > t and (m:GetAttribute("Down") or 0) < t
+			ink.OutlineColor, ink.OutlineTransparency = held and rgb(255, 60, 60) or rgb(110, 235, 140), 0
+		end)
+	end
 	local aura = Instance.new("Attachment") aura.Position, aura.Parent = Vector3.new(0, -2, 0), root
 	local e1 = emitter(aura, "fire_main.dds", CS(l, c), { Rate = 34, Lifetime = NR(0.4, 0.8), Speed = NR(5, 10), SpreadAngle = Vector2.new(28, 28), Size = curve({ 0, 2.6 }, { 1, 0.4 }), Rotation = NR(0, 360), RotSpeed = NR(-90, 90), Transparency = curve({ 0, 0.55 }, { 1, 1 }) })
 	local e2 = emitter(aura, "sparkles_main.dds", l, { Rate = 22, Lifetime = NR(0.5, 1), Speed = NR(6, 14), SpreadAngle = Vector2.new(50, 50), Size = curve({ 0, 0.5 }, { 1, 0 }) })
@@ -3109,6 +3188,10 @@ local slots = {}
 for i = 1, 4 do slots[i] = slot("Skill" .. i, 78) Hud.buttons[i] = slots[i].b end
 local names = {}
 for i = 1, 4 do names[i] = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.fromOffset(86, 28), TextSize = 13, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, FontFace = U.bold, ZIndex = 3, Parent = slots[i].b }, { U.outline(1.5) }) end
+-- place de chaque technique dans un combo
+local ROLE = { start = { T("DÉPART", "STARTER"), Color3.fromRGB(120, 230, 150) }, ext = { T("RELANCE", "EXTENDER"), U.gold }, fin = { T("FIN", "FINISHER"), U.red }, spec = { T("SPÉCIAL", "SPECIAL"), U.dim } }
+local roles = {}
+for i = 1, 4 do roles[i] = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(1, 0, 0, 13), TextSize = 11, FontFace = U.bold, ZIndex = 3, Parent = slots[i].b }, { U.outline(1.5) }) end
 local extra = { dash = slot("Dash", 62, "»"), awaken = slot("Awaken", 62, "覚") }
 local thumb = { m1 = slot("M1", 104, "拳"), block = slot("Block", 70, "守") }
 for k, s in extra do Hud.buttons[k] = s.b end
@@ -3184,7 +3267,8 @@ shout.UIStroke.Transparency, under.UIStroke.Transparency = 1, 1
 local combo = new("TextLabel", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -40, 0.5, 0), Size = UDim2.fromOffset(260, 80), TextXAlignment = Enum.TextXAlignment.Right, FontFace = U.title, TextSize = 60, TextColor3 = U.gold, RichText = true, Visible = false, Parent = gui }, { U.outline(3) })
 combo.UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 local comboN, comboD, comboAt = 0, 0, 0
-function Hud.combo(dmg)
+function Hud.combo(dmg, tag, v)
+	Hud.route(tag, v)
 	comboN, comboD = (now() - comboAt > 1.4) and 1 or comboN + 1, (now() - comboAt > 1.4) and dmg or comboD + dmg
 	comboAt = now()
 	if comboN < 2 then return end
@@ -3192,6 +3276,54 @@ function Hud.combo(dmg)
 	combo.Text = string.format('%d <font size="24" color="#FAF2E8">%s · %d</font>', comboN, T("COUPS", "HITS"), math.round(comboD))
 	combo.TextSize = 78
 	tween(combo, 0.16, { TextSize = 60 }, Enum.EasingStyle.Back)
+end
+-- Carnet de combos du dojo : les suites à essayer, qui s'allument au fur et à mesure.
+local book = new("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 16, 0.5, 60), Size = UDim2.fromOffset(330, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 0.2, Visible = false, Parent = gui }, { corner(12), U.stroke(U.sakura, 2, 0.4), new("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 12) }), new("UIListLayout", { Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }) })
+local routes, routeId, routeFoe = {}, nil, nil
+local WORD = { tilt = "↑", slam = "↓", launch = "↑↑", air = "↓↓" }
+local function chip(parent, i, text, color)
+	return new("TextLabel", { LayoutOrder = i, Size = UDim2.fromOffset(28, 28), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0.6, BackgroundColor3 = U.ink, Text = text, TextColor3 = color, FontFace = U.bold, TextSize = 17, Parent = parent }, { corner(6), new("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }), U.stroke(color, 1.5, 0.5) })
+end
+local function writeBook(id)
+	routeId, routes = id, {}
+	for _, c in book:GetChildren() do if c:IsA("GuiObject") then c:Destroy() end end
+	new("TextLabel", { LayoutOrder = 0, Size = UDim2.new(1, 0, 0, 24), Text = T("COMBOS À TROUVER", "COMBOS TO FIND"), TextXAlignment = Enum.TextXAlignment.Left, FontFace = U.title, TextSize = 20, TextColor3 = U.sakura, Parent = book })
+	new("TextLabel", { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 34), Text = T("Mannequin rouge : ton combo tient. Flèche : saut + coup.", "Red dummy: your combo holds. Arrow: jump + hit."), TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextSize = 14, TextColor3 = U.dim, Parent = book })
+	for n, seq in Config.Routes[id] or {} do
+		local row = new("Frame", { LayoutOrder = n + 1, Size = UDim2.new(1, 0, 0, 28), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Parent = book }, { new("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Wraps = true, Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder }) })
+		local r = { seq = seq, at = 1, n = 0, chips = {} }
+		for i, x in seq do
+			local s = type(x) == "string" and tonumber(string.match(x, "^s(%d)$"))
+			local ro = s and ROLE[Config.Roster[id].skills[s].role]
+			r.chips[i] = chip(row, i, type(x) == "number" and "×" .. x or s and Hud.icons[id][s] or WORD[x], ro and ro[2] or type(x) == "number" and U.paper or U.gold)
+		end
+		routes[n] = r
+	end
+end
+local function lit(r) for i, c in r.chips do c.BackgroundTransparency = i < r.at and 0 or 0.6 c.BackgroundColor3 = i < r.at and U.red or U.ink end end
+function Hud.route(tag, v)
+	if not book.Visible or not tag then return end
+	routeFoe = v
+	for _, r in routes do
+		if r.done then continue end
+		local want = r.seq[r.at]
+		if tag == r.seq[r.at - 1] then continue end -- une technique à plusieurs coups ne compte qu'une fois
+		if type(want) == "number" and tag == "m" then
+			r.n += 1
+			if r.n >= want then r.at, r.n = r.at + 1, 0 end
+		elseif tag == want then r.at, r.n = r.at + 1, 0
+		else
+			r.at, r.n = 1, 0
+			if tag == r.seq[1] then r.at = 2 elseif tag == "m" and type(r.seq[1]) == "number" then r.n = 1 end
+		end
+		if r.at > #r.seq then
+			r.done = true
+			task.delay(1.6, function() r.done, r.at, r.n = nil, 1, 0 lit(r) end)
+			Hud.shout(T("COMBO !", "COMBO!"), "", U.gold, 1)
+			Sfx.play("gong", nil, 0.4, 1.4)
+		end
+		lit(r)
+	end
 end
 local feedN = 0
 function Hud.feed(a, b, mine)
@@ -3226,7 +3358,7 @@ local skip = new("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDi
 Hud.skip = skip
 -- flèche au-dessus du mannequin visé par l'étape
 local arrow = new("BillboardGui", { Name = "Fleche", ResetOnSpawn = false, Size = UDim2.fromOffset(60, 60), StudsOffset = Vector3.new(0, 0, 2.5), LightInfluence = 0, Enabled = false, Parent = pg }, { new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(26, 26), Rotation = 45, BackgroundColor3 = U.sakura }, { corner(5), U.stroke(U.ink, 3) }) })
-local GOAL = { [1] = "Mannequin_libre", [3] = "Mannequin_attaque", [4] = "Mannequin_libre" }
+local GOAL = { [1] = "Mannequin_libre", [2] = "Mannequin_libre", [4] = "Mannequin_attaque", [5] = "Mannequin_libre" }
 local function point(n)
 	local m = GOAL[n] and workspace.Fighters:FindFirstChild(GOAL[n])
 	arrow.Adornee, arrow.Enabled = m and m:FindFirstChild("Head"), m ~= nil
@@ -3238,7 +3370,8 @@ local function tutorial()
 	if n == 0 then return end
 	local k = Hud.key
 	local S = {
-		{ T("Frappe le mannequin", "Hit the dummy"), k("m1") .. T(" ×4 : le quatrième coup projette.", " ×4: the fourth blow sends it flying."), 4 },
+		{ T("Frappe le mannequin", "Hit the dummy"), k("m1") .. T(" ×5 : le cinquième coup projette.", " ×5: the fifth blow sends it flying."), 5 },
+		{ T("Ton premier combo", "Your first combo"), k("m1") .. " ×3, " .. T("puis SAUT + ", "then JUMP + ") .. k("m1") .. T(" : il reste au sol. Continue à frapper !", ": it stays down. Keep hitting!"), 3 },
 		{ T("Esquive", "Dash"), k("dash") .. T(" en te déplaçant : tu es intouchable un instant.", " while moving: you can't be hit for a moment."), 2 },
 		{ T("Garde un coup", "Block a hit"), T("Va devant le mannequin qui attaque (à droite) et maintiens ", "Face the attacking dummy (on the right) and hold ") .. k("block") .. ".", 1 },
 		{ T("Lance une technique", "Use a skill"), T("Vise le mannequin et appuie sur ", "Aim at the dummy and press ") .. (touch() and T("la première icône", "the first icon") or k(1)) .. ".", 1 },
@@ -3247,9 +3380,9 @@ local function tutorial()
 	}
 	local s = S[n]
 	if not s then return end
-	tutStep.Text = T("ENTRAÎNEMENT ", "TRAINING ") .. n .. " / 6"
+	tutStep.Text = T("ENTRAÎNEMENT ", "TRAINING ") .. n .. " / 7"
 	tutTitle.Text, tutText.Text = s[1], s[2]
-	local done = (n - 1 + math.min(1, (me:GetAttribute("TutCount") or 0) / s[3])) / 6
+	local done = (n - 1 + math.min(1, (me:GetAttribute("TutCount") or 0) / s[3])) / 7
 	tween(tutBar, 0.3, { Size = UDim2.new(done, -40 * done, 0, 5) })
 end
 me:GetAttributeChangedSignal("Tut"):Connect(function() tutorial() if (me:GetAttribute("Tut") or 0) > 1 then Sfx.play("gong", nil, 0.25, 1.6) end end)
@@ -3367,12 +3500,21 @@ RunService.RenderStepped:Connect(function()
 		for i = 1, 4 do
 			slots[i].icon.Text, slots[i].icon.TextColor3 = Hud.icons[id][i], info.light
 			names[i].Text = P(info.skills[i])
+			local ro = ROLE[info.skills[i].role] or { T("ULTIME", "ULTIMATE"), info.light }
+			roles[i].Text, roles[i].TextColor3 = ro[1], ro[2]
 		end
 		lastHp = h.Health
 		layout()
 		tutorial()
 	end
-	if h.Health < lastHp - 0.5 then Hud.hurt() end
+		local dojo = zone == "dojo" and ((me:GetAttribute("Tut") or 0) == 0 or me:GetAttribute("Tut") == 2) and not touch()
+		book.Visible = dojo
+		if dojo and routeId ~= m:GetAttribute("Fighter") then writeBook(m:GetAttribute("Fighter")) end
+		if routeFoe and (not routeFoe.Parent or (routeFoe:GetAttribute("Stun") or 0) + 0.2 < t) then -- le combo est tombé
+			routeFoe = nil
+			for _, r in routes do if not r.done then r.at, r.n = 1, 0 lit(r) end end
+		end
+		if h.Health < lastHp - 0.5 then Hud.hurt() end
 	lastHp = h.Health
 	hpText.Text = math.ceil(h.Health) .. " / " .. h.MaxHealth
 	setBar(hp, h.Health / h.MaxHealth)
@@ -3436,17 +3578,22 @@ task.spawn(function() for _ = 1, 10 do if pcall(function() StarterGui:SetCore("R
 pcall(function() me.PlayerGui.ScreenOrientation = Enum.ScreenOrientation.LandscapeSensor end)
 
 local function now() return workspace:GetServerTimeNow() end
-local L = { busy = 0, idx = 0, last = 0, dash = 0, block = false, held = false, jump = false, lock = nil }
+local L = { busy = 0, idx = 0, last = 0, dash = 0, start = 0, block = false, held = false, jumpAt = 0, lock = nil, buf = nil }
 local function char()
 	local m = me.Character
 	local h = m and m:FindFirstChildOfClass("Humanoid")
 	if h and h.Health > 0 and m:FindFirstChild("HumanoidRootPart") then return m, h, m.HumanoidRootPart end
 end
 local function attr(m, k) return m:GetAttribute(k) or 0 end
-local function ready(m)
+-- cancel : technique ou esquive qui coupe la fin d'un coup ayant touché (même règle que le serveur)
+local function ready(m, cancel)
 	local t = now()
-	return t >= attr(m, "Stun") and t >= attr(m, "Down") and t >= L.busy and workspace:GetAttribute("Phase") == "fight"
+	if t < attr(m, "Stun") or t < attr(m, "Down") or workspace:GetAttribute("Phase") ~= "fight" then return false end
+	local free = attr(m, "Free")
+	return t >= (free > L.start and math.min(L.busy, free) or L.busy) or cancel and L.swing and attr(m, "Link") > L.start
 end
+-- Touche pressée un peu trop tôt : gardée un quart de seconde et jouée dès que possible.
+local function keep(fn, arg) if not L.replay then L.buf = { fn = fn, arg = arg, till = now() + 0.28 } end end
 
 -- Visée : la cible verrouillée, sinon l'ennemi proche vers lequel on regarde, sinon la caméra.
 local function flat(v) v = Vector3.new(v.X, 0, v.Z) return v.Magnitude > 0.01 and v.Unit or Vector3.zAxis end
@@ -3493,23 +3640,28 @@ end
 local Act = {}
 function Act.m1()
 	local m, _, r = char()
-	if not m or not ready(m) or L.block then return end
+	if not m or L.block then return end
+	if not ready(m) then keep(Act.m1) return end
 	local t = now()
 	if t - L.last > Config.M1.reset then L.idx = 0 end
-	L.idx = L.idx % 4 + 1
-	L.last = t
-	local air = attr(m, "Air") > t
-	local final = L.idx == 4 or air
-	L.busy = t + (final and Config.M1.endlag or Config.M1.interval)
+	L.idx = L.idx % 5 + 1
+	L.last, L.start, L.swing = t, t, true
+	local foe = L.lock and L.lock.Parent and L.lock or find(m, r, 12, 0.35)
+	local jump = t - L.jumpAt < 0.55
+	local how = attr(m, "Air") > t and "air" or Config.follow(L.idx, jump, foe and t < attr(foe, "Stun") + 0.25 and foe:GetAttribute("Used") or "")
+	local w = how and Config.Follow[how]
+	local final = L.idx == 5 or how
+	L.busy = t + (w and w.lag or final and Config.M1.endlag or Config.M1.interval)
 	local dir = aim(m, r, 15)
 	turn(r, dir)
-	local clip = air and "slamdown" or (L.idx == 4 and L.jump) and "upper" or Config.Roster[m:GetAttribute("Fighter")].set .. L.idx
+	local clip = w and w.clip or Config.Roster[m:GetAttribute("Fighter")].set .. L.idx
 	if final then L.idx = 0 end
+	if how then L.jumpAt = 0 end
 	Animate.play(m, clip)
 	Fx.swing(m, clip)
-	local foe = L.lock and L.lock.Parent and L.lock or find(m, r, 8, 0.35)
+	local air = how == "air"
 	if not air and not (foe and (foe.HumanoidRootPart.Position - r.Position).Magnitude < 4.5) then shove(r, dir * 15, 0.12) end -- au contact, on n'avance plus à travers la cible
-	Ask:FireServer("m1", dir, L.jump)
+	Ask:FireServer("m1", dir, jump)
 end
 function Act.dash()
 	local m, h, r = char()
@@ -3517,9 +3669,10 @@ function Act.dash()
 	local t = now()
 	local dir = h.MoveDirection.Magnitude > 0.1 and flat(h.MoveDirection) or flat(r.CFrame.LookVector)
 	if t < attr(m, "Stun") and t >= attr(m, "Down") then Ask:FireServer("dash", dir) return end
-	if not ready(m) or t < L.dash then return end
+	if t < L.dash then return end
+	if not ready(m, true) then keep(Act.dash) return end
 	L.dash = t + Config.Dash.cooldown
-	L.busy = t + 0.18
+	L.busy, L.start, L.swing = t + 0.18, t, false
 	local back = flat(r.CFrame.LookVector):Dot(dir) < -0.3
 	Animate.play(m, back and "dashB" or "dashF")
 	if not back then turn(r, dir) end
@@ -3531,13 +3684,14 @@ function Act.dash()
 end
 function Act.skill(i)
 	local m, _, r = char()
-	if not m or not ready(m) then return end
+	if not m then return end
+	if not ready(m, true) then keep(Act.skill, i) return end
 	local s = Config.Roster[m:GetAttribute("Fighter")].skills[i]
 	local t = now()
 	if t < attr(m, "CD" .. i) or (s.ult and t >= attr(m, "Awake")) then Sfx.play("click", nil, 0.3, 0.7) return end
 	local dir = aim(m, r, 45)
 	turn(r, dir)
-	L.busy, L.idx = t + s.busy, 0
+	L.busy, L.idx, L.start, L.swing = t + s.busy, 0, t, false
 	Animate.play(m, s.clip)
 	Ask:FireServer("skill", i, dir)
 end
@@ -3571,11 +3725,14 @@ action("Garde", { K.F, K.ButtonL2 }, B.block, function() L.block = true end, fun
 action("Esquive", { K.Q, K.ButtonB }, B.dash, Act.dash)
 for i, k in { { K.One, K.ButtonY }, { K.Two, K.ButtonR1 }, { K.Three, K.ButtonL1 }, { K.Four, K.ButtonR2 } } do action("Technique" .. i, k, B[i], function() Act.skill(i) end) end
 action("Eveil", { K.G, K.DPadUp }, B.awaken, Act.awaken)
+action("Saut", { K.Space, K.ButtonA }, nil, function() L.jumpAt = now() end)
 action("Verrou", { K.R, K.ButtonR3 }, nil, Act.lock)
 action("Menu", { K.N, K.DPadDown }, nil, Act.menu)
 ctx.Parent = RS -- pas dans PlayerGui : il est vidé à chaque réapparition
 Hud.menuButton.Activated:Connect(Act.menu)
 Hud.skip.Activated:Connect(function() local m = char() if m then Ask:FireServer("play", m:GetAttribute("Fighter"), "arena") end end)
+
+game:GetService("UserInputService").JumpRequest:Connect(function() L.jumpAt = now() end)
 
 -- Boucle locale -------------------------------------------------------------------
 local mark = U.new("BillboardGui", { Name = "Cible", ResetOnSpawn = false, Size = UDim2.fromScale(1.4, 1.4), StudsOffset = Vector3.new(0, 0, 2.5), LightInfluence = 0, Enabled = false, Parent = me.PlayerGui }, { U.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.6, 0.6), Rotation = 45, BackgroundTransparency = 1 }, { U.stroke(U.red, 3) }) })
@@ -3585,13 +3742,20 @@ RunService.PreRender:Connect(function()
 	ctx.Enabled = m ~= nil and me:GetAttribute("Zone") ~= "menu"
 	if not m then L.lock = nil mark.Enabled = false return end
 	local t = now()
-	L.jump = h.Jump or h.FloorMaterial == Enum.Material.Air
 	-- garde maintenue : envoyée dès que possible
 	local want = L.block and ready(m)
 	if L.block and not sent and want then sent = true Ask:FireServer("block", true)
 	elseif not L.block and sent then sent = false Ask:FireServer("block", false)
 	elseif sent and t < attr(m, "Stun") then sent = false end
-	if L.held and not L.block then Act.m1() end
+	if L.buf then
+		local b = L.buf
+		if t > b.till then L.buf = nil
+		else
+			L.replay = true
+			if ready(m, b.fn ~= Act.m1) then L.buf = nil b.fn(b.arg) end
+			L.replay = false
+		end
+	elseif L.held and not L.block and ready(m) then Act.m1() end
 	-- vitesse : même règle que le serveur
 	local stopped = t < attr(m, "Stun") or t < attr(m, "Down") or workspace:GetAttribute("Phase") ~= "fight"
 	local s
@@ -3603,7 +3767,7 @@ RunService.PreRender:Connect(function()
 		if t < attr(m, "Veil") then s += 7 end
 		if t < attr(m, "Slow") then s *= 0.55 end
 	end
-	local jump = s >= 11 and 54 or 0
+	local jump = s >= 11 and not (L.idx > 0 and t - L.last < 0.6) and 54 or 0 -- en plein enchaînement, saut = suite du combo
 	h.AutoRotate = s >= 11 and not L.lock
 	if L.lock and L.lock.Parent then -- on ne marche pas à travers la cible verrouillée
 		local d = L.lock.HumanoidRootPart.Position - r.Position
@@ -3702,11 +3866,11 @@ function On.warp(cf)
 	local _, _, r = char()
 	if r then r.CFrame = cf r.AssemblyLinearVelocity = Vector3.zero end
 end
-function On.hit(a, v, kind, dmg, heavy, lethal)
+function On.hit(a, v, kind, dmg, heavy, lethal, tag)
 	if not v or not v.Parent then return end
 	Fx.on.hit(a, v, kind, dmg, heavy, lethal)
-	if a and a == me.Character then Hud.combo(dmg) end
-	if v == me.Character then L.busy, L.idx = 0, 0 end
+	if a and a == me.Character then Hud.combo(dmg, tag, v) end
+	if v == me.Character then L.busy, L.idx, L.buf = 0, 0, nil end
 end
 On["ko"] = function(an, vn, am, vm, chain, worth)
 	local mine = am == me.Character
@@ -3910,7 +4074,7 @@ local function choose(id)
 	tween(card, 0.35, { Position = UDim2.new(1, -64, 0.5, -10) })
 	refresh()
 	local m = workspace.Vitrine:FindFirstChild(id)
-	if m then Animate.play(m, ({ Homura = "fist4", Shiden = "blade1", Setsu = "raise", Kage = "claws" })[id], 0, 0.8) end
+	if m then Animate.play(m, ({ Homura = "fist5", Shiden = "blade1", Setsu = "raise", Kage = "claws" })[id], 0, 0.8) end
 end
 for id, x in tab do x.b.Activated:Connect(function() choose(id) end) end
 local busy = false

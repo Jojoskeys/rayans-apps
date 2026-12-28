@@ -127,3 +127,24 @@ Publier en privé depuis Studio (Rayan seulement), essayer avec des amis, puis r
 - Le nom du compte ne doit pas paraître : côté serveur, mettre l'attribut `Label` du combattant du joueur à « Toi ».
 - Filmer `kage2` avant `setsu2` (le mur de glace reste).
 - `qa_video.py` signale à tort des coupes en trop sur la bande-annonce (il prend les impacts pour des coupes) ; `monter.py` contrôle les vraies coupes.
+
+## Point du 28/12, sixième séance : combos et transformations à la manière d'Anime Battle Arena (ABA)
+Demande de Rayan : combos fluides, trouvables après quelques essais, au plus près d'ABA ; personnages refaits, au niveau professionnel ; vraie transformation avec de beaux effets. Mécaniques reprises, jamais les personnages, noms, animations ou effets d'ABA.
+
+### Observé dans ABA (wiki et vidéos)
+- Coups de base : 5. La touche saut, pressée après 1, 2, 3 ou 4 coups, choisit la suite : envoyer en l'air, rabattre au sol, éjecter ou soulever. Après 3 coups + saut, le rabat n'éjecte pas : c'est la base des combos.
+- Recette : coups de base + technique qui relance + coups de base + technique qui relance + technique de fin. Chaque technique est étiquetée « départ », « relance » ou « fin ».
+- Un combo regardé image par image : environ 8 s, 17 touches, un coup de base toutes les 0,34 s environ.
+- Transformation : touche G, 3 à 6 s, joueur intouchable ; gros plan, fond uni, silhouette noire, nouvelle coiffure et nouveau visage, retour au jeu ; quatre nouvelles techniques et une musique.
+
+### Causes trouvées dans notre jeu
+- `Main.client.luau` : une touche pressée pendant un geste (`ready()` faux) est perdue ; pas de mémoire de touche.
+- `Combat.knock` : le 4e coup et le rabat aérien mettent au sol avec 1,6 s d'intouchabilité ; le combo est coupé de force.
+- `Combat.skill` : impossible d'annuler la fin d'un coup de base par une technique.
+- `Combat.awaken` : mêmes vêtements, mêmes trois techniques ; seulement une colonne, une boule et une aura.
+- `Rig.luau` : habits en blocs soudés ; silhouettes trop proches.
+
+### Prévu
+1. Combos : mémoire de touche, annulation, cinq coups, quatre suites avec saut, étiquettes départ/relance/fin, limite de combo remplacée par des dégâts dégressifs, essais automatiques des combos.
+2. Homura refait et transformé, comme modèle test à montrer à Rayan, avant les trois autres.
+3. Les trois autres, puis refaire les films (ils montrent les anciens personnages).

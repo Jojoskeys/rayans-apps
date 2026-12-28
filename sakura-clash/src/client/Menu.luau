@@ -121,7 +121,7 @@ local function choose(id)
 	tween(card, 0.35, { Position = UDim2.new(1, -64, 0.5, -10) })
 	refresh()
 	local m = workspace.Vitrine:FindFirstChild(id)
-	if m then Animate.play(m, ({ Homura = "fist4", Shiden = "blade1", Setsu = "raise", Kage = "claws" })[id], 0, 0.8) end
+	if m then Animate.play(m, ({ Homura = "fist5", Shiden = "blade1", Setsu = "raise", Kage = "claws" })[id], 0, 0.8) end
 end
 for id, x in tab do x.b.Activated:Connect(function() choose(id) end) end
 local busy = false

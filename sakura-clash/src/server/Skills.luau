@@ -59,8 +59,8 @@ S.Homura[2] = function(f, dir)
 		after(f, 0.08 + i * 0.11, function()
 			if i < 8 then push(f, dir * 11, 0.09) end
 			for _, v in box(f, f.root.Position, dir, 7.5, 6.5) do
-				hit(f, v, i < 8 and { dmg = 1.3, stun = 0.4, push = dir * 11, time = 0.09, kind = "fire", guard = 6 }
-					or { dmg = 4, down = true, push = dir * 66 + UP * 24, kind = "fire", guard = 12 })
+				hit(f, v, i < 8 and { dmg = 1.3, stun = 0.45, weight = 0.4, push = dir * 11, time = 0.09, kind = "fire", guard = 6 }
+					or { dmg = 4, stun = 0.95, free = 0.12, heavy = true, push = C.gather(f, v, dir), kind = "fire", guard = 12 })
 			end
 		end)
 	end
@@ -68,11 +68,12 @@ end
 S.Homura[3] = function(f)
 	push(f, UP * 34, 0.12, true)
 	after(f, 0.16, function() push(f, UP * -90, 0.12, true) end)
+	local near = C.nearest(f, 13)
 	after(f, 0.28, function()
 		local g = C.ground(f.root.Position)
 		cue("pillar", g, 13)
 		for _, v in sphere(f, f.root.Position, 13) do
-			hit(f, v, { dmg = 10, stun = 1.05, up = true, heavy = true, push = UP * 56, time = 0.16, kind = "fire", guard = 40 })
+			hit(f, v, { dmg = 8, stun = 1.25, free = 0.3, up = true, heavy = true, push = UP * 30 + (v == near and C.flat(f.root.Position - v.root.Position) * math.max(0, (v.root.Position - f.root.Position).Magnitude - 4) * 6 or Vector3.zero), time = 0.16, kind = "fire", guard = 40 })
 		end
 	end)
 end
@@ -97,7 +98,7 @@ S.Shiden[1] = function(f, dir)
 		C.warp(f, CFrame.lookAt(from + dir * d, from + dir * (d + 1)))
 		cue("flash", f.model, from, from + dir * d)
 		for _, v in box(f, from, dir, d + 2, 5) do
-			hit(f, v, { dmg = 10, stun = 0.85, kind = "bolt", heavy = true, push = dir * 8, guard = 32 })
+			hit(f, v, { dmg = 8, stun = 1.05, free = 0.22, kind = "bolt", heavy = true, push = dir * 8, guard = 32 })
 		end
 	end)
 end
@@ -106,7 +107,7 @@ S.Shiden[2] = function(f, dir)
 		local from = f.root.Position + dir * 3
 		cue("crescent", from, dir, 85, 0.75)
 		shoot(f, from, dir, 85, 0.75, 4.2, function(v)
-			hit(f, v, { dmg = 9, stun = 0.75, push = dir * 28, time = 0.14, kind = "bolt", guard = 26 })
+			hit(f, v, { dmg = 8, stun = 0.95, free = 0.15, push = dir * 20, time = 0.12, kind = "bolt", guard = 26 })
 		end)
 	end)
 end
@@ -124,7 +125,8 @@ function S.riposte(f, a)
 	local from = f.root.Position
 	C.warp(f, CFrame.lookAt(back, Vector3.new(a.root.Position.X, back.Y, a.root.Position.Z)))
 	cue("flash", f.model, from, back)
-	cue("clip", f.model, "blade4", C.now(), "skill")
+	cue("clip", f.model, "blade5", C.now(), "skill")
+	f.tag = "s3"
 	after(f, 0.13, function()
 		local d = C.flat(a.root.Position - f.root.Position)
 		hit(f, a, { dmg = 13, down = true, pierce = true, push = d * 70 + UP * 26, kind = "bolt" })
@@ -157,7 +159,7 @@ S.Setsu[1] = function(f, dir)
 			local d = CFrame.Angles(0, math.rad(i * 9), 0):VectorToWorldSpace(dir)
 			cue("lance", from, d, 95, 0.6)
 			shoot(f, from, d, 95, 0.6, 3, function(v)
-				if hit(f, v, { dmg = 4, stun = 0.6, push = dir * 14, kind = "ice", guard = 13 }) then C.chill(v, 2.5) end
+				if hit(f, v, { dmg = 4, stun = 0.9, free = 0.1, weight = 0.5, push = dir * 10, kind = "ice", guard = 13 }) then C.chill(v, 2.5) end
 			end, true)
 		end
 	end)
@@ -184,7 +186,7 @@ S.Setsu[3] = function(f, dir)
 			after(f, i * 0.1, function()
 				for _, v in box(f, f.root.Position, dir, 17, 10) do
 					if v.model:GetAttribute("Frozen") and v.frozen > C.now() then continue end
-					if hit(f, v, { dmg = 7, stun = 1.4, kind = "ice", guard = 38 }) then C.freeze(v, 1.4) end
+					if hit(f, v, { dmg = 7, stun = 1.4, free = 0.2, kind = "ice", guard = 38 }) then C.freeze(v, 1.4) end
 				end
 			end)
 		end
@@ -224,7 +226,7 @@ S.Kage[1] = function(f, dir)
 		after(f, 0.12, function()
 			local d = v and C.flat(v.root.Position - f.root.Position) or dir
 			for _, x in box(f, f.root.Position, d, 7, 5) do
-				hit(f, x, { dmg = 8, stun = 0.8, kind = "shadow", heavy = true, push = d * 10, guard = 28 })
+				hit(f, x, { dmg = 8, stun = 0.95, free = 0.18, kind = "shadow", heavy = true, push = d * 8, guard = 28 })
 			end
 		end)
 	end)
@@ -235,8 +237,8 @@ S.Kage[2] = function(f, dir)
 			push(f, dir * 16, 0.1)
 			cue("claw", f.model, dir, i)
 			for _, v in box(f, f.root.Position, dir, 8, 7.5) do
-				if hit(f, v, i < 5 and { dmg = 2.2, stun = 0.45, push = dir * 15, kind = "shadow", guard = 8 }
-					or { dmg = 4, down = true, push = dir * 58 + UP * 22, kind = "shadow", guard = 12 }) then
+				if hit(f, v, i < 5 and { dmg = 2.2, stun = 0.5, weight = 0.6, push = dir * 15, kind = "shadow", guard = 8 }
+					or { dmg = 4, stun = 0.95, free = 0.12, heavy = true, push = C.gather(f, v, dir), kind = "shadow", guard = 12 }) then
 					f.hum.Health = math.min(f.hum.MaxHealth, f.hum.Health + 1.5)
 				end
 			end

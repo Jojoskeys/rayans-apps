@@ -14,7 +14,7 @@ Ouvrir `SakuraClash.rbxlx` dans Roblox Studio, puis F5. Un nouveau joueur commen
 
 | Geste | Clavier | Manette |
 | --- | --- | --- |
-| Frapper (4 coups ; saut + 4e coup = uppercut) | clic gauche | X |
+| Frapper (5 coups ; saut + coup au 3e, 4e ou 5e = soulève, écrase, envoie en l'air) | clic gauche | X |
 | Garder (au dernier moment : parade) | F | LT |
 | Esquiver, ou se dégager quand on est sonné | A (Q en QWERTY) | B |
 | Techniques 1 à 3, ultime | 1 2 3 4 | Y RB LB RT |

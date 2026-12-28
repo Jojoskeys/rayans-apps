@@ -23,17 +23,22 @@ task.spawn(function() for _ = 1, 10 do if pcall(function() StarterGui:SetCore("R
 pcall(function() me.PlayerGui.ScreenOrientation = Enum.ScreenOrientation.LandscapeSensor end)
 
 local function now() return workspace:GetServerTimeNow() end
-local L = { busy = 0, idx = 0, last = 0, dash = 0, block = false, held = false, jump = false, lock = nil }
+local L = { busy = 0, idx = 0, last = 0, dash = 0, start = 0, block = false, held = false, jumpAt = 0, lock = nil, buf = nil }
 local function char()
 	local m = me.Character
 	local h = m and m:FindFirstChildOfClass("Humanoid")
 	if h and h.Health > 0 and m:FindFirstChild("HumanoidRootPart") then return m, h, m.HumanoidRootPart end
 end
 local function attr(m, k) return m:GetAttribute(k) or 0 end
-local function ready(m)
+-- cancel : technique ou esquive qui coupe la fin d'un coup ayant touché (même règle que le serveur)
+local function ready(m, cancel)
 	local t = now()
-	return t >= attr(m, "Stun") and t >= attr(m, "Down") and t >= L.busy and workspace:GetAttribute("Phase") == "fight"
+	if t < attr(m, "Stun") or t < attr(m, "Down") or workspace:GetAttribute("Phase") ~= "fight" then return false end
+	local free = attr(m, "Free")
+	return t >= (free > L.start and math.min(L.busy, free) or L.busy) or cancel and L.swing and attr(m, "Link") > L.start
 end
+-- Touche pressée un peu trop tôt : gardée un quart de seconde et jouée dès que possible.
+local function keep(fn, arg) if not L.replay then L.buf = { fn = fn, arg = arg, till = now() + 0.28 } end end
 
 -- Visée : la cible verrouillée, sinon l'ennemi proche vers lequel on regarde, sinon la caméra.
 local function flat(v) v = Vector3.new(v.X, 0, v.Z) return v.Magnitude > 0.01 and v.Unit or Vector3.zAxis end
@@ -80,23 +85,28 @@ end
 local Act = {}
 function Act.m1()
 	local m, _, r = char()
-	if not m or not ready(m) or L.block then return end
+	if not m or L.block then return end
+	if not ready(m) then keep(Act.m1) return end
 	local t = now()
 	if t - L.last > Config.M1.reset then L.idx = 0 end
-	L.idx = L.idx % 4 + 1
-	L.last = t
-	local air = attr(m, "Air") > t
-	local final = L.idx == 4 or air
-	L.busy = t + (final and Config.M1.endlag or Config.M1.interval)
+	L.idx = L.idx % 5 + 1
+	L.last, L.start, L.swing = t, t, true
+	local foe = L.lock and L.lock.Parent and L.lock or find(m, r, 12, 0.35)
+	local jump = t - L.jumpAt < 0.55
+	local how = attr(m, "Air") > t and "air" or Config.follow(L.idx, jump, foe and t < attr(foe, "Stun") + 0.25 and foe:GetAttribute("Used") or "")
+	local w = how and Config.Follow[how]
+	local final = L.idx == 5 or how
+	L.busy = t + (w and w.lag or final and Config.M1.endlag or Config.M1.interval)
 	local dir = aim(m, r, 15)
 	turn(r, dir)
-	local clip = air and "slamdown" or (L.idx == 4 and L.jump) and "upper" or Config.Roster[m:GetAttribute("Fighter")].set .. L.idx
+	local clip = w and w.clip or Config.Roster[m:GetAttribute("Fighter")].set .. L.idx
 	if final then L.idx = 0 end
+	if how then L.jumpAt = 0 end
 	Animate.play(m, clip)
 	Fx.swing(m, clip)
-	local foe = L.lock and L.lock.Parent and L.lock or find(m, r, 8, 0.35)
+	local air = how == "air"
 	if not air and not (foe and (foe.HumanoidRootPart.Position - r.Position).Magnitude < 4.5) then shove(r, dir * 15, 0.12) end -- au contact, on n'avance plus à travers la cible
-	Ask:FireServer("m1", dir, L.jump)
+	Ask:FireServer("m1", dir, jump)
 end
 function Act.dash()
 	local m, h, r = char()
@@ -104,9 +114,10 @@ function Act.dash()
 	local t = now()
 	local dir = h.MoveDirection.Magnitude > 0.1 and flat(h.MoveDirection) or flat(r.CFrame.LookVector)
 	if t < attr(m, "Stun") and t >= attr(m, "Down") then Ask:FireServer("dash", dir) return end
-	if not ready(m) or t < L.dash then return end
+	if t < L.dash then return end
+	if not ready(m, true) then keep(Act.dash) return end
 	L.dash = t + Config.Dash.cooldown
-	L.busy = t + 0.18
+	L.busy, L.start, L.swing = t + 0.18, t, false
 	local back = flat(r.CFrame.LookVector):Dot(dir) < -0.3
 	Animate.play(m, back and "dashB" or "dashF")
 	if not back then turn(r, dir) end
@@ -118,13 +129,14 @@ function Act.dash()
 end
 function Act.skill(i)
 	local m, _, r = char()
-	if not m or not ready(m) then return end
+	if not m then return end
+	if not ready(m, true) then keep(Act.skill, i) return end
 	local s = Config.Roster[m:GetAttribute("Fighter")].skills[i]
 	local t = now()
 	if t < attr(m, "CD" .. i) or (s.ult and t >= attr(m, "Awake")) then Sfx.play("click", nil, 0.3, 0.7) return end
 	local dir = aim(m, r, 45)
 	turn(r, dir)
-	L.busy, L.idx = t + s.busy, 0
+	L.busy, L.idx, L.start, L.swing = t + s.busy, 0, t, false
 	Animate.play(m, s.clip)
 	Ask:FireServer("skill", i, dir)
 end
@@ -158,11 +170,14 @@ action("Garde", { K.F, K.ButtonL2 }, B.block, function() L.block = true end, fun
 action("Esquive", { K.Q, K.ButtonB }, B.dash, Act.dash)
 for i, k in { { K.One, K.ButtonY }, { K.Two, K.ButtonR1 }, { K.Three, K.ButtonL1 }, { K.Four, K.ButtonR2 } } do action("Technique" .. i, k, B[i], function() Act.skill(i) end) end
 action("Eveil", { K.G, K.DPadUp }, B.awaken, Act.awaken)
+action("Saut", { K.Space, K.ButtonA }, nil, function() L.jumpAt = now() end)
 action("Verrou", { K.R, K.ButtonR3 }, nil, Act.lock)
 action("Menu", { K.N, K.DPadDown }, nil, Act.menu)
 ctx.Parent = RS -- pas dans PlayerGui : il est vidé à chaque réapparition
 Hud.menuButton.Activated:Connect(Act.menu)
 Hud.skip.Activated:Connect(function() local m = char() if m then Ask:FireServer("play", m:GetAttribute("Fighter"), "arena") end end)
+
+game:GetService("UserInputService").JumpRequest:Connect(function() L.jumpAt = now() end)
 
 -- Boucle locale -------------------------------------------------------------------
 local mark = U.new("BillboardGui", { Name = "Cible", ResetOnSpawn = false, Size = UDim2.fromScale(1.4, 1.4), StudsOffset = Vector3.new(0, 0, 2.5), LightInfluence = 0, Enabled = false, Parent = me.PlayerGui }, { U.new("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.6, 0.6), Rotation = 45, BackgroundTransparency = 1 }, { U.stroke(U.red, 3) }) })
@@ -172,13 +187,20 @@ RunService.PreRender:Connect(function()
 	ctx.Enabled = m ~= nil and me:GetAttribute("Zone") ~= "menu"
 	if not m then L.lock = nil mark.Enabled = false return end
 	local t = now()
-	L.jump = h.Jump or h.FloorMaterial == Enum.Material.Air
 	-- garde maintenue : envoyée dès que possible
 	local want = L.block and ready(m)
 	if L.block and not sent and want then sent = true Ask:FireServer("block", true)
 	elseif not L.block and sent then sent = false Ask:FireServer("block", false)
 	elseif sent and t < attr(m, "Stun") then sent = false end
-	if L.held and not L.block then Act.m1() end
+	if L.buf then
+		local b = L.buf
+		if t > b.till then L.buf = nil
+		else
+			L.replay = true
+			if ready(m, b.fn ~= Act.m1) then L.buf = nil b.fn(b.arg) end
+			L.replay = false
+		end
+	elseif L.held and not L.block and ready(m) then Act.m1() end
 	-- vitesse : même règle que le serveur
 	local stopped = t < attr(m, "Stun") or t < attr(m, "Down") or workspace:GetAttribute("Phase") ~= "fight"
 	local s
@@ -190,7 +212,7 @@ RunService.PreRender:Connect(function()
 		if t < attr(m, "Veil") then s += 7 end
 		if t < attr(m, "Slow") then s *= 0.55 end
 	end
-	local jump = s >= 11 and 54 or 0
+	local jump = s >= 11 and not (L.idx > 0 and t - L.last < 0.6) and 54 or 0 -- en plein enchaînement, saut = suite du combo
 	h.AutoRotate = s >= 11 and not L.lock
 	if L.lock and L.lock.Parent then -- on ne marche pas à travers la cible verrouillée
 		local d = L.lock.HumanoidRootPart.Position - r.Position
@@ -289,11 +311,11 @@ function On.warp(cf)
 	local _, _, r = char()
 	if r then r.CFrame = cf r.AssemblyLinearVelocity = Vector3.zero end
 end
-function On.hit(a, v, kind, dmg, heavy, lethal)
+function On.hit(a, v, kind, dmg, heavy, lethal, tag)
 	if not v or not v.Parent then return end
 	Fx.on.hit(a, v, kind, dmg, heavy, lethal)
-	if a and a == me.Character then Hud.combo(dmg) end
-	if v == me.Character then L.busy, L.idx = 0, 0 end
+	if a and a == me.Character then Hud.combo(dmg, tag, v) end
+	if v == me.Character then L.busy, L.idx, L.buf = 0, 0, nil end
 end
 On["ko"] = function(an, vn, am, vm, chain, worth)
 	local mine = am == me.Character

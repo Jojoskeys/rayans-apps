@@ -85,7 +85,7 @@ function Bots.think(f)
 	if d > 14 and d < 34 and roll > 0.985 - 0.01 * lvl then Combat.dash(f, dir) return end
 	if d < 7 and math.abs(to.Y) < 6 and t > (f.rest or 0) then
 		if t > (f.nextM1 or 0) then
-			Combat.m1(f, dir, f.idx == 3 and rng:NextNumber() < 0.25)
+			Combat.m1(f, dir, f.idx >= 2 and rng:NextNumber() < (lvl == 0 and 0.08 or 0.3))
 			f.nextM1 = t + (lvl == 0 and 0.42 or 0.31)
 			if f.idx == 0 or rng:NextNumber() < 0.06 then f.rest = t + (lvl == 0 and rng:NextNumber(1.3, 2.2) or rng:NextNumber(0.3, 1.1) / lvl) end
 		end

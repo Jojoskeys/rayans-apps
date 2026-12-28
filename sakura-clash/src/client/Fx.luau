@@ -177,7 +177,7 @@ local function mine(m) return m and m ~= nil and m == me.Character end
 local KIND = { fire = rgb(255, 130, 50), bolt = rgb(120, 190, 255), ice = rgb(150, 235, 255), shadow = rgb(190, 100, 255), punch = rgb(255, 214, 140), cut = rgb(230, 240, 255), slam = rgb(255, 214, 140) }
 
 -- Traînées de coups -----------------------------------------------------
-local TILT = { fist1 = 12, fist2 = -12, fist3 = 80, fist4 = 0, blade1 = -34, blade2 = 14, blade3 = 90, blade4 = 0, upper = 90, slamdown = 90 }
+local TILT = { fist1 = 12, fist2 = -12, fist3 = 80, fist4 = 18, fist5 = 0, blade1 = -34, blade2 = 14, blade3 = 90, blade4 = 42, blade5 = 0, smash = 90, upper = 90, slamdown = 90 }
 function Fx.swing(m, clip)
 	local r = rootOf(m)
 	if not r or not TILT[clip] then return end
@@ -186,7 +186,7 @@ function Fx.swing(m, clip)
 	Sfx.play(blade and "blade" or "swing", r.Position, 0.32, blade and 1.15 or 1.05)
 	task.delay(0.07, function()
 		if not r.Parent then return end
-		local wideHit = clip == "fist4" or clip == "blade4"
+		local wideHit = clip == "fist5" or clip == "blade5"
 		local cf = r.CFrame * CFrame.new(0, 0.5, -0.6) * CFrame.Angles(0, 0, math.rad(TILT[clip]))
 		if clip == "fist1" or clip == "fist2" or clip == "blade3" then
 			local s = part(Vector3.new(0.5, 0.5, 3), r.CFrame * CFrame.new(clip == "fist2" and -0.3 or 0.3, 0.7, -3.2), c:Lerp(WHITE, 0.4))
@@ -219,6 +219,7 @@ function H.hit(a, v, kind, dmg, heavy, lethal)
 	if kind == "slam" then rocks(r.Position, 5, 12) shock(ground(r.Position) or pos, rgb(255, 240, 220), 16) end
 	local down = (v:GetAttribute("Down") or 0) > workspace:GetServerTimeNow()
 	Animate.play(v, lethal and "dead" or (heavy and not down and "hit2") or down and "fly" or (math.random() < 0.5 and "hit1" or "hit2"))
+	if kind == "slam" and not down and not lethal then Animate.play(v, "down", 0, 0.9) end -- écrasé au sol, mais encore attrapable
 	if down and not lethal then task.delay(0.42, function() if v.Parent and Animate.playing(v) == "fly" then Animate.play(v, "down") end end) end
 	local pause = lethal and 0.14 or heavy and 0.09 or 0.045 -- arrêt sur impact
 	Animate.pause(v, pause)
@@ -612,6 +613,15 @@ function Fx.attach(m)
 	ink.Adornee, ink.OutlineColor, ink.OutlineTransparency, ink.FillTransparency, ink.DepthMode, ink.Parent = m, U.ink, 0.1, 1, Enum.HighlightDepthMode.Occluded, box
 	inked[m] = ink
 	m.Destroying:Once(function() inked[m] = nil ink:Destroy() if shield then shield:Destroy() end end)
+	if m:GetAttribute("Dummy") then -- rouge : le combo tient ; vert : il est tombé
+		local c
+		c = RunService.Heartbeat:Connect(function()
+			if not m.Parent then c:Disconnect() return end
+			local t = workspace:GetServerTimeNow()
+			local held = (m:GetAttribute("Stun") or 0) > t and (m:GetAttribute("Down") or 0) < t
+			ink.OutlineColor, ink.OutlineTransparency = held and rgb(255, 60, 60) or rgb(110, 235, 140), 0
+		end)
+	end
 	local aura = Instance.new("Attachment") aura.Position, aura.Parent = Vector3.new(0, -2, 0), root
 	local e1 = emitter(aura, "fire_main.dds", CS(l, c), { Rate = 34, Lifetime = NR(0.4, 0.8), Speed = NR(5, 10), SpreadAngle = Vector2.new(28, 28), Size = curve({ 0, 2.6 }, { 1, 0.4 }), Rotation = NR(0, 360), RotSpeed = NR(-90, 90), Transparency = curve({ 0, 0.55 }, { 1, 1 }) })
 	local e2 = emitter(aura, "sparkles_main.dds", l, { Rate = 22, Lifetime = NR(0.5, 1), Speed = NR(6, 14), SpreadAngle = Vector2.new(50, 50), Size = curve({ 0, 0.5 }, { 1, 0 }) })

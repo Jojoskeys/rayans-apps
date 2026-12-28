@@ -150,13 +150,13 @@ local function makeDummy(kind, pos)
 	end)
 end
 
----------------------------------------------------------------- tutoriel (6 gestes)
+---------------------------------------------------------------- tutoriel (7 gestes)
 local function step(p, n)
 	local s = sessions[p]
 	s.tut, s.count = n, 0
 	p:SetAttribute("Tut", n)
-	if (n == 5 or n == 6) and s.f then Combat.energy(s.f, 100) end
-	if n == 7 then
+	if (n == 6 or n == 7) and s.f then Combat.energy(s.f, 100) end
+	if n == 8 then
 		local d = Data.get(p)
 		p:SetAttribute("Tut", 0)
 		s.tut = 0
@@ -175,15 +175,16 @@ end
 Combat.onAct = function(f, name)
 	local p = f.player
 	if not p then return end
-	if name == "dash" then progress(p, 2, 2)
-	elseif name == "skill1" then progress(p, 4, 1)
-	elseif name == "awaken" then progress(p, 5, 1)
-	elseif name == "skill4" then progress(p, 6, 1) end
+	if name == "dash" then progress(p, 3, 2)
+	elseif name == "skill1" then progress(p, 5, 1)
+	elseif name == "awaken" then progress(p, 6, 1)
+	elseif name == "skill4" then progress(p, 7, 1) end
 end
-Combat.onHit = function(a, v, kind)
-	if a.player and (kind == "punch" or kind == "cut") then progress(a.player, 1, 4) end
-	if v.player and kind == "block" then progress(v.player, 3, 1) end
-	if a.player and kind == "parry" then progress(a.player, 3, 1) end
+Combat.onHit = function(a, v, kind, tag)
+	if a.player and (kind == "punch" or kind == "cut") then progress(a.player, 1, 5) end
+	if a.player and tag == "m" and string.find(v.used, "s") then progress(a.player, 2, 3) end -- trois coups placés après l'écrasement
+	if v.player and kind == "block" then progress(v.player, 4, 1) end
+	if a.player and kind == "parry" then progress(a.player, 4, 1) end
 	if v.bot then v.grudge = a end
 end
 
@@ -273,7 +274,7 @@ task.spawn(function()
 			for _, f in Bots.list do if not f.dead and Combat.now() - f.lastHurt > 3 then removeBot(f) break end end
 		end
 		for _, s in sessions do -- étapes de l'Éveil : la jauge ne peut pas manquer au débutant
-			if (s.tut == 5 or s.tut == 6) and s.f and now() > s.f.awake then Combat.energy(s.f, 100) end
+			if (s.tut == 6 or s.tut == 7) and s.f and now() > s.f.awake then Combat.energy(s.f, 100) end
 		end
 		for _, f in Combat.all do
 			if f.root.Position.Y < -14 and not f.dead then Combat.warp(f, f.zone == "dojo" and CFrame.new(Map.Dojo + Vector3.new(0, 4, 18)) or spawnPoint()) end
