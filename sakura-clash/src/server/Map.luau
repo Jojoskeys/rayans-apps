@@ -84,14 +84,14 @@ local function lantern(pos, look)
 	local g = ghost(part(Vector3.new(0.9, 0.9, 0.9), CFrame.new(pos + Vector3.new(0, 4.35, 0)), rgb(255, 188, 104), M.Neon))
 	local l = Instance.new("PointLight")
 	l.Color, l.Range, l.Brightness, l.Shadows = rgb(255, 170, 90), 20, 1.5, false
-	l.Parent = g
+	l.Parent, g.Name = g, "lantern"
 	part(Vector3.new(2.6, 6, 2.6), CFrame.new(pos + Vector3.new(0, 3, 0)), rgb(0, 0, 0)).Transparency = 1
 end
 local function torii(cf, s)
 	local red, black = rgb(206, 50, 38), rgb(34, 26, 34)
 	for _, x in { -1, 1 } do
-		part(Vector3.new(17 * s, 1.7 * s, 1.7 * s), cf * CFrame.new(x * 7 * s, 8.2 * s, 0) * CFrame.Angles(0, 0, math.rad(90 + x * 2.5)), red, M.Wood, nil, Enum.PartType.Cylinder)
-		part(Vector3.new(1.4 * s, 2.5 * s, 2.5 * s), cf * CFrame.new(x * 7.35 * s, 0.7 * s, 0) * CFrame.Angles(0, 0, math.pi / 2), black, M.Slate, nil, Enum.PartType.Cylinder)
+		part(Vector3.new(17 * s, 1.7 * s, 1.7 * s), cf * CFrame.new(x * 7 * s, 8.2 * s, 0) * CFrame.Angles(0, 0, math.rad(90 + x * 2.5)), red, M.Wood, nil, Enum.PartType.Cylinder).Name = "poteau"
+		part(Vector3.new(1.4 * s, 2.5 * s, 2.5 * s), cf * CFrame.new(x * 7.35 * s, 0.7 * s, 0) * CFrame.Angles(0, 0, math.pi / 2), black, M.Slate, nil, Enum.PartType.Cylinder).Name = "poteau"
 	end
 	ghost(part(Vector3.new(17.5 * s, 1.1 * s, 1 * s), cf * CFrame.new(0, 12.4 * s, 0), red, M.Wood))
 	ghost(part(Vector3.new(1.5 * s, 2.6 * s, 0.6 * s), cf * CFrame.new(0, 14.2 * s, 0), rgb(236, 190, 96), M.SmoothPlastic))
@@ -126,14 +126,15 @@ local function plaza()
 	local stone = { rgb(150, 142, 158), rgb(138, 131, 149), rgb(162, 152, 164), rgb(128, 122, 142) }
 	local up = CFrame.Angles(0, 0, math.pi / 2)
 	part(Vector3.new(4, 126, 126), CFrame.new(0, -2.06, 0) * up, rgb(118, 111, 129), M.Slate, nil, Enum.PartType.Cylinder).Name = "Socle"
-	-- dallage en couronnes
+	-- dallage en couronnes : chaque anneau passe sous celui du dedans, sinon des fentes noires s'ouvrent entre deux polygones
 	for r = 1, 6 do
-		local radius, depth = 11 + r * 8, 7.7
+		local radius, depth = 11 + r * 8, 10
 		local n = math.floor(radius * 2 * math.pi / 9)
 		for i = 1, n do
 			local a = (i + (r % 2) * 0.5) / n * math.pi * 2
-			local w = 2 * (radius + depth / 2) * math.tan(math.pi / n) - 0.16 -- jointives au bord extérieur, sinon des encoches noires s'ouvrent
-			ghost(part(Vector3.new(w, 0.3, depth), CFrame.Angles(0, a, 0) * CFrame.new(0, -0.17 + rng:NextNumber(0, 0.05), -radius), stone[rng:NextInteger(1, 4)], M.Slate)).Name = "Dalle"
+			local w = 2 * (radius + 4) * math.tan(math.pi / n) - 0.16
+			local haut = (6 - r) * 0.014 + (if i == n and n % 2 == 1 then 0.0035 else i % 2 * 0.007) -- jamais deux dalles à la même hauteur : pas de scintillement
+			ghost(part(Vector3.new(w, 0.3, depth), CFrame.Angles(0, a, 0) * CFrame.new(0, -0.2 + haut, -radius), stone[rng:NextInteger(1, 4)], M.Slate)).Name = "Dalle"
 		end
 	end
 	ghost(part(Vector3.new(0.34, 29.4, 29.4), CFrame.new(0, -0.12, 0) * up, rgb(200, 60, 48), M.Slate, nil, Enum.PartType.Cylinder))

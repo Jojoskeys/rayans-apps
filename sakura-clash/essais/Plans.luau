@@ -49,14 +49,14 @@ P.eclipse = { dur = 3.4, acteurs = { { "Kage", V(0, 0, 9), -Z }, { "Shiden", V(-
 -- La Couronne des saisons -----------------------------------------------------
 -- Prise de couronne : le K.O. tombe, l'arène change dans le même plan. a[2] porte la couronne d'avant.
 local function prise(id, roi, d, s, cam, quand)
-	return { dur = 3.6, acteurs = { { id, V(0, 0, d / 2), -Z }, { roi, V(0, 0, -d / 2), Z } }, attente = 2.2,
+	return { dur = 4.2, acteurs = { { id, V(0, 0, d / 2), -Z }, { roi, V(0, 0, -d / 2), Z } }, attente = 2.2,
 		avant = function(E, a) E.Seasons.crown(a[2]) fragile(E, a) end,
-		actes = { { quand or 0.6, function(E, a) E.Combat.skill(a[1], s, -Z) end } }, cam = cam }
+		actes = { { quand or 1, function(E, a) E.Combat.skill(a[1], s, -Z) end } }, cam = cam }
 end
-P.roiHomura = prise("Homura", "Kage", 18, 1, cote(30, 5, 12, V(0, 6, -6), 60))
-P.roiShiden = prise("Shiden", "Homura", 20, 1, cote(30, 4, -14, V(0, 6, 2), 60))
-P.roiSetsu = prise("Setsu", "Shiden", 10, 3, cote(28, 5, 10, V(0, 6, -4), 60))
-P.roiKage = prise("Kage", "Setsu", 22, 1, cote(30, 4, -16, V(0, 6, 0), 60))
+P.roiHomura = prise("Homura", "Kage", 18, 1, cote(24, 4, 8, V(0, 5.6, -3), 54))
+P.roiShiden = prise("Shiden", "Homura", 20, 1, cote(24, 3.4, -9, V(0, 5.6, -1), 56))
+P.roiSetsu = prise("Setsu", "Shiden", 10, 3, cote(20, 3.6, 7, V(0, 5.4, -1), 52))
+P.roiKage = prise("Kage", "Setsu", 22, 1, cote(24, 3.4, -9, V(0, 5.6, -1), 58))
 -- Zones : la saison frappe tout le monde, sauf le roi au centre.
 local function zones(id, x, y, z2)
 	return { dur = 4, grace = 2, attente = 1.6, avant = function(E, a) E.Seasons.crown(a[1]) end,
@@ -77,4 +77,8 @@ P.arene = { dur = 5.2, cam = function(t) local k = t / 5.2 return V(entre(40, 20
 -- Finale : Éveil, silence, Soleil Levant sur le roi Kage, l'été gagne l'arène.
 P.eveil.avant, P.eveil.attente = function(E, a) E.Seasons.crown(a[2]) end, 2.2
 P.soleil.avant, P.soleil.attente = function(E, a) E.Seasons.crown(a[2]) eveil(E, a) end, 2.4
+-- Le roi, en contre-plongée, soleil noir derrière lui.
+P.couronne = { dur = 2.8, acteurs = { { "Kage", V(0, 0, 0), Vector3.xAxis } }, avant = function(E, a) E.Seasons.crown(a[1]) end, attente = 2.4,
+	cam = function(t) return V(entre(10.5, 8.2, t / 2.8), 2.4, entre(4.6, 3.6, t / 2.8)), V(0, 5.5, 0), 48 end }
+P.ete = { dur = 5.4, acteurs = { { "Homura", V(40, 0, -50), -Z } }, avant = P.ciel.avant, attente = 2, cam = function(t) return V(40, 5, entre(2, -2, t / 5.4)), V(-70, 26, 0), 50 end }
 return P

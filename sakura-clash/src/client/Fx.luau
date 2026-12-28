@@ -309,7 +309,13 @@ function H.comet(m, dir, time)
 		s.Transparency = 0.45
 		tween(s, 0.25, { Size = Vector3.new(0.1, 0.1, 6), Transparency = 1 }) kill(s, 0.25)
 	end)
-	if mine(m) then Fx.kick(9) end
+	if mine(m) then
+		Fx.kick(9)
+		task.delay(time, function() -- fin nette : sans cela l'élan emporte le joueur derrière sa cible
+			for _, x in r:GetChildren() do if x:IsA("LinearVelocity") then x:Destroy() end end
+			r.AssemblyLinearVelocity = Vector3.new(0, math.min(r.AssemblyLinearVelocity.Y, 0), 0)
+		end)
+	end
 end
 function H.volley(m, dir)
 	local r = rootOf(m)
@@ -323,6 +329,15 @@ function H.volley(m, dir)
 		Sfx.play("swing", p, 0.35, 1.25)
 	end)
 end
+-- vrai si un effet posé en p couperait la vue du joueur sur son propre combattant
+local function veils(p, wide)
+	local cam, r = workspace.CurrentCamera, rootOf(me.Character)
+	if not r or cam.CameraType ~= Enum.CameraType.Custom then return false end
+	local a, b = cam.CFrame.Position, r.Position
+	local ab, ap = Vector2.new(b.X - a.X, b.Z - a.Z), Vector2.new(p.X - a.X, p.Z - a.Z)
+	local k = math.clamp(ap:Dot(ab) / math.max(ab:Dot(ab), 0.01), 0, 1)
+	return (ap - ab * k).Magnitude < wide
+end
 function H.pillar(g, radius)
 	Sfx.play("boom", g, 1) Sfx.play("rock", g, 0.9) Fx.shake(1.3, g)
 	shock(g, rgb(255, 160, 70), radius * 2.4) rocks(g, radius * 0.72, 18)
@@ -332,10 +347,12 @@ function H.pillar(g, radius)
 		task.delay(i == 6 and 0 or 0.05 + i * 0.02, function()
 			local c = part(Vector3.new(1, 3.6, 3.6), CFrame.new(p) * CFrame.Angles(0, 0, math.pi / 2), i % 2 == 0 and rgb(255, 190, 90) or rgb(255, 110, 40), Enum.Material.Neon, Enum.PartType.Cylinder)
 			local h = i == 6 and 22 or 13
+			local gene = veils(p, 5)
+			if gene then c.Transparency = 0.82 end
 			tween(c, 0.12, { Size = Vector3.new(h, 3, 3), CFrame = CFrame.new(p + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
-			task.delay(0.12, function() tween(c, 0.35, { Size = Vector3.new(h * 1.2, 0.1, 0.1), Transparency = 0.5 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In) end)
+			task.delay(0.12, function() tween(c, 0.35, { Size = Vector3.new(h * 1.2, 0.1, 0.1), Transparency = gene and 1 or 0.5 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In) end)
 			kill(c, 0.47)
-			flame(p + Vector3.new(0, 3, 0), 12, 4.5, 26)
+			flame(p + Vector3.new(0, 3, 0), gene and 3 or 12, gene and 2.4 or 4.5, 26)
 		end)
 	end
 end
@@ -441,11 +458,13 @@ function H.thunder(c, radius)
 	ball(g, rgb(200, 226, 255), 3, radius, 0.35, 0.15) shock(g, rgb(160, 210, 255), radius * 3) rocks(g, radius * 0.6, 20)
 end
 local ICE = rgb(170, 232, 250)
+Fx.ice = {} -- cristaux présents : le client efface ceux qui bouchent la vue
 local function crystal(cf, h, w, stay, delay_)
 	local p = part(Vector3.new(w, h, w), cf * CFrame.new(0, -h / 2, 0), ICE:Lerp(WHITE, math.random() * 0.4), Enum.Material.Glass)
 	p.Transparency, p.Reflectance = 0.15, 0.15
 	local core = part(Vector3.new(w * 0.45, h * 0.94, w * 0.45), p.CFrame, rgb(120, 215, 250))
 	core.Transparency = 0.35
+	table.insert(Fx.ice, p) table.insert(Fx.ice, core)
 	task.delay(delay_ or 0, function()
 		for _, x in { p, core } do tween(x, 0.16, { CFrame = cf * CFrame.new(0, h * 0.42, 0) }, Enum.EasingStyle.Back) end
 		task.delay(stay, function() for _, x in { p, core } do tween(x, 0.35, { CFrame = cf * CFrame.new(0, -h * 0.6, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In) kill(x, 0.35) end end)

@@ -34,8 +34,12 @@ end
 S.Homura[1] = function(f, dir)
 	after(f, 0.16, function()
 		local d = reach(f, dir, 30)
+		local near = d + 3 -- la charge s'arrête au contact de la première cible : le client avance avant de savoir qu'il a touché
+		for _, v in box(f, f.root.Position, dir, d + 2, 5) do near = math.min(near, (v.root.Position - f.root.Position):Dot(dir)) end
+		d = math.max(1, near - 3)
 		push(f, dir * 105, d / 105)
 		cue("comet", f.model, dir, d / 105)
+		if not f.player then task.delay(d / 105, function() if f.root.Parent and C.now() >= f.stun then f.root.AssemblyLinearVelocity = Vector3.zero end end) end
 		local done = false
 		for i = 0, 7 do
 			after(f, i * 0.04, function()

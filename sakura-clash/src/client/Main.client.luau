@@ -94,7 +94,8 @@ function Act.m1()
 	if final then L.idx = 0 end
 	Animate.play(m, clip)
 	Fx.swing(m, clip)
-	if not air then shove(r, dir * 15, 0.12) end
+	local foe = L.lock and L.lock.Parent and L.lock or find(m, r, 8, 0.35)
+	if not air and not (foe and (foe.HumanoidRootPart.Position - r.Position).Magnitude < 4.5) then shove(r, dir * 15, 0.12) end -- au contact, on n'avance plus à travers la cible
 	Ask:FireServer("m1", dir, L.jump)
 end
 function Act.dash()
@@ -189,12 +190,20 @@ RunService.PreRender:Connect(function()
 		if t < attr(m, "Veil") then s += 7 end
 		if t < attr(m, "Slow") then s *= 0.55 end
 	end
-	h.WalkSpeed, h.JumpPower = s, s >= 11 and 54 or 0
+	local jump = s >= 11 and 54 or 0
 	h.AutoRotate = s >= 11 and not L.lock
+	if L.lock and L.lock.Parent then -- on ne marche pas à travers la cible verrouillée
+		local d = L.lock.HumanoidRootPart.Position - r.Position
+		if Vector3.new(d.X, 0, d.Z).Magnitude < 3.6 and math.abs(d.Y) < 5 and h.MoveDirection:Dot(flat(d)) > 0.5 then s = 0 end
+	end
+	h.WalkSpeed, h.JumpPower = s, jump
 	if L.block and not stopped then turn(r, aim(m, r, 18)) end
 	-- verrouillage
 	local x = L.lock
-	if x and (not x.Parent or x.Humanoid.Health <= 0 or x:GetAttribute("Veil") or (x.HumanoidRootPart.Position - r.Position).Magnitude > 80) then L.lock, x = nil, nil end
+	if x and (not x.Parent or x.Humanoid.Health <= 0 or x:GetAttribute("Veil") or (x.HumanoidRootPart.Position - r.Position).Magnitude > 80) then
+		x = (not x.Parent or x.Humanoid.Health <= 0) and find(m, r, 45, -1) or nil -- cible tombée : on passe à la plus proche
+		L.lock = x
+	end
 	mark.Enabled, mark.Adornee = x ~= nil, x and x.HumanoidRootPart
 	if x and s >= 5 and t >= L.busy then turn(r, flat(x.HumanoidRootPart.Position - r.Position)) end
 end)
@@ -203,14 +212,24 @@ RunService:BindToRenderStep("Verrou", Enum.RenderPriority.Camera.Value + 1, func
 	if not m or not L.lock or cam.CameraType ~= Enum.CameraType.Custom then return end
 	local d = L.lock.HumanoidRootPart.Position - r.Position
 	local want = CFrame.lookAt(Vector3.zero, flat(d) - Vector3.new(0, 0.24, 0))
-	local rot = cam.CFrame.Rotation:Lerp(want, 1 - math.exp(-9 * dt))
+	local rot = cam.CFrame.Rotation:Lerp(want, 1 - math.exp(-9 * math.clamp((Vector3.new(d.X, 0, d.Z).Magnitude - 1.5) / 4, 0, 1) * dt))
 	local dist = (cam.CFrame.Position - cam.Focus.Position).Magnitude
 	cam.CFrame = CFrame.new(cam.Focus.Position) * rot * CFrame.new(0, 0, dist)
 end)
 
 -- Un combattant placé entre la caméra et le joueur devient presque transparent.
-local faded, trees = {}, {}
-task.spawn(function() for _, p in workspace:WaitForChild("Map"):WaitForChild("Arbres"):GetChildren() do if p.Name == "tree" then table.insert(trees, p) end end end)
+local faded, trees, lamps, posts = {}, {}, {}, {}
+-- un objet dressé (glace, poteau) coupe-t-il la ligne entre la caméra et le joueur ?
+local function blocks(p, eye, to, wide)
+	if not to or cam.CameraType ~= Enum.CameraType.Custom then return false end
+	local d, l = Vector2.new(p.Position.X - eye.X, p.Position.Z - eye.Z), Vector2.new(to.X, to.Z)
+	local k = math.clamp(d:Dot(l) / math.max(l:Dot(l), 0.01), 0, 1)
+	return k < 0.95 and (d - l * k).Magnitude < wide
+end
+task.spawn(function() for _, p in workspace:WaitForChild("Map"):WaitForChild("Arbres"):GetChildren() do if p.Name == "tree" then table.insert(trees, p) end end
+	while not workspace:GetAttribute("Ready") do task.wait(0.2) end
+	for _, p in workspace.Map:GetDescendants() do if p:IsA("BasePart") and (p.Name == "lantern" or p.Name == "shrine" or p.Name == "pagoda") then table.insert(p.Name == "lantern" and lamps or trees, p) elseif p.Name == "poteau" then table.insert(posts, p) end end
+end)
 local function fade(m, x)
 	for _, p in m:GetDescendants() do if p:IsA("BasePart") then p.LocalTransparencyModifier = x end end
 end
@@ -240,6 +259,20 @@ RunService:BindToRenderStep("Vue", Enum.RenderPriority.Camera.Value + 2, functio
 		local near = to and cam.CameraType == Enum.CameraType.Custom and Vector2.new(d.X, d.Z).Magnitude < p.Size.X * 0.62
 		p.LocalTransparencyModifier = near and 1 or 0
 	end
+	for _, p in lamps do -- et une lanterne entre la caméra et le joueur
+		local d, hide = p.Position - eye, false
+		if to and cam.CameraType == Enum.CameraType.Custom and d.Magnitude < 30 then
+			local k = d:Dot(to.Unit)
+			hide = k > -3 and k < to.Magnitude - 1 and (d - to.Unit * k).Magnitude < 4.6
+		end
+		p.LocalTransparencyModifier = hide and 0.85 or 0
+	end
+	for i = #Fx.ice, 1, -1 do -- et la glace
+		local p = Fx.ice[i]
+		if not p.Parent then table.remove(Fx.ice, i) continue end
+		p.LocalTransparencyModifier = blocks(p, eye, to, 3.4) and 0.86 or 0
+	end
+	for _, p in posts do p.LocalTransparencyModifier = blocks(p, eye, to, 2.8) and 0.85 or 0 end
 end)
 
 -- Annonces du serveur -------------------------------------------------------------

@@ -108,4 +108,14 @@ def bande_annonce():
     g = b["titre"]["gong"]; m.add(gong(), g, .3, rev=.5); m.add(taiko(66), g, .6, rev=.4); m.add(bourdon(RE / 2, 4.6), g, .1)
     for i, f in enumerate((RE * 2, SOL * 2, SIb * 2, RE * 4, LA * 2, RE * 2)): m.add(koto(f, 2.4, .7), g + .3 + i * .6, .95, (-.4, .4)[i % 2], .45)
     m.rendre(ICI / "bande-annonce/son.wav")
+def accueil():
+    m = Mix(21.6)
+    for a, b, k, c in ((0, 3.6, .5, RE), (3.6, 7.2, .65, RE), (7.2, 10.8, .75, RE * 1.122), (10.8, 15.6, .8, RE), (15.6, 18.0, .85, RE * 1.26)): rythme(m, a, b, k, c); m.add(bourdon(c / 2, b - a + .4), a, .1)
+    rythme(m, 19.2, 20.1, .8, RE * 1.26)
+    for t in (.5, .8, 1.13, 4.67, 4.9, 5.07, 8.77, 9.03, 9.43, 13.1, 13.3): m.fx("choc", t, .28)  # coups portés
+    for t in (1.37, 5.2, 9.83, 13.47): m.fx("choc", t, .6, rev=.25)  # quatrièmes coups
+    m.fx("choc", 2.87, .75, rev=.3); m.fx("foudre", 8.0, .5, rev=.3); m.fx("choc", 11.37, .85, rev=.3); m.add(taiko(58, 2), 12.8, .9, rev=.4)
+    m.add(taiko(66, 1.2), 18.47, .8, rev=.5); m.add(souffle(RE * 4, 1.5), 18.47, .1, rev=.7)
+    m.coupe(20.12, 20.26, .03); m.fx("foudre", 20.3, 1.0); m.fx("choc", 20.32, 1.7, rev=.4); m.add(taiko(56, 1.3, 1.8), 20.3, 1.5, rev=.4)
+    m.rendre(ICI / "accueil/son.wav")
 if __name__ == "__main__": globals()[sys.argv[1].replace("-", "_")]()

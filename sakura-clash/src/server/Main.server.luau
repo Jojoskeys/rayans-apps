@@ -188,7 +188,7 @@ Combat.onHit = function(a, v, kind)
 end
 
 ---------------------------------------------------------------- K.O. et manches
-local function nameOf(f) return f.player and f.player.DisplayName or f.label or "?" end
+local function nameOf(f) return f.model:GetAttribute("Label") or f.player and f.player.DisplayName or f.label or "?" end
 Combat.onKill = function(a, v, helpers)
 	local king = Seasons.king()
 	local worth = v == king and Config.Point.king or Config.Point.ko

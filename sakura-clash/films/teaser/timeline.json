@@ -2,7 +2,7 @@
  "meta": {
   "w": 1920,
   "h": 1080,
-  "fps": 60,
+  "fps": 30,
   "dur": 12.0,
   "clock": "music",
   "register": "kinetic",

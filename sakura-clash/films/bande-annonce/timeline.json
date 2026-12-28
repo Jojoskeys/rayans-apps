@@ -2,7 +2,7 @@
  "meta": {
   "w": 1920,
   "h": 1080,
-  "fps": 60,
+  "fps": 30,
   "dur": 40.8,
   "clock": "music",
   "register": "kinetic",
@@ -21,9 +21,9 @@
    "what": "Homura, battu puis vainqueur"
   },
   {
-   "id": "soleil",
+   "id": "couronne",
    "role": "constant",
-   "what": "soleil couchant"
+   "what": "la couronne passe de tête en tête, le monde change avec elle"
   }
  ],
  "scenes": [
@@ -57,12 +57,12 @@
    "transitionOut": {
     "type": "cut",
     "dur": 0,
-    "why": "de l'arène à l'entraînement",
+    "why": "de l'arène à celui qui la tient",
     "bridge": "homura"
    }
   },
   {
-   "id": "dojo",
+   "id": "couronne",
    "start": 7.2,
    "end": 9.6,
    "beats": {
@@ -74,7 +74,7 @@
    "transitionOut": {
     "type": "cut",
     "dur": 0,
-    "why": "ce qu'il a appris",
+    "why": "le roi à battre, puis celui qui le bat",
     "bridge": "homura"
    }
   },
@@ -93,7 +93,7 @@
    "transitionOut": {
     "type": "cut",
     "dur": 0,
-    "why": "combattant suivant",
+    "why": "l'orage remplace l'été",
     "bridge": "homura"
    }
   },
@@ -103,7 +103,7 @@
    "end": 19.2,
    "beats": {
     "un": 15.6,
-    "deux": 18.0
+    "deux": 18
    },
    "cueRef": {
     "un": "temps 26",
@@ -112,14 +112,14 @@
    "transitionOut": {
     "type": "cut",
     "dur": 0,
-    "why": "combattant suivant",
+    "why": "l'hiver remplace l'orage",
     "bridge": "homura"
    }
   },
   {
    "id": "setsu",
    "start": 19.2,
-   "end": 24.0,
+   "end": 24,
    "beats": {
     "un": 20.4,
     "deux": 22.8
@@ -131,13 +131,13 @@
    "transitionOut": {
     "type": "cut",
     "dur": 0,
-    "why": "combattant suivant",
+    "why": "la nuit remplace l'hiver",
     "bridge": "homura"
    }
   },
   {
    "id": "kage",
-   "start": 24.0,
+   "start": 24,
    "end": 28.8,
    "beats": {
     "un": 25.2,
@@ -160,7 +160,7 @@
    "end": 32.4,
    "beats": {
     "a": 28.8,
-    "b": 30.0,
+    "b": 30,
     "c": 30.6,
     "d": 31.2,
     "e": 31.5,
@@ -188,7 +188,7 @@
    "start": 32.4,
    "end": 33.6,
    "beats": {
-    "eveil": 33.0
+    "eveil": 33
    },
    "cueRef": {
     "eveil": "temps 55"
@@ -203,7 +203,7 @@
   {
    "id": "ultime",
    "start": 33.6,
-   "end": 36.0,
+   "end": 36,
    "beats": {
     "choc": 34.8
    },
@@ -219,10 +219,10 @@
   },
   {
    "id": "titre",
-   "start": 36.0,
+   "start": 36,
    "end": 40.8,
    "beats": {
-    "gong": 36.0
+    "gong": 36
    },
    "cueRef": {
     "gong": "temps 60"
@@ -239,15 +239,15 @@
   2.4,
   7.2,
   9.6,
-  12.0,
+  12.6,
   14.4,
-  16.8,
+  17.4,
   19.2,
-  21.6,
-  24.0,
-  26.4,
+  22.2,
+  24,
+  27,
   28.8,
-  30.0,
+  30,
   30.6,
   31.2,
   31.5,
@@ -255,7 +255,7 @@
   32.1,
   32.4,
   33.6,
-  36.0
+  36
  ],
  "hero": {
   "t": 34.8,
@@ -269,69 +269,76 @@
  ],
  "texts": [
   {
-   "id": "accroche",
-   "text": "EN TROIS MINUTES, DEVIENS CELUI QU'ON REDOUTE",
+   "id": "accroche1",
+   "text": "EN TROIS MINUTES,",
    "from": 2.6,
-   "to": 7.1,
+   "to": 7.2,
+   "px": 104
+  },
+  {
+   "id": "accroche",
+   "text": "DEVIENS CELUI QU'ON REDOUTE",
+   "from": 2.6,
+   "to": 7.2,
    "role": "hook",
-   "px": 92
+   "px": 104
   },
   {
    "id": "robots",
    "text": "Adversaires : robots",
    "from": 2.6,
-   "to": 7.1,
-   "px": 48
+   "to": 7.2,
+   "px": 50
   },
   {
-   "id": "dojo",
-   "text": "APPRENDS EN SIX GESTES",
-   "from": 7.3,
-   "to": 9.5,
-   "px": 92
+   "id": "regle",
+   "text": "BATS LE ROI, DEVIENS ROI",
+   "from": 7.35,
+   "to": 9.6,
+   "px": 104
   },
   {
    "id": "homura",
-   "text": "HOMURA feu",
-   "from": 9.7,
-   "to": 14.3,
-   "px": 120
+   "text": "HOMURA ÉTÉ DE BRAISES Le sol crache le feu",
+   "from": 10.85,
+   "to": 14.4,
+   "px": 50
   },
   {
    "id": "shiden",
-   "text": "SHIDEN foudre",
-   "from": 14.5,
-   "to": 19.1,
-   "px": 120
+   "text": "SHIDEN SAISON DES ORAGES La foudre cherche une proie",
+   "from": 15.65,
+   "to": 19.2,
+   "px": 50
   },
   {
    "id": "setsu",
-   "text": "SETSU glace",
-   "from": 19.3,
-   "to": 23.9,
-   "px": 120
+   "text": "SETSU HIVER ÉTERNEL Le givre te fige",
+   "from": 20.45,
+   "to": 24,
+   "px": 50
   },
   {
    "id": "kage",
-   "text": "KAGE ombre",
-   "from": 24.1,
-   "to": 28.7,
-   "px": 120
+   "text": "KAGE NUIT D'ÉCLIPSE Les noms et les vies disparaissent",
+   "from": 25.25,
+   "to": 28.8,
+   "px": 50
   },
   {
    "id": "titre",
    "text": "SAKURA CLASH",
    "from": 36.1,
-   "to": 40.7,
+   "to": 40.8,
    "role": "term",
    "px": 250
   },
   {
    "id": "appel",
    "text": "ENTRE DANS LE SANCTUAIRE",
-   "from": 36.8,
-   "to": 40.7,
-   "px": 72
+   "from": 36.9,
+   "to": 40.8,
+   "px": 80
   }
  ],
  "terms": [

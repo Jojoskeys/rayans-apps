@@ -6,3 +6,4 @@ films/**/*.wav
 films/**/*.png
 films/prises/
 films/**/__pycache__/
+films/**/qa/

@@ -102,3 +102,28 @@ Demande de Rayan : une idée originale, amusante, inspirée d'UN animé, avec de
 - Fluidité dans l'arène : 60 images par seconde, image la plus lente 20 ms, 389 appels de dessin.
 - Piège : un `BillboardGui` posé dans PlayerGui avec `AlwaysOnTop = true` ne s'affichait pas ; il faut l'enlever et l'avancer avec `StudsOffset`.
 - Films : `films/TRAITEMENT.md`, chronologies et `films/son.py` prêts pour le teaser et la bande-annonce ; plateau de tournage dans `essais/Plans.luau` (`workspace:SetAttribute("Plan", "coup")` ; un éclair blanc marque le début du plan ; l'enregistreur s'arrête à 30 s ; `films/decoupe.py` coupe la prise).
+
+## Point du 28/12, cinquième séance : jeu et films finis (LIRE D'ABORD CE POINT)
+
+### Fait
+- Trois films finis et montrés à Rayan : teaser 12 s, bande-annonce 40,8 s, vidéo d'accueil 21,6 s (`films/TRAITEMENT.md` dit comment les refaire ; les mp4 restent sur le PC, hors de GitHub).
+- Corrigé et vérifié en jeu : dalles qui clignotaient ; soleil noir gris ; piliers de feu, lanternes, pavillon, glace et poteaux de portique qui bouchaient la vue ; Poing Comète qui dépassait sa cible ; caméra qui tournait autour de la cible verrouillée ; verrouillage qui passe à l'adversaire suivant après un K.O.
+- Version finale : `EssaiSaisons` 16/16, `EssaiCombat` 26/26, aucune erreur de script (seul l'avertissement d'image 203785492).
+
+### Pas testé
+Manette, vrai téléphone, plusieurs vrais joueurs, délai réseau, vraie sauvegarde (demande un jeu publié), sons jugés à l'oreille, équilibre entre combattants par de vrais joueurs.
+
+### Défauts connus
+- En mêlée serrée, les noms et les dégâts se superposent au-dessus des têtes.
+- La vidéo d'accueil ne montre qu'Homura.
+
+### Ensuite
+Publier en privé depuis Studio (Rayan seulement), essayer avec des amis, puis régler dégâts et prix d'après leurs retours.
+
+### Mode d'emploi du tournage
+- Avant Play, en Edit : `SetDeviceAsync("hd_1080")` (téléphone : `"iphone_13"`). `video_capture` côté Client s'arrête à 30 s ; fichiers dans `tmp-capture-storage\mcp` du dossier local de Roblox.
+- Plans : `workspace:SetAttribute("Plan", nom)` côté serveur, éclair blanc au départ, interface retirée tant que Plan est rempli. Pas plus de 3 plans longs par prise. `films/decoupe.py prise.mp4 plan:durée …`.
+- Le clic simulé n'atteint pas le combat : dans l'essai seulement, ajouter côté Client un `InputBinding` de touche J dans `ReplicatedStorage.Combat.Frappe`. Entrer en jeu par `Net.Ask:FireServer("play","Homura","arena")` dans un `task.delay`.
+- Le nom du compte ne doit pas paraître : côté serveur, mettre l'attribut `Label` du combattant du joueur à « Toi ».
+- Filmer `kage2` avant `setsu2` (le mur de glace reste).
+- `qa_video.py` signale à tort des coupes en trop sur la bande-annonce (il prend les impacts pour des coupes) ; `monter.py` contrôle les vraies coupes.

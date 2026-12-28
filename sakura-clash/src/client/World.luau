@@ -98,6 +98,10 @@ local function apply(id, anime)
 	tween(T, t, { WaterColor = s.water })
 	blow(s.wind)
 	eclipse.Enabled = id == "Kage"
+	if id == "Kage" then -- le soleil noir grandit quand le ciel est déjà sombre ; sur un ciel clair il paraîtrait gris
+		eclipse.Size = UDim2.fromScale(anime and 0 or 84, anime and 0 or 84)
+		if anime then TweenService:Create(eclipse, TweenInfo.new(0.8, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 1.5), { Size = UDim2.fromScale(84, 84) }):Play() end
+	end
 	if anime then wave = { s = s, r = 0, i = 1 }
 	else wave = nil for _, d in tiles do paint(d, s) end end
 end

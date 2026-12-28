@@ -1199,7 +1199,7 @@ Combat.onHit = function(a, v, kind)
 end
 
 ---------------------------------------------------------------- K.O. et manches
-local function nameOf(f) return f.player and f.player.DisplayName or f.label or "?" end
+local function nameOf(f) return f.model:GetAttribute("Label") or f.player and f.player.DisplayName or f.label or "?" end
 Combat.onKill = function(a, v, helpers)
 	local king = Seasons.king()
 	local worth = v == king and Config.Point.king or Config.Point.ko
@@ -1473,14 +1473,14 @@ local function lantern(pos, look)
 	local g = ghost(part(Vector3.new(0.9, 0.9, 0.9), CFrame.new(pos + Vector3.new(0, 4.35, 0)), rgb(255, 188, 104), M.Neon))
 	local l = Instance.new("PointLight")
 	l.Color, l.Range, l.Brightness, l.Shadows = rgb(255, 170, 90), 20, 1.5, false
-	l.Parent = g
+	l.Parent, g.Name = g, "lantern"
 	part(Vector3.new(2.6, 6, 2.6), CFrame.new(pos + Vector3.new(0, 3, 0)), rgb(0, 0, 0)).Transparency = 1
 end
 local function torii(cf, s)
 	local red, black = rgb(206, 50, 38), rgb(34, 26, 34)
 	for _, x in { -1, 1 } do
-		part(Vector3.new(17 * s, 1.7 * s, 1.7 * s), cf * CFrame.new(x * 7 * s, 8.2 * s, 0) * CFrame.Angles(0, 0, math.rad(90 + x * 2.5)), red, M.Wood, nil, Enum.PartType.Cylinder)
-		part(Vector3.new(1.4 * s, 2.5 * s, 2.5 * s), cf * CFrame.new(x * 7.35 * s, 0.7 * s, 0) * CFrame.Angles(0, 0, math.pi / 2), black, M.Slate, nil, Enum.PartType.Cylinder)
+		part(Vector3.new(17 * s, 1.7 * s, 1.7 * s), cf * CFrame.new(x * 7 * s, 8.2 * s, 0) * CFrame.Angles(0, 0, math.rad(90 + x * 2.5)), red, M.Wood, nil, Enum.PartType.Cylinder).Name = "poteau"
+		part(Vector3.new(1.4 * s, 2.5 * s, 2.5 * s), cf * CFrame.new(x * 7.35 * s, 0.7 * s, 0) * CFrame.Angles(0, 0, math.pi / 2), black, M.Slate, nil, Enum.PartType.Cylinder).Name = "poteau"
 	end
 	ghost(part(Vector3.new(17.5 * s, 1.1 * s, 1 * s), cf * CFrame.new(0, 12.4 * s, 0), red, M.Wood))
 	ghost(part(Vector3.new(1.5 * s, 2.6 * s, 0.6 * s), cf * CFrame.new(0, 14.2 * s, 0), rgb(236, 190, 96), M.SmoothPlastic))
@@ -1515,14 +1515,15 @@ local function plaza()
 	local stone = { rgb(150, 142, 158), rgb(138, 131, 149), rgb(162, 152, 164), rgb(128, 122, 142) }
 	local up = CFrame.Angles(0, 0, math.pi / 2)
 	part(Vector3.new(4, 126, 126), CFrame.new(0, -2.06, 0) * up, rgb(118, 111, 129), M.Slate, nil, Enum.PartType.Cylinder).Name = "Socle"
-	-- dallage en couronnes
+	-- dallage en couronnes : chaque anneau passe sous celui du dedans, sinon des fentes noires s'ouvrent entre deux polygones
 	for r = 1, 6 do
-		local radius, depth = 11 + r * 8, 7.7
+		local radius, depth = 11 + r * 8, 10
 		local n = math.floor(radius * 2 * math.pi / 9)
 		for i = 1, n do
 			local a = (i + (r % 2) * 0.5) / n * math.pi * 2
-			local w = 2 * (radius + depth / 2) * math.tan(math.pi / n) - 0.16 -- jointives au bord extérieur, sinon des encoches noires s'ouvrent
-			ghost(part(Vector3.new(w, 0.3, depth), CFrame.Angles(0, a, 0) * CFrame.new(0, -0.17 + rng:NextNumber(0, 0.05), -radius), stone[rng:NextInteger(1, 4)], M.Slate)).Name = "Dalle"
+			local w = 2 * (radius + 4) * math.tan(math.pi / n) - 0.16
+			local haut = (6 - r) * 0.014 + (if i == n and n % 2 == 1 then 0.0035 else i % 2 * 0.007) -- jamais deux dalles à la même hauteur : pas de scintillement
+			ghost(part(Vector3.new(w, 0.3, depth), CFrame.Angles(0, a, 0) * CFrame.new(0, -0.2 + haut, -radius), stone[rng:NextInteger(1, 4)], M.Slate)).Name = "Dalle"
 		end
 	end
 	ghost(part(Vector3.new(0.34, 29.4, 29.4), CFrame.new(0, -0.12, 0) * up, rgb(200, 60, 48), M.Slate, nil, Enum.PartType.Cylinder))
@@ -1785,8 +1786,12 @@ end
 S.Homura[1] = function(f, dir)
 	after(f, 0.16, function()
 		local d = reach(f, dir, 30)
+		local near = d + 3 -- la charge s'arrête au contact de la première cible : le client avance avant de savoir qu'il a touché
+		for _, v in box(f, f.root.Position, dir, d + 2, 5) do near = math.min(near, (v.root.Position - f.root.Position):Dot(dir)) end
+		d = math.max(1, near - 3)
 		push(f, dir * 105, d / 105)
 		cue("comet", f.model, dir, d / 105)
+		if not f.player then task.delay(d / 105, function() if f.root.Parent and C.now() >= f.stun then f.root.AssemblyLinearVelocity = Vector3.zero end end) end
 		local done = false
 		for i = 0, 7 do
 			after(f, i * 0.04, function()
@@ -2692,7 +2697,13 @@ function H.comet(m, dir, time)
 		s.Transparency = 0.45
 		tween(s, 0.25, { Size = Vector3.new(0.1, 0.1, 6), Transparency = 1 }) kill(s, 0.25)
 	end)
-	if mine(m) then Fx.kick(9) end
+	if mine(m) then
+		Fx.kick(9)
+		task.delay(time, function() -- fin nette : sans cela l'élan emporte le joueur derrière sa cible
+			for _, x in r:GetChildren() do if x:IsA("LinearVelocity") then x:Destroy() end end
+			r.AssemblyLinearVelocity = Vector3.new(0, math.min(r.AssemblyLinearVelocity.Y, 0), 0)
+		end)
+	end
 end
 function H.volley(m, dir)
 	local r = rootOf(m)
@@ -2706,6 +2717,15 @@ function H.volley(m, dir)
 		Sfx.play("swing", p, 0.35, 1.25)
 	end)
 end
+-- vrai si un effet posé en p couperait la vue du joueur sur son propre combattant
+local function veils(p, wide)
+	local cam, r = workspace.CurrentCamera, rootOf(me.Character)
+	if not r or cam.CameraType ~= Enum.CameraType.Custom then return false end
+	local a, b = cam.CFrame.Position, r.Position
+	local ab, ap = Vector2.new(b.X - a.X, b.Z - a.Z), Vector2.new(p.X - a.X, p.Z - a.Z)
+	local k = math.clamp(ap:Dot(ab) / math.max(ab:Dot(ab), 0.01), 0, 1)
+	return (ap - ab * k).Magnitude < wide
+end
 function H.pillar(g, radius)
 	Sfx.play("boom", g, 1) Sfx.play("rock", g, 0.9) Fx.shake(1.3, g)
 	shock(g, rgb(255, 160, 70), radius * 2.4) rocks(g, radius * 0.72, 18)
@@ -2715,10 +2735,12 @@ function H.pillar(g, radius)
 		task.delay(i == 6 and 0 or 0.05 + i * 0.02, function()
 			local c = part(Vector3.new(1, 3.6, 3.6), CFrame.new(p) * CFrame.Angles(0, 0, math.pi / 2), i % 2 == 0 and rgb(255, 190, 90) or rgb(255, 110, 40), Enum.Material.Neon, Enum.PartType.Cylinder)
 			local h = i == 6 and 22 or 13
+			local gene = veils(p, 5)
+			if gene then c.Transparency = 0.82 end
 			tween(c, 0.12, { Size = Vector3.new(h, 3, 3), CFrame = CFrame.new(p + Vector3.new(0, h / 2, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
-			task.delay(0.12, function() tween(c, 0.35, { Size = Vector3.new(h * 1.2, 0.1, 0.1), Transparency = 0.5 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In) end)
+			task.delay(0.12, function() tween(c, 0.35, { Size = Vector3.new(h * 1.2, 0.1, 0.1), Transparency = gene and 1 or 0.5 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In) end)
 			kill(c, 0.47)
-			flame(p + Vector3.new(0, 3, 0), 12, 4.5, 26)
+			flame(p + Vector3.new(0, 3, 0), gene and 3 or 12, gene and 2.4 or 4.5, 26)
 		end)
 	end
 end
@@ -2824,11 +2846,13 @@ function H.thunder(c, radius)
 	ball(g, rgb(200, 226, 255), 3, radius, 0.35, 0.15) shock(g, rgb(160, 210, 255), radius * 3) rocks(g, radius * 0.6, 20)
 end
 local ICE = rgb(170, 232, 250)
+Fx.ice = {} -- cristaux présents : le client efface ceux qui bouchent la vue
 local function crystal(cf, h, w, stay, delay_)
 	local p = part(Vector3.new(w, h, w), cf * CFrame.new(0, -h / 2, 0), ICE:Lerp(WHITE, math.random() * 0.4), Enum.Material.Glass)
 	p.Transparency, p.Reflectance = 0.15, 0.15
 	local core = part(Vector3.new(w * 0.45, h * 0.94, w * 0.45), p.CFrame, rgb(120, 215, 250))
 	core.Transparency = 0.35
+	table.insert(Fx.ice, p) table.insert(Fx.ice, core)
 	task.delay(delay_ or 0, function()
 		for _, x in { p, core } do tween(x, 0.16, { CFrame = cf * CFrame.new(0, h * 0.42, 0) }, Enum.EasingStyle.Back) end
 		task.delay(stay, function() for _, x in { p, core } do tween(x, 0.35, { CFrame = cf * CFrame.new(0, -h * 0.6, 0) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In) kill(x, 0.35) end end)
@@ -3483,7 +3507,8 @@ function Act.m1()
 	if final then L.idx = 0 end
 	Animate.play(m, clip)
 	Fx.swing(m, clip)
-	if not air then shove(r, dir * 15, 0.12) end
+	local foe = L.lock and L.lock.Parent and L.lock or find(m, r, 8, 0.35)
+	if not air and not (foe and (foe.HumanoidRootPart.Position - r.Position).Magnitude < 4.5) then shove(r, dir * 15, 0.12) end -- au contact, on n'avance plus à travers la cible
 	Ask:FireServer("m1", dir, L.jump)
 end
 function Act.dash()
@@ -3578,12 +3603,20 @@ RunService.PreRender:Connect(function()
 		if t < attr(m, "Veil") then s += 7 end
 		if t < attr(m, "Slow") then s *= 0.55 end
 	end
-	h.WalkSpeed, h.JumpPower = s, s >= 11 and 54 or 0
+	local jump = s >= 11 and 54 or 0
 	h.AutoRotate = s >= 11 and not L.lock
+	if L.lock and L.lock.Parent then -- on ne marche pas à travers la cible verrouillée
+		local d = L.lock.HumanoidRootPart.Position - r.Position
+		if Vector3.new(d.X, 0, d.Z).Magnitude < 3.6 and math.abs(d.Y) < 5 and h.MoveDirection:Dot(flat(d)) > 0.5 then s = 0 end
+	end
+	h.WalkSpeed, h.JumpPower = s, jump
 	if L.block and not stopped then turn(r, aim(m, r, 18)) end
 	-- verrouillage
 	local x = L.lock
-	if x and (not x.Parent or x.Humanoid.Health <= 0 or x:GetAttribute("Veil") or (x.HumanoidRootPart.Position - r.Position).Magnitude > 80) then L.lock, x = nil, nil end
+	if x and (not x.Parent or x.Humanoid.Health <= 0 or x:GetAttribute("Veil") or (x.HumanoidRootPart.Position - r.Position).Magnitude > 80) then
+		x = (not x.Parent or x.Humanoid.Health <= 0) and find(m, r, 45, -1) or nil -- cible tombée : on passe à la plus proche
+		L.lock = x
+	end
 	mark.Enabled, mark.Adornee = x ~= nil, x and x.HumanoidRootPart
 	if x and s >= 5 and t >= L.busy then turn(r, flat(x.HumanoidRootPart.Position - r.Position)) end
 end)
@@ -3592,14 +3625,24 @@ RunService:BindToRenderStep("Verrou", Enum.RenderPriority.Camera.Value + 1, func
 	if not m or not L.lock or cam.CameraType ~= Enum.CameraType.Custom then return end
 	local d = L.lock.HumanoidRootPart.Position - r.Position
 	local want = CFrame.lookAt(Vector3.zero, flat(d) - Vector3.new(0, 0.24, 0))
-	local rot = cam.CFrame.Rotation:Lerp(want, 1 - math.exp(-9 * dt))
+	local rot = cam.CFrame.Rotation:Lerp(want, 1 - math.exp(-9 * math.clamp((Vector3.new(d.X, 0, d.Z).Magnitude - 1.5) / 4, 0, 1) * dt))
 	local dist = (cam.CFrame.Position - cam.Focus.Position).Magnitude
 	cam.CFrame = CFrame.new(cam.Focus.Position) * rot * CFrame.new(0, 0, dist)
 end)
 
 -- Un combattant placé entre la caméra et le joueur devient presque transparent.
-local faded, trees = {}, {}
-task.spawn(function() for _, p in workspace:WaitForChild("Map"):WaitForChild("Arbres"):GetChildren() do if p.Name == "tree" then table.insert(trees, p) end end end)
+local faded, trees, lamps, posts = {}, {}, {}, {}
+-- un objet dressé (glace, poteau) coupe-t-il la ligne entre la caméra et le joueur ?
+local function blocks(p, eye, to, wide)
+	if not to or cam.CameraType ~= Enum.CameraType.Custom then return false end
+	local d, l = Vector2.new(p.Position.X - eye.X, p.Position.Z - eye.Z), Vector2.new(to.X, to.Z)
+	local k = math.clamp(d:Dot(l) / math.max(l:Dot(l), 0.01), 0, 1)
+	return k < 0.95 and (d - l * k).Magnitude < wide
+end
+task.spawn(function() for _, p in workspace:WaitForChild("Map"):WaitForChild("Arbres"):GetChildren() do if p.Name == "tree" then table.insert(trees, p) end end
+	while not workspace:GetAttribute("Ready") do task.wait(0.2) end
+	for _, p in workspace.Map:GetDescendants() do if p:IsA("BasePart") and (p.Name == "lantern" or p.Name == "shrine" or p.Name == "pagoda") then table.insert(p.Name == "lantern" and lamps or trees, p) elseif p.Name == "poteau" then table.insert(posts, p) end end
+end)
 local function fade(m, x)
 	for _, p in m:GetDescendants() do if p:IsA("BasePart") then p.LocalTransparencyModifier = x end end
 end
@@ -3629,6 +3672,20 @@ RunService:BindToRenderStep("Vue", Enum.RenderPriority.Camera.Value + 2, functio
 		local near = to and cam.CameraType == Enum.CameraType.Custom and Vector2.new(d.X, d.Z).Magnitude < p.Size.X * 0.62
 		p.LocalTransparencyModifier = near and 1 or 0
 	end
+	for _, p in lamps do -- et une lanterne entre la caméra et le joueur
+		local d, hide = p.Position - eye, false
+		if to and cam.CameraType == Enum.CameraType.Custom and d.Magnitude < 30 then
+			local k = d:Dot(to.Unit)
+			hide = k > -3 and k < to.Magnitude - 1 and (d - to.Unit * k).Magnitude < 4.6
+		end
+		p.LocalTransparencyModifier = hide and 0.85 or 0
+	end
+	for i = #Fx.ice, 1, -1 do -- et la glace
+		local p = Fx.ice[i]
+		if not p.Parent then table.remove(Fx.ice, i) continue end
+		p.LocalTransparencyModifier = blocks(p, eye, to, 3.4) and 0.86 or 0
+	end
+	for _, p in posts do p.LocalTransparencyModifier = blocks(p, eye, to, 2.8) and 0.85 or 0 end
 end)
 
 -- Annonces du serveur -------------------------------------------------------------
@@ -4128,6 +4185,10 @@ local function apply(id, anime)
 	tween(T, t, { WaterColor = s.water })
 	blow(s.wind)
 	eclipse.Enabled = id == "Kage"
+	if id == "Kage" then -- le soleil noir grandit quand le ciel est déjà sombre ; sur un ciel clair il paraîtrait gris
+		eclipse.Size = UDim2.fromScale(anime and 0 or 84, anime and 0 or 84)
+		if anime then TweenService:Create(eclipse, TweenInfo.new(0.8, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 1.5), { Size = UDim2.fromScale(84, 84) }):Play() end
+	end
 	if anime then wave = { s = s, r = 0, i = 1 }
 	else wave = nil for _, d in tiles do paint(d, s) end end
 end
