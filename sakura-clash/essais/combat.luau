@@ -41,7 +41,7 @@ for _, id in Config.Order do
 			if s == 4 then
 				Combat.skill(a, 4, d)
 				if a.cds[4] then return "ultime parti SANS Éveil" end
-				a.energy = 100 Combat.awaken(a) task.wait(0.95) b.root.CFrame = CFrame.new(a.root.Position + d * 6) task.wait(0.1)
+				a.energy = 100 Combat.awaken(a) task.wait((Config.Roster[id].awake and Config.Scene or 0.9) + 0.05) b.root.CFrame = CFrame.new(a.root.Position + d * 6) task.wait(0.1)
 			end
 			Combat.skill(a, s, d)
 			local went, frozen, slow, veil, down = a.cds[s] ~= nil, false, false, false, false
@@ -57,6 +57,20 @@ for _, id in Config.Order do
 		end)
 	end
 end
+for id, r in Config.Roster do if r.awake then for s = 1, 3 do -- techniques propres à la forme éveillée
+	essai(id .. "Eveil" .. s, function()
+		local a, b, d, fin = pair(id, "Shiden", 9)
+		a.energy = 100 Combat.awaken(a) task.wait(1)
+		Combat.m1(b, -d, false) task.wait(Config.Scene - 0.95)
+		local intact = a.hum.Health
+		b.root.CFrame = CFrame.new(a.root.Position + d * 8) task.wait(0.1)
+		Combat.skill(a, s, d)
+		local t, down, max = now(), false, 0
+		while now() - t < 2.2 do task.wait() down = down or b.down > now() max = math.max(max, b.stun - now()) end
+		local x = `parti={a.cds[s] ~= nil} degats={r1(100 - b.hum.Health)} sonne_max={r1(max)} a_terre={down} intouchable_pendant_la_scene={intact == a.hum.MaxHealth}`
+		fin() return x
+	end)
+end end end
 essai("contre", function() local a, b, d, fin = pair("Shiden", "Homura", 5) Combat.skill(a, 3, d) task.wait(0.2) Combat.m1(b, -d, false) task.wait(0.9) local x = `defenseur={a.hum.Health} attaquant={r1(b.hum.Health)}` fin() return x end)
 essai("garde", function() local a, b, d, fin = pair("Homura", "Shiden", 5) Combat.block(b, true) task.wait(0.3) Combat.m1(a, d, false) task.wait(0.3) local x = `vie={b.hum.Health} jauge={b.guard}` fin() return x end)
 essai("garde_dos", function() local a, b, d, fin = pair("Homura", "Shiden", 5) b.root.CFrame = CFrame.lookAt(b.root.Position, b.root.Position + d) Combat.block(b, true) task.wait(0.3) Combat.m1(a, d, false) task.wait(0.3) local x = `vie={b.hum.Health} (doit baisser)` fin() return x end)

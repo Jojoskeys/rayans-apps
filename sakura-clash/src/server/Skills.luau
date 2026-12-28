@@ -88,6 +88,65 @@ S.Homura[4] = function(f, dir)
 	end)
 end
 
+-- HOMURA éveillé ------------------------------------------------------
+S.HomuraEveil = {}
+S.HomuraEveil[1] = function(f, dir)
+	after(f, 0.16, function()
+		local d = reach(f, dir, 34)
+		local near = d + 3
+		for _, v in box(f, f.root.Position, dir, d + 2, 6) do near = math.min(near, (v.root.Position - f.root.Position):Dot(dir)) end
+		d = math.max(1, near - 3)
+		local time = d / 130
+		push(f, dir * 130, time)
+		cue("comet", f.model, dir, time)
+		if not f.player then task.delay(time, function() if f.root.Parent and C.now() >= f.stun then f.root.AssemblyLinearVelocity = Vector3.zero end end) end
+		for i = 1, 4 do
+			after(f, time + (i - 1) * 0.11, function()
+				cue("croc", f.model, dir, i)
+				for _, v in box(f, f.root.Position, dir, 8, 7, 9) do
+					local to = C.gather(f, v, dir)
+					hit(f, v, i < 4 and { dmg = 2.5, stun = 0.6, weight = 0.5, push = to, time = 0.09, kind = "fire", guard = 9 }
+						or { dmg = 5, stun = 1.3, free = 0.22, up = true, heavy = true, push = to + UP * 38, time = 0.13, kind = "fire", guard = 20 })
+				end
+			end)
+		end
+	end)
+end
+S.HomuraEveil[2] = function(f, dir)
+	for i = 1, 6 do
+		after(f, 0.1 + i * 0.12, function()
+			local side = Vector3.new(-dir.Z, 0, dir.X) * (i % 2 == 0 and -1.6 or 1.6)
+			local from = f.root.Position + dir * 2 + side
+			local d = (dir * 26 - side).Unit
+			cue("braise", from, d, 105, 0.42)
+			shoot(f, from, d, 105, 0.42, 4, function(v)
+				hit(f, v, i < 6 and { dmg = 2.2, stun = 0.55, weight = 0.5, push = dir * 8, time = 0.08, kind = "fire", guard = 7 }
+					or { dmg = 5, stun = 1.05, free = 0.1, heavy = true, push = dir * 10, kind = "fire", guard = 14 })
+			end, true)
+		end)
+	end
+end
+S.HomuraEveil[3] = function(f)
+	local c = f.root.Position
+	cue("couronne", c, 17, 0.75)
+	for i = 0, 4 do
+		after(f, 0.2 + i * 0.11, function()
+			for _, v in sphere(f, c, 17) do
+				local d = c - v.root.Position
+				local flat = Vector3.new(d.X, 0, d.Z)
+				hit(f, v, { tick = true, dmg = 0.8, stun = 0.5, kind = "fire", guard = 5, push = flat.Magnitude > 5 and flat.Unit * math.min(60, (flat.Magnitude - 4) * 7) or Vector3.zero, time = 0.1 })
+			end
+		end)
+	end
+	after(f, 0.78, function()
+		cue("pillar", C.ground(c), 13)
+		for _, v in sphere(f, c, 14) do
+			hit(f, v, { dmg = 8, stun = 1.25, free = 0.25, up = true, heavy = true, push = UP * 32, time = 0.14, kind = "fire", guard = 40 })
+		end
+	end)
+end
+S.HomuraEveil[4] = S.Homura[4]
+
 -- SHIDEN --------------------------------------------------------------
 S.Shiden[1] = function(f, dir)
 	after(f, 0.17, function()

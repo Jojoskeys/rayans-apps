@@ -201,6 +201,9 @@ end
 
 local H = {}
 Fx.on = H
+-- outils partagés avec la scène de transformation
+Fx.tools = { part = part, tween = tween, kill = kill, burst = burst, shock = shock, glow = glow, sparks = sparks, smoke = smoke, flame = flame, ball = ball, rocks = rocks, ground = ground, hue = hue, mine = mine }
+function Fx.ink(m) return inked[m] end
 function H.hit(a, v, kind, dmg, heavy, lethal)
 	local r, ar = rootOf(v), rootOf(a)
 	if not r then return end
@@ -267,9 +270,10 @@ function H.burst(m)
 	ball(r.Position, rgb(255, 255, 255), 2, 12, 0.35, 0.3) shock(r.Position - Vector3.new(0, 2.8, 0), WHITE, 28)
 	Sfx.play("heavy", r.Position, 0.9) Fx.shake(0.9, r.Position)
 end
-function H.awaken(m)
+function H.awaken(m, scene)
 	local r = rootOf(m)
 	if not r then return end
+	if (scene or 0) > 1 then require(script.Parent.Eveil).play(m, scene) return end
 	local c, l = hue(m)
 	Animate.play(m, "awaken")
 	Sfx.play("gong", r.Position, 0.9, 0.8)
@@ -317,6 +321,65 @@ function H.comet(m, dir, time)
 			r.AssemblyLinearVelocity = Vector3.new(0, math.min(r.AssemblyLinearVelocity.Y, 0), 0)
 		end)
 	end
+end
+-- Homura éveillé
+function H.croc(m, dir, i)
+	local r = rootOf(m)
+	if not r then return end
+	local cf = CFrame.lookAt(r.Position + Vector3.new(0, 0.6, 0), r.Position + Vector3.new(0, 0.6, 0) + dir)
+	if i < 4 then
+		arc(cf * CFrame.Angles(0, 0, math.rad(i % 2 == 0 and 28 or -28)), 6, 1.8, rgb(255, 120, 40), 0.18, 85)
+	else -- le croc : trois lames de feu qui montent
+		for k = -1, 1 do arc(cf * CFrame.new(k * 1.3, 1.5, -1) * CFrame.Angles(0, 0, math.rad(90 + k * 10)), 7, 2.4, k == 0 and rgb(255, 214, 120) or rgb(255, 96, 34), 0.34, 105) end
+		shock(r.Position + dir * 4 - Vector3.new(0, 2.7, 0), rgb(255, 170, 90), 18)
+		Sfx.play("boom", r.Position, 0.6, 1.3)
+	end
+	flame(cf.Position + dir * 4, 10, 3, 22)
+	Sfx.play("fire", r.Position, 0.45, 1.3)
+end
+function H.braise(from, dir, speed, life)
+	Sfx.play("fire", from, 0.4, 1.5)
+	glow(from, rgb(255, 170, 80), 6, 0.12)
+	local h = part(Vector3.one * 1.9, CFrame.new(from), rgb(255, 224, 160), Enum.Material.Neon, Enum.PartType.Ball)
+	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+	a.Position, b.Position, a.Parent, b.Parent = Vector3.new(0, 1, 0), Vector3.new(0, -1, 0), h, h
+	local t = Instance.new("Trail")
+	t.Attachment0, t.Attachment1, t.Lifetime, t.LightEmission, t.FaceCamera = a, b, 0.22, 1, true
+	t.Color, t.Transparency, t.WidthScale, t.Parent = CS(rgb(255, 170, 70), rgb(220, 40, 20)), N(0.1, 1), N(1, 0.1), h
+	local last = 0
+	local t0 = os.clock()
+	local c
+	c = RunService.RenderStepped:Connect(function()
+		local s = os.clock() - t0
+		if s > life or not h.Parent then c:Disconnect() shock(h.Position, rgb(255, 150, 70), 6, 0.2) h:Destroy() return end
+		h.CFrame = CFrame.lookAt(from + dir * speed * s, from + dir * (speed * s + 1))
+		if s - last > 0.03 then last = s flame(h.Position, 2, 2.6, 6) end
+	end)
+end
+function H.couronne(c, radius, time)
+	local g = ground(c) or c
+	Sfx.play("fire", c, 1, 0.8) Sfx.play("gong", c, 0.4, 1.4)
+	task.spawn(function() -- un anneau de vraies flammes qui tourne et se resserre
+		local t0 = os.clock()
+		while true do
+			local k = (os.clock() - t0) / time
+			if k >= 1 then break end
+			local r = radius + (3.5 - radius) * k * k
+			for i = 1, 9 do
+				local a = i / 9 * 6.283 + k * 4.2 + math.random() * 0.3
+				flame(g + Vector3.new(math.cos(a) * r, 1.4 + k * 1.5, math.sin(a) * r), 2, 3.4 + k * 1.6, 7)
+			end
+			task.wait(0.045)
+		end
+	end)
+	for i = 1, 14 do -- filets de lumière couchés dans le sens de la rotation
+		local a = i / 14 * 6.283
+		local function at(ang, r, y) return g + Vector3.new(math.cos(ang) * r, y, math.sin(ang) * r) end
+		local p = part(Vector3.new(0.14, 0.14, 5), CFrame.lookAt(at(a, radius, 0.6), at(a + 0.4, radius, 0.9)), i % 2 == 0 and rgb(255, 220, 140) or rgb(255, 120, 44))
+		tween(p, time, { CFrame = CFrame.lookAt(at(a + 2.4, 3, 4.5), at(a + 2.9, 3, 6)), Size = Vector3.new(0.05, 0.05, 2.4) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		kill(p, time)
+	end
+	shock(g, rgb(255, 150, 70), radius * 2.3, 0.5)
 end
 function H.volley(m, dir)
 	local r = rootOf(m)
@@ -625,8 +688,11 @@ function Fx.attach(m)
 	local aura = Instance.new("Attachment") aura.Position, aura.Parent = Vector3.new(0, -2, 0), root
 	local e1 = emitter(aura, "fire_main.dds", CS(l, c), { Rate = 34, Lifetime = NR(0.4, 0.8), Speed = NR(5, 10), SpreadAngle = Vector2.new(28, 28), Size = curve({ 0, 2.6 }, { 1, 0.4 }), Rotation = NR(0, 360), RotSpeed = NR(-90, 90), Transparency = curve({ 0, 0.55 }, { 1, 1 }) })
 	local e2 = emitter(aura, "sparkles_main.dds", l, { Rate = 22, Lifetime = NR(0.5, 1), Speed = NR(6, 14), SpreadAngle = Vector2.new(50, 50), Size = curve({ 0, 0.5 }, { 1, 0 }) })
-	local light = Instance.new("PointLight") light.Color, light.Range, light.Brightness, light.Enabled, light.Parent = c, 14, 2, false, root
-	local function awake()
+	local light = Instance.new("PointLight") light.Color, light.Range, light.Brightness, light.Enabled, light.Parent = c, 14, 1.1, false, root
+	local awake
+	function awake()
+		local wait_ = (m:GetAttribute("Scene") or 0) - workspace:GetServerTimeNow()
+		if wait_ > 0 then task.delay(wait_ - 1.2, awake) if wait_ > 1.25 then return end end -- l'aura s'allume à l'explosion, pas pendant le gros plan
 		local on = (m:GetAttribute("Awake") or 0) > workspace:GetServerTimeNow()
 		e1.Enabled, e2.Enabled, light.Enabled = on, on, on
 		if on then task.delay(m:GetAttribute("Awake") - workspace:GetServerTimeNow() + 0.05, awake) end
@@ -650,7 +716,7 @@ function Fx.attach(m)
 		for _, p in m:GetDescendants() do
 			if p:IsA("BasePart") and p.Transparency < 1 and p.Name ~= "HumanoidRootPart" then
 				tween(p, 0.2, { LocalTransparencyModifier = to })
-			elseif p:IsA("SurfaceGui") then p.Enabled = not on end
+			elseif p:IsA("SurfaceGui") and not m:FindFirstChild("Dessin") then p.Enabled = not on end
 		end
 	end)
 end

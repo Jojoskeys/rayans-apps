@@ -9,6 +9,7 @@ local Config = require(RS:WaitForChild("Shared"):WaitForChild("Config"))
 local Lang = require(RS.Shared.Lang)
 local Animate = require(script.Parent.Animate)
 local Fx = require(script.Parent.Fx)
+local Skin = require(script.Parent.Skin)
 local Sfx = require(script.Parent.Sfx)
 local U = require(script.Parent.Ui)
 local Hud = require(script.Parent.Hud)
@@ -131,8 +132,8 @@ function Act.skill(i)
 	local m, _, r = char()
 	if not m then return end
 	if not ready(m, true) then keep(Act.skill, i) return end
-	local s = Config.Roster[m:GetAttribute("Fighter")].skills[i]
 	local t = now()
+	local s = Config.skills(m:GetAttribute("Fighter"), t < attr(m, "Awake"))[i]
 	if t < attr(m, "CD" .. i) or (s.ult and t >= attr(m, "Awake")) then Sfx.play("click", nil, 0.3, 0.7) return end
 	local dir = aim(m, r, 45)
 	turn(r, dir)
@@ -142,7 +143,11 @@ function Act.skill(i)
 end
 function Act.awaken()
 	local m = char()
-	if m and ready(m) and attr(m, "Energy") >= 100 and now() >= attr(m, "Awake") then L.busy = now() + 0.8 Ask:FireServer("awaken") end
+	if m and ready(m) and attr(m, "Energy") >= 100 and now() >= attr(m, "Awake") then
+		local t = now()
+		L.busy, L.start, L.swing, L.idx, L.buf = t + (Config.Roster[m:GetAttribute("Fighter")].awake and Config.Scene or 0.8), t, false, 0, nil
+		Ask:FireServer("awaken")
+	end
 end
 function Act.lock()
 	local m, _, r = char()
@@ -202,7 +207,7 @@ RunService.PreRender:Connect(function()
 		end
 	elseif L.held and not L.block and ready(m) then Act.m1() end
 	-- vitesse : même règle que le serveur
-	local stopped = t < attr(m, "Stun") or t < attr(m, "Down") or workspace:GetAttribute("Phase") ~= "fight"
+	local stopped = t < attr(m, "Scene") or t < attr(m, "Stun") or t < attr(m, "Down") or workspace:GetAttribute("Phase") ~= "fight"
 	local s
 	if stopped then s = 0
 	elseif t < math.max(L.busy, attr(m, "Busy")) then s = 5
@@ -304,7 +309,7 @@ function On.clip(m, name, at, kind)
 	if not m or not m.Parent then return end
 	if m == me.Character and Animate.playing(m) == name then return end -- déjà joué par prédiction
 	Animate.play(m, name, now() - at)
-	if kind == "swing" then Fx.swing(m, name)
+	if kind == "swing" then if not me:GetAttribute("Cine") then Fx.swing(m, name) end
 	elseif kind == "dash" and m:FindFirstChild("HumanoidRootPart") then Sfx.play("dash", m.HumanoidRootPart.Position, 0.4) end
 end
 function On.warp(cf)
@@ -313,7 +318,7 @@ function On.warp(cf)
 end
 function On.hit(a, v, kind, dmg, heavy, lethal, tag)
 	if not v or not v.Parent then return end
-	Fx.on.hit(a, v, kind, dmg, heavy, lethal)
+	if not me:GetAttribute("Cine") then Fx.on.hit(a, v, kind, dmg, heavy, lethal) end
 	if a and a == me.Character then Hud.combo(dmg, tag, v) end
 	if v == me.Character then L.busy, L.idx, L.buf = 0, 0, nil end
 end
@@ -353,6 +358,7 @@ function On.bought(id) Sfx.play("gong", nil, 0.7, 1.2) Menu.refresh() end
 function On.deny() Hud.shout("", T("Impossible en plein combat", "Not while fighting"), U.paper, 1) end
 Cue.OnClientEvent:Connect(function(kind, ...)
 	local f = On[kind] or Fx.on[kind]
+	if not On[kind] and me:GetAttribute("Cine") and (...) ~= me.Character then return end -- rien ne traverse la scène de transformation
 	if f then f(...) end
 end)
 
@@ -362,6 +368,7 @@ local function watch(folder, tags)
 		if not m:IsA("Model") then return end
 		task.spawn(function()
 			Animate.add(m)
+			Skin.attach(m)
 			if tags then Fx.attach(m) Hud.tag(m) end
 		end)
 	end

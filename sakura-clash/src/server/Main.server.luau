@@ -304,6 +304,11 @@ function Free.play(s, p, id, zone)
 		if d.tut then s.tut = 0 p:SetAttribute("Tut", 0) else step(p, 1) end
 	end
 end
+function Free.lang(_, p, l)
+	if l ~= "fr" and l ~= "en" then return end
+	Data.get(p).lang = l
+	p:SetAttribute("Lang", l)
+end
 function Free.menu(s, p)
 	if s.f and not s.f.dead and s.zone == "arena" and Combat.now() - s.f.lastHurt < 4 then Net.Cue:FireClient(p, "deny", "fight") return end
 	clear(p)
@@ -347,6 +352,7 @@ local function join(p)
 	p:SetAttribute("TotalKO", d.kos)
 	p:SetAttribute("New", not d.tut)
 	p:SetAttribute("Last", d.last)
+	if d.lang then p:SetAttribute("Lang", d.lang) end
 	for id in d.owned do p:SetAttribute("Own" .. id, true) end
 	p:SetAttribute("Zone", "menu")
 	p:SetAttribute("Loaded", true)

@@ -27,6 +27,8 @@ new("Frame", { Position = UDim2.fromOffset(4, 108), Size = UDim2.fromOffset(90, 
 new("TextLabel", { Position = UDim2.fromOffset(108, 97), Size = UDim2.fromOffset(500, 26), Text = T("Quatre combattants. Un sanctuaire. Une couronne.", "Four fighters. One shrine. One crown."), TextSize = 21, TextXAlignment = Enum.TextXAlignment.Left, Parent = head }, { U.outline(1.5) })
 local purse = new("TextLabel", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -64, 0, 66), Size = UDim2.fromOffset(300, 40), TextXAlignment = Enum.TextXAlignment.Right, FontFace = U.title, TextSize = 34, TextColor3 = U.gold, Parent = gui }, { U.outline(2) })
 local stat = new("TextLabel", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -64, 0, 104), Size = UDim2.fromOffset(300, 24), TextXAlignment = Enum.TextXAlignment.Right, TextSize = 18, Parent = gui }, { U.outline(1.5) })
+local lang = new("TextButton", { Name = "Langue", AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -64, 0, 140), Size = UDim2.fromOffset(132, 44), BackgroundColor3 = U.ink, BackgroundTransparency = 0.25, FontFace = U.bold, TextSize = 20, RichText = true, Parent = gui }, { corner(12) })
+U.stroke(U.sakura, 2, 0.5).Parent = lang
 for _, l in { purse, stat } do l.UIStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual end
 head:FindFirstChildWhichIsA("TextLabel", false)
 
@@ -110,8 +112,21 @@ local function refresh()
 	go.TextSize = owned(sel) and 36 or 26
 	go.BackgroundColor3 = can and U.red or Color3.fromRGB(84, 74, 90)
 	train.Text = owned(sel) and "DOJO" or T("ESSAYER", "TRY OUT")
+	lang.Text = Lang.isFr() and '<font color="#F6A8C4">FR</font>   EN' or 'FR   <font color="#F6A8C4">EN</font>'
 end
 Menu.refresh = refresh
+local function speak(french)
+	Lang.set(french, { me.PlayerGui, workspace:FindFirstChild("Fighters") or gui })
+	refresh()
+end
+lang.Activated:Connect(function()
+	Sfx.play("click", nil, 0.6)
+	speak(not Lang.isFr())
+	Ask:FireServer("lang", Lang.isFr() and "fr" or "en") -- le choix est gardé pour la prochaine visite
+end)
+local function saved() local l = me:GetAttribute("Lang") if l then speak(l == "fr") end end
+me:GetAttributeChangedSignal("Lang"):Connect(saved)
+task.defer(saved)
 local function choose(id)
 	if id == sel then return end
 	sel = id

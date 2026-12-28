@@ -377,24 +377,32 @@ end
 function Combat.awaken(f)
 	local t = now()
 	if not Combat.can(f) or f.energy < 100 or t < f.awake then return end
-	put(f, "Busy", t + 0.8)
-	put(f, "Awake", t + Config.Awake.time)
+	local scene = Config.Roster[f.id] and Config.Roster[f.id].awake and Config.Scene or 0.8
+	put(f, "Busy", t + scene)
+	put(f, "Free", 0)
+	if scene > 1 then put(f, "Scene", t + scene) end -- avant « Awake » : le client attend la fin de la scène
+	put(f, "Awake", t + scene + Config.Awake.time)
 	f.energy = 0
 	f.model:SetAttribute("Energy", 0)
-	f.ifr = t + 1
+	f.ifr = t + scene + 0.25
 	f.act += 1
+	f.swing, f.idx = false, 0
+	Combat.stopPush(f)
 	f.cds = {}
 	for i = 1, 4 do f.model:SetAttribute("CD" .. i, nil) end
 	f.hum.Health = math.min(f.hum.MaxHealth, f.hum.Health + 15)
-	Combat.cue("awaken", f.model)
-	for _, v in Combat.sphere(f, f.root.Position, 11) do Combat.push(v, flat(v.root.Position - f.root.Position) * 45, 0.15) end
+	Combat.cue("awaken", f.model, scene)
+	Combat.after(f, scene > 1 and scene * 0.565 or 0, function() -- l'onde de choc écarte ceux qui attendaient à côté
+		for _, v in Combat.sphere(f, f.root.Position, 13) do Combat.push(v, flat(v.root.Position - f.root.Position) * 60, 0.18) end
+	end)
 	Combat.onAct(f, "awaken")
 end
 
 function Combat.skill(f, slot: number, dir: Vector3)
 	local t = now()
 	local info = Config.Roster[f.id]
-	local s = info and info.skills[slot]
+	local awake = t < f.awake
+	local s = info and Config.skills(f.id, awake)[slot]
 	if not s or not Combat.can(f, true) or t < (f.cds[slot] or 0) - 0.1 then return end
 	if s.ult and t >= f.awake then return end
 	Combat.unblock(f)
@@ -412,7 +420,8 @@ function Combat.skill(f, slot: number, dir: Vector3)
 	face(f, dir)
 	Combat.cue("clip", f.model, s.clip, t, "skill")
 	Combat.onAct(f, "skill" .. slot)
-	Skills[f.id][slot](f, dir)
+	local set = awake and Skills[f.id .. "Eveil"] or Skills[f.id]
+	set[slot](f, dir)
 	if s.ult then task.delay(s.busy, function() if Combat.alive(f) then put(f, "Awake", 0) end end) end -- l'ultime consomme l'Éveil
 end
 
@@ -425,7 +434,7 @@ function Combat.chill(v, time) put(v, "Slow", math.max(v.slow, now() + time)) en
 
 -- Vitesse de marche, partagée avec le client (même formule).
 function Combat.speed(f, t)
-	if t < f.stun or t < f.down or not Combat.live then return 0 end
+	if t < f.stun or t < f.down or t < (f.scene or 0) or not Combat.live then return 0 end
 	if t < f.busy then return 5 end
 	if f.blocking then return 8 end
 	local s = t < f.awake and Config.AwakeSpeed or Config.WalkSpeed

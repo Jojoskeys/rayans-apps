@@ -13,7 +13,7 @@ local new, corner, tween = U.new, U.corner, U.tween
 local me = Players.LocalPlayer
 local pg = me:WaitForChild("PlayerGui")
 local Hud = { buttons = {} }
-Hud.icons = { Homura = { "拳", "連", "柱", "陽" }, Shiden = { "閃", "嵐", "返", "雷" }, Setsu = { "槍", "壁", "凍", "冬" }, Kage = { "歩", "爪", "煙", "蝕" } }
+Hud.icons = { Homura = { "拳", "連", "柱", "陽" }, HomuraEveil = { "牙", "雨", "冠", "陽" }, Shiden = { "閃", "嵐", "返", "雷" }, Setsu = { "槍", "壁", "凍", "冬" }, Kage = { "歩", "爪", "煙", "蝕" } }
 Hud.keys = { m1 = "MouseLeftButton", block = Enum.KeyCode.F, dash = Enum.KeyCode.Q, awaken = Enum.KeyCode.G, lock = Enum.KeyCode.R, menu = Enum.KeyCode.N }
 local PAD = { m1 = "X", block = "LT", dash = "B", awaken = "D-pad ↑", lock = "R3", menu = "D-pad ↓", [1] = "Y", [2] = "RB", [3] = "LB", [4] = "RT" }
 
@@ -64,12 +64,12 @@ local function slot(name, size, label)
 	local key = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0, 0), Size = UDim2.fromOffset(28, 22), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 0, BackgroundColor3 = U.paper, TextColor3 = U.ink, FontFace = U.bold, TextSize = 16, ZIndex = 4, Parent = b }, { corner(5), new("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }) })
 	return { b = b, st = st, icon = icon, shade = shade, cd = cd, key = key }
 end
-local slots = {}
+local slots, form = {}, nil
 for i = 1, 4 do slots[i] = slot("Skill" .. i, 78) Hud.buttons[i] = slots[i].b end
 local names = {}
 for i = 1, 4 do names[i] = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.fromOffset(86, 28), TextSize = 13, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, FontFace = U.bold, ZIndex = 3, Parent = slots[i].b }, { U.outline(1.5) }) end
 -- place de chaque technique dans un combo
-local ROLE = { start = { T("DÉPART", "STARTER"), Color3.fromRGB(120, 230, 150) }, ext = { T("RELANCE", "EXTENDER"), U.gold }, fin = { T("FIN", "FINISHER"), U.red }, spec = { T("SPÉCIAL", "SPECIAL"), U.dim } }
+local ROLE = { start = { { fr = "DÉPART", en = "STARTER" }, Color3.fromRGB(120, 230, 150) }, ext = { { fr = "RELANCE", en = "EXTENDER" }, U.gold }, fin = { { fr = "FIN", en = "FINISHER" }, U.red }, spec = { { fr = "SPÉCIAL", en = "SPECIAL" }, U.dim } }
 local roles = {}
 for i = 1, 4 do roles[i] = new("TextLabel", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4), Size = UDim2.new(1, 0, 0, 13), TextSize = 11, FontFace = U.bold, ZIndex = 3, Parent = slots[i].b }, { U.outline(1.5) }) end
 local extra = { dash = slot("Dash", 62, "»"), awaken = slot("Awaken", 62, "覚") }
@@ -300,9 +300,10 @@ local tags = {}
 local function tagged(m, g) -- l'éclipse cache les noms, sauf celui du roi ; le voile de Kage cache toujours
 	local h = m:FindFirstChildOfClass("Humanoid")
 	local night = m:GetAttribute("Zone") == "arena" and workspace:GetAttribute("Season") == "Kage" and not m:GetAttribute("Crown")
-	g.Enabled = h ~= nil and h.Health > 0 and m:GetAttribute("Veil") == nil and not night
+	g.Enabled = h ~= nil and h.Health > 0 and m:GetAttribute("Veil") == nil and not night and not me:GetAttribute("Cine")
 end
 workspace:GetAttributeChangedSignal("Season"):Connect(function() for m, g in tags do tagged(m, g) end end)
+me:GetAttributeChangedSignal("Cine"):Connect(function() for m, g in tags do tagged(m, g) end end)
 function Hud.tag(m)
 	local head = m:WaitForChild("Head", 10)
 	if not head or m == me.Character then return end
@@ -328,7 +329,7 @@ RunService.RenderStepped:Connect(function()
 	local t = now()
 	local ends, phase = workspace:GetAttribute("Ends") or 0, workspace:GetAttribute("Phase")
 	local zone = me:GetAttribute("Zone")
-	gui.Enabled = zone == "arena" or zone == "dojo"
+	gui.Enabled = (zone == "arena" or zone == "dojo") and not me:GetAttribute("Cine")
 	if not gui.Enabled then return end
 	top.Visible, board.Visible, feed.Visible, reign.Visible = zone == "arena", zone == "arena", zone == "arena", zone == "arena" and phase == "fight"
 	local left = math.max(0, math.ceil(ends - t))
@@ -374,14 +375,14 @@ RunService.RenderStepped:Connect(function()
 	local id = m:GetAttribute("Fighter")
 	local info = Config.Roster[id]
 	if shown ~= m then
-		shown = m
+		shown, form = m, nil
 		plate.Text, plate.TextColor3 = info.name, info.light
 		hp.fill.BackgroundColor3 = info.color
 		for i = 1, 4 do
 			slots[i].icon.Text, slots[i].icon.TextColor3 = Hud.icons[id][i], info.light
 			names[i].Text = P(info.skills[i])
-			local ro = ROLE[info.skills[i].role] or { T("ULTIME", "ULTIMATE"), info.light }
-			roles[i].Text, roles[i].TextColor3 = ro[1], ro[2]
+			local ro = ROLE[info.skills[i].role] or { { fr = "ULTIME", en = "ULTIMATE" }, info.light }
+			roles[i].Text, roles[i].TextColor3 = P(ro[1]), ro[2]
 		end
 		lastHp = h.Health
 		layout()
@@ -400,6 +401,16 @@ RunService.RenderStepped:Connect(function()
 	setBar(hp, h.Health / h.MaxHealth)
 	setBar(guard, (m:GetAttribute("Guard") or 100) / 100)
 	local awake = (m:GetAttribute("Awake") or 0) - t
+	if info.awake and form ~= (awake > 0) then -- les techniques changent avec la forme
+		form = awake > 0
+		for i = 1, 4 do
+			local sk = Config.skills(id, form)[i]
+			slots[i].icon.Text, names[i].Text = (form and Hud.icons[id .. "Eveil"] or Hud.icons[id])[i], P(sk)
+			local ro = ROLE[sk.role] or { { fr = "ULTIME", en = "ULTIMATE" }, info.light }
+			roles[i].Text, roles[i].TextColor3 = P(ro[1]), ro[2]
+			if form then slots[i].icon.TextSize = 62 tween(slots[i].icon, 0.5, { TextSize = 39 }, Enum.EasingStyle.Back) end
+		end
+	end
 	local en = m:GetAttribute("Energy") or 0
 	setBar(energy, awake > 0 and awake / Config.Awake.time or en / 100)
 	local function cool(s, untilT, total, locked)
@@ -411,7 +422,7 @@ RunService.RenderStepped:Connect(function()
 		s.st.Transparency = (l > 0 or locked) and 0.6 or 0.1
 	end
 	for i = 1, 4 do
-		local sk = info.skills[i]
+		local sk = Config.skills(id, awake > 0)[i]
 		cool(slots[i], m:GetAttribute("CD" .. i) or 0, sk.cd * (awake > 0 and Config.Awake.cooldown or 1), sk.ult and awake <= 0)
 	end
 	cool(extra.dash, m:GetAttribute("DashAt") or 0, Config.Dash.cooldown, false)

@@ -148,3 +148,16 @@ Demande de Rayan : combos fluides, trouvables après quelques essais, au plus pr
 1. Combos : mémoire de touche, annulation, cinq coups, quatre suites avec saut, étiquettes départ/relance/fin, limite de combo remplacée par des dégâts dégressifs, essais automatiques des combos.
 2. Homura refait et transformé, comme modèle test à montrer à Rayan, avant les trois autres.
 3. Les trois autres, puis refaire les films (ils montrent les anciens personnages).
+
+## Point du 28/12, septième séance : le nouvel Homura, sa transformation, l'anglais
+Fait et vérifié dans Studio (un seul joueur) :
+- Homura refait d'après deux dessins de ChatGPT (forme normale, forme éveillée). Chaîne : dessin -> maillage local TRELLIS.2 -> `modeles/fabrique.sh` (squelette, poids, couleurs, photo) -> `src/client/Modeles` -> `Skin.luau` (maillage à os plié par les poses d'`Animate`, os souples pour cheveux et étoffes). Points du squelette relevés sur le dessin : `modeles/normal.json`, `modeles/eveil.json`.
+- Transformation de 3,1 s (`Eveil.luau`) : gros plan, silhouettes à l'encre, colonne de feu, atterrissage, titre. Intouchable pendant la scène. Quatre techniques propres à l'Éveil (Croc du Soleil, Pluie de Comètes, Couronne Ardente, Soleil Levant).
+- Français et anglais : bouton FR / EN du menu, choix gardé dans la sauvegarde ; sans choix, la langue de Roblox décide (`Lang.luau`).
+- Essais : combat complet et 12 combos conformes, saisons 16 sur 16, 60 images par seconde dans l'arène pleine.
+
+À savoir :
+- Les modèles sont construits chez le joueur à partir de données (`EditableMesh`). Dans un jeu publié, Roblox demande une autorisation du compte pour cela ; sinon il faut envoyer les modèles sur le compte Roblox (à demander à Rayan). Sans modèle, l'ancien corps en blocs réapparaît, rien ne casse.
+- Prises d'essai en 1080p : `StudioDeviceSimulatorService:SetDeviceAsync("hd_1080")` en Edit avant Play.
+
+Reste : accord de Rayan sur Homura, puis Shiden, Setsu et Kage de la même façon, puis refaire les trois films. Pas testé : manette, vrai téléphone, plusieurs vrais joueurs, délai réseau, son à l'oreille.

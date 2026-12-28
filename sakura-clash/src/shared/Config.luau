@@ -23,6 +23,7 @@ C.Dash = { cooldown = 1.8, time = 0.22, speed = 78, iframes = 0.2 }
 C.Block = { max = 100, m1 = 12, regen = 14, regenDelay = 1.5, parry = 0.16, parryStun = 0.95, breakStun = 1.7 }
 C.Burst = { cooldown = 25, radius = 12 }
 C.Awake = { time = 20, damage = 1.2, cooldown = 0.65 }
+C.Scene = 3.1 -- durée de la transformation, pour ceux qui en ont une (intouchable pendant ce temps)
 C.ComboLimit = 26 -- garde-fou : au-delà, la victime est projetée et protégée
 -- Suites au saut : chacune relance le combo, mais une seule fois par combo (« used » garde t, s, l, a).
 C.Follow = {
@@ -67,6 +68,13 @@ C.Roster = {
 			{ fr = "Pilier Ardent", en = "Blazing Pillar", dfr = "Frappe le sol, tout autour s'envole.", den = "Slams the ground and launches everyone nearby.", role = "start", cd = 13, busy = 0.9, clip = "slam" },
 			{ fr = "Soleil Levant", en = "Rising Sun", dfr = "Ultime : un soleil s'écrase devant toi.", den = "Ultimate: a sun crashes in front of you.", cd = 5, busy = 1.7, clip = "sun", ult = true },
 		},
+		-- techniques de la forme éveillée
+		awake = {
+			{ fr = "Croc du Soleil", en = "Sun Fang", dfr = "Charge, trois coups et un croc qui soulève.", den = "Rush, three blows and a rising fang.", role = "start", cd = 7, busy = 1.05, clip = "croc" },
+			{ fr = "Pluie de Comètes", en = "Comet Rain", dfr = "Six poings de feu lancés en rafale.", den = "Six flaming fists thrown in a flurry.", role = "ext", cd = 9, busy = 1.15, clip = "jets" },
+			{ fr = "Couronne Ardente", en = "Blazing Crown", dfr = "Un anneau de feu aspire tout, puis éclate.", den = "A ring of fire pulls everyone in, then bursts.", role = "ext", cd = 12, busy = 1.2, clip = "couronne" },
+			{ fr = "Soleil Levant", en = "Rising Sun", dfr = "Ultime : un soleil géant s'écrase devant toi.", den = "Ultimate: a giant sun crashes in front of you.", cd = 5, busy = 1.7, clip = "sun", ult = true },
+		},
 	},
 	Shiden = {
 		name = "SHIDEN", kanji = "雷", price = 0, ease = 2,
@@ -105,6 +113,12 @@ C.Roster = {
 		},
 	},
 }
+
+-- Techniques du moment : celles de la forme éveillée quand il y en a.
+function C.skills(id: string, awake: boolean)
+	local r = C.Roster[id]
+	return awake and r.awake or r.skills
+end
 
 -- Combos à essayer au dojo : un nombre = coups simples, un mot = suite au saut, s1 à s4 = techniques.
 C.Routes = {

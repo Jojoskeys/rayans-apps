@@ -22,6 +22,9 @@ Ouvrir `SakuraClash.rbxlx` dans Roblox Studio, puis F5. Un nouveau joueur commen
 | Verrouiller une cible | R | clic stick droit |
 | Changer de combattant | N | bas |
 
+L'Éveil transforme le combattant : une courte scène où il est intouchable, une nouvelle forme et de nouvelles techniques (Homura pour l'instant).
+Le bouton FR / EN du menu change la langue.
+
 Sur téléphone, tout passe par des boutons autour du bouton de saut.
 
 ## Combattants

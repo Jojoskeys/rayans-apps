@@ -56,6 +56,7 @@ function A.play(m: Model, name: string, at: number?, speed: number?)
 	r.clip, r.t, r.speed = c, math.clamp(at or 0, 0, 0.12), speed or 1
 	r.name = name
 end
+function A.follow(m: Model, fn) local r = rigs[m] if r then r.follow = fn end end -- le corps dessiné suit les mêmes poses
 function A.stop(m: Model) local r = rigs[m] if r then r.clip = nil end end
 function A.pause(m: Model, t: number) local r = rigs[m] if r then r.pause = t end end
 function A.playing(m: Model) local r = rigs[m] return r and r.clip and r.name end
@@ -151,6 +152,7 @@ RunService.PreSimulation:Connect(function(dt)
 				end
 				j.Transform = r.cur[k]
 			end
+			if r.follow then r.follow(r.cur, dt) end
 		end
 	end
 end)
